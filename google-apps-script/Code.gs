@@ -1,0 +1,82 @@
+/**
+ * Google Apps Script Backend untuk KKM-39 Amerta Baswara
+ * Cara pakai (3 menit):
+ * 1. Buat Google Spreadsheet baru di akun Kkm39.amertabaswara@gmail.com
+ * 2. Menu Extensions -> Apps Script -> Hapus kode lama -> Paste seluruh kode ini
+ * 3. Klik Deploy -> New deployment -> Web app
+ *    - Execute as: Me
+ *    - Who has access: Anyone
+ * 4. Copy URL Web App (.../exec) lalu paste ke menu "Sync & Pengaturan" di web!
+ */
+
+const PROP_KEY = "AMERTA_BASWARA_DB_JSON";
+
+function doGet(e) {
+  const action = (e && e.parameter && e.parameter.action) || "get_all";
+  if (action === "get_all") {
+    const raw = PropertiesService.getScriptProperties().getProperty(PROP_KEY);
+    const data = raw ? JSON.parse(raw) : null;
+    return jsonResponse({ ok: true, data });
+  }
+  return jsonResponse({ ok: true, status: "Amerta Baswara API Online" });
+}
+
+function doPost(e) {
+  try {
+    const body = JSON.parse(e.postData.contents || "{}");
+    if (body.action === "sync_all" && body.data) {
+      PropertiesService.getScriptProperties().setProperty(PROP_KEY, JSON.stringify(body.data));
+      writeReadableSheets(body.data);
+      return jsonResponse({ ok: true, savedAt: new Date().toISOString() });
+    }
+    return jsonResponse({ ok: false, error: "Invalid action" });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: String(err) });
+  }
+}
+
+function writeReadableSheets(data) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  // Sheet 1: Kas
+  const kas = getOrCreateSheet(ss, "Kas");
+  kas.clear();
+  kas.appendRow(["Tanggal", "Jenis", "Kategori", "Nominal", "Keterangan", "PIC", "Sumber"]);
+  (data.transactions || []).forEach(t => {
+    kas.appendRow([t.date, t.type === "in" ? "Masuk" : "Keluar", t.category, t.amount, t.description, t.pic, t.source || ""]);
+  });
+
+  // Sheet 2: Inventaris
+  const inv = getOrCreateSheet(ss, "Inventaris");
+  inv.clear();
+  inv.appendRow(["Barang", "Kategori", "Jumlah", "Kondisi", "Lokasi", "PIC"]);
+  (data.inventory || []).forEach(i => {
+    inv.appendRow([i.name, i.category, i.qty, i.condition, i.location, i.pic]);
+  });
+
+  // Sheet 3: Pinjaman
+  const loans = getOrCreateSheet(ss, "Pinjaman");
+  loans.clear();
+  loans.appendRow(["Barang", "Jumlah", "Pinjam Dari", "PIC", "Tgl Pinjam", "Tgl Kembali", "Status"]);
+  (data.loans || []).forEach(l => {
+    loans.appendRow([l.item, l.qty, l.from, l.pic, l.borrowDate, l.returnDate, l.status]);
+  });
+
+  // Sheet 4: Talangan
+  const tal = getOrCreateSheet(ss, "Talangan");
+  tal.clear();
+  tal.appendRow(["Tanggal", "Nama", "Keterangan", "Nominal", "Status"]);
+  (data.talangan || []).forEach(t => {
+    tal.appendRow([t.date, t.person, t.description, t.amount, t.status]);
+  });
+}
+
+function getOrCreateSheet(ss, name) {
+  return ss.getSheetByName(name) || ss.insertSheet(name);
+}
+
+function jsonResponse(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}

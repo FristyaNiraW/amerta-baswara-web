@@ -1,0 +1,1598 @@
+/* =========================================================================
+   KKM-39 Amerta Baswara — Kas, Bendahara & Perlengkapan Web App
+   ========================================================================= */
+
+const ICONS = {
+  home: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>`,
+  wallet: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>`,
+  check: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m9 12 2 2 4-4"/></svg>`,
+  box: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`,
+  sparkles: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>`,
+  users: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  settings: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>`,
+  plus: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+  copy: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+  download: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+  trash: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>`,
+  send: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`,
+  external: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`,
+  logout: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+};
+
+const PAGE_META = {
+  dashboard: { title: "Ringkasan", sub: "Pantau kas, iuran 14 anggota, dan inventaris perlengkapan dalam satu tempat." },
+  kas: { title: "Kas & Transaksi", sub: "Catat pemasukan, pengeluaran, dan simpan foto struk/bukti transfer." },
+  iuran: { title: "Iuran Anggota", sub: "Checklist pembayaran iuran 14 anggota KKM-39 Amerta Baswara." },
+  perlengkapan: { title: "Perlengkapan", sub: "Inventaris posko, tracking barang pinjaman, dan talangan belanja." },
+  amra: { title: "Asisten Amra (15)", sub: "Input cepat lewat chat santai — otomatis masuk Kas, Pinjaman, atau Talangan." },
+  anggota: { title: "Anggota (14 + 1)", sub: "Roster lengkap KKM-39 Amerta Baswara + AI Assistant Amra." },
+  settings: { title: "Sync & Pengaturan", sub: "Hubungkan ke Google Sheets kelompok untuk database cloud 24 jam." },
+};
+
+let state = loadState();
+let currentUser = loadSession();
+let currentView = "dashboard";
+let txFilter = "all";
+let txSearch = "";
+let perlengkapanTab = "inventaris"; // inventaris | pinjaman | talangan
+let activePoolId = state.iuranPools[0]?.id || "";
+let pendingChatClarify = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(AMERTA_CONFIG.storageKey);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const merged = { ...getDefaultState(), ...parsed };
+      merged.members = (merged.members || DEFAULT_MEMBERS).map(m => ({ ...m, pin: m.pin || "1234" }));
+      return merged;
+    }
+  } catch (e) {
+    console.warn("Gagal membaca localStorage:", e);
+  }
+  return getDefaultState();
+}
+
+function loadSession() {
+  try {
+    const id = Number(localStorage.getItem(AMERTA_CONFIG.sessionKey));
+    if (!id) return null;
+    return state.members.find(m => m.id === id) || null;
+  } catch {
+    return null;
+  }
+}
+
+function saveSession(member) {
+  currentUser = member;
+  localStorage.setItem(AMERTA_CONFIG.sessionKey, String(member.id));
+}
+
+function clearSession() {
+  currentUser = null;
+  localStorage.removeItem(AMERTA_CONFIG.sessionKey);
+}
+
+function getRoleProfile(divisi) {
+  return ROLE_PROFILES[divisi] || ROLE_PROFILES["Anggota"];
+}
+
+function canPerm(permKey) {
+  if (!currentUser) return false;
+  return Boolean(getRoleProfile(currentUser.divisi).perms[permKey]);
+}
+
+function renderSidebarUser() {
+  const card = document.getElementById("sidebarUserCard");
+  if (!card || !currentUser) return;
+  const prof = getRoleProfile(currentUser.divisi);
+  card.innerHTML = `
+    <div class="user-avatar">${initials(currentUser.name)}</div>
+    <div style="min-width:0">
+      <div class="user-name">${esc(currentUser.name)}</div>
+      <div class="user-role">${esc(prof.group)} · ${esc(currentUser.divisi)}</div>
+    </div>
+  `;
+}
+
+function saveState(syncRemote = true) {
+  try {
+    localStorage.setItem(AMERTA_CONFIG.storageKey, JSON.stringify(state));
+  } catch (e) {
+    toast("Penyimpanan browser penuh. Hapus sebagian foto struk besar.");
+  }
+  updateSyncIndicator();
+  if (syncRemote && state.settings.sheetsUrl) {
+    pushToGoogleSheets().catch(() => {});
+  }
+}
+
+function updateSyncIndicator() {
+  const el = document.getElementById("sidebarSyncStatus");
+  if (!el) return;
+  if (state.settings.sheetsUrl) {
+    el.innerHTML = `<span class="sync-dot online"></span><span>Google Sheets Terhubung</span>`;
+  } else {
+    el.innerHTML = `<span class="sync-dot offline"></span><span>Mode Lokal (Siap Sync)</span>`;
+  }
+}
+
+function formatRp(num) {
+  const n = Number(num) || 0;
+  return "Rp" + n.toLocaleString("id-ID");
+}
+
+function formatShortRp(num) {
+  const n = Number(num) || 0;
+  if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "jt";
+  if (n >= 1000) return Math.round(n / 1000) + "rb";
+  return String(n);
+}
+
+function formatDate(iso) {
+  if (!iso) return "-";
+  const [y, m, d] = iso.split("-");
+  const bulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+  return `${Number(d)} ${bulan[Number(m) - 1] || m} ${y}`;
+}
+
+function esc(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function initials(name) {
+  return String(name || "A").slice(0, 2).toUpperCase();
+}
+
+function nowTime() {
+  const d = new Date();
+  return d.toTimeString().slice(0, 5);
+}
+
+function getTotals() {
+  const totalIn = state.transactions.filter(t => t.type === "in").reduce((s, t) => s + Number(t.amount), 0);
+  const totalOut = state.transactions.filter(t => t.type === "out").reduce((s, t) => s + Number(t.amount), 0);
+  const saldo = totalIn - totalOut;
+  const talanganOpen = state.talangan.filter(t => t.status !== "Lunas").reduce((s, t) => s + Number(t.amount), 0);
+  const activeLoans = state.loans.filter(l => l.status !== "Kembali").length;
+  return { totalIn, totalOut, saldo, talanganOpen, activeLoans };
+}
+
+function toast(msg) {
+  const wrap = document.getElementById("toastContainer");
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+function generateRekapWA() {
+  const { totalIn, totalOut, saldo, talanganOpen, activeLoans } = getTotals();
+  const today = new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const recent = state.transactions.slice(0, 5)
+    .map(t => `${t.type === "in" ? "🟢 +" : "🔴 -"}${formatRp(t.amount)} — ${t.description} (${t.pic})`)
+    .join("\n");
+  const openTalangan = state.talangan.filter(t => t.status !== "Lunas");
+  const talText = openTalangan.length
+    ? openTalangan.map(t => `• ${t.person}: ${formatRp(t.amount)} (${t.description})`).join("\n")
+    : "• Nihil (semua sudah lunas 🎉)";
+  const openLoans = state.loans.filter(l => l.status !== "Kembali");
+  const loanText = openLoans.length
+    ? openLoans.map(l => `• ${l.item} (${l.qty}) — dari ${l.from}, kembali ${formatDate(l.returnDate)}`).join("\n")
+    : "• Nihil";
+
+  return `*REKAP HARIAN — KKM-39 AMERTA BASWARA*
+_${today} · Dusun Barisan, Kalipare_
+
+💰 *Ringkasan Kas*
+• Pemasukan: ${formatRp(totalIn)}
+• Pengeluaran: ${formatRp(totalOut)}
+• *Saldo Akhir: ${formatRp(saldo)}*
+
+🧾 *Transaksi Terbaru*
+${recent || "• Belum ada transaksi"}
+
+🤝 *Talangan Belum Diganti (${formatRp(talanganOpen)})*
+${talText}
+
+📦 *Barang Pinjaman Aktif (${activeLoans})*
+${loanText}
+
+_Dicatat otomatis oleh ${state.settings.botName || "Amra"} (Anggota ke-15)_`;
+}
+
+async function copyRekapWA() {
+  const text = generateRekapWA();
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("Rekap WA berhasil disalin! Tinggal paste ke grup.");
+  } catch {
+    openModal("Rekap WA (Copy Manual)", `<textarea class="textarea" rows="14" readonly>${esc(text)}</textarea>`);
+  }
+}
+
+function exportTransactionsCSV() {
+  const header = ["Tanggal", "Jenis", "Kategori", "Nominal", "Keterangan", "PIC", "Sumber"];
+  const rows = state.transactions.map(t => [
+    t.date,
+    t.type === "in" ? "Masuk" : "Keluar",
+    t.category,
+    t.amount,
+    `"${String(t.description).replace(/"/g, '""')}"`,
+    `"${String(t.pic).replace(/"/g, '""')}"`,
+    t.source || "",
+  ]);
+  const csv = [header.join(","), ...rows.map(r => r.join(","))].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `kas-amerta-baswara-${todayStr(0)}.csv`;
+  a.click();
+  toast("File CSV kas berhasil diunduh.");
+}
+
+/* =========================================================================
+   Modal Helpers
+   ========================================================================= */
+function openModal(title, html) {
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalBody").innerHTML = html;
+  document.getElementById("modalBackdrop").classList.remove("hidden");
+}
+
+function closeModal() {
+  document.getElementById("modalBackdrop").classList.add("hidden");
+}
+
+/* =========================================================================
+   Google Sheets Cloud Sync (Apps Script Web App)
+   ========================================================================= */
+async function pushToGoogleSheets() {
+  const url = state.settings.sheetsUrl.trim();
+  if (!url) return;
+  const payload = {
+    action: "sync_all",
+    group: AMERTA_CONFIG.groupName,
+    updatedAt: new Date().toISOString(),
+    data: {
+      transactions: state.transactions.map(({ receipt, ...rest }) => rest),
+      iuranPools: state.iuranPools,
+      inventory: state.inventory,
+      loans: state.loans,
+      talangan: state.talangan,
+      members: state.members,
+    },
+  };
+  await fetch(url, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload),
+  });
+  state.settings.lastSync = new Date().toISOString();
+  localStorage.setItem(AMERTA_CONFIG.storageKey, JSON.stringify(state));
+}
+
+async function pullFromGoogleSheets() {
+  const url = state.settings.sheetsUrl.trim();
+  if (!url) {
+    toast("Isi URL Web App Google Sheets dulu di Pengaturan.");
+    return;
+  }
+  try {
+    const res = await fetch(`${url}?action=get_all`);
+    const json = await res.json();
+    if (json && json.data) {
+      if (Array.isArray(json.data.transactions)) state.transactions = json.data.transactions;
+      if (Array.isArray(json.data.iuranPools)) state.iuranPools = json.data.iuranPools;
+      if (Array.isArray(json.data.inventory)) state.inventory = json.data.inventory;
+      if (Array.isArray(json.data.loans)) state.loans = json.data.loans;
+      if (Array.isArray(json.data.talangan)) state.talangan = json.data.talangan;
+      if (Array.isArray(json.data.members)) state.members = json.data.members;
+      state.settings.lastSync = new Date().toISOString();
+      saveState(false);
+      render();
+      toast("Data berhasil ditarik dari Google Sheets!");
+    } else {
+      toast("Sheet masih kosong. Kirim data lokal dulu (Push).");
+    }
+  } catch (e) {
+    toast("Gagal menarik data. Pastikan deployment Apps Script = Anyone.");
+  }
+}
+
+/* =========================================================================
+   Navigation & Rendering
+   ========================================================================= */
+function setView(view) {
+  currentView = view;
+  document.querySelectorAll("[data-view]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.view === view);
+  });
+  const meta = PAGE_META[view] || PAGE_META.dashboard;
+  document.getElementById("pageTitle").textContent = meta.title;
+  document.getElementById("desktopPageTitle").textContent = meta.title;
+  document.getElementById("desktopPageSub").textContent = meta.sub;
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function render() {
+  const container = document.getElementById("viewContainer");
+  switch (currentView) {
+    case "dashboard": container.innerHTML = renderDashboard(); break;
+    case "kas": container.innerHTML = renderKas(); break;
+    case "iuran": container.innerHTML = renderIuran(); break;
+    case "perlengkapan": container.innerHTML = renderPerlengkapan(); break;
+    case "amra":
+      container.innerHTML = renderAmra();
+      const box = document.getElementById("chatMessages");
+      if (box) box.scrollTop = box.scrollHeight;
+      break;
+    case "anggota": container.innerHTML = renderAnggota(); break;
+    case "settings": container.innerHTML = renderSettings(); break;
+    default: container.innerHTML = renderDashboard();
+  }
+  bindViewEvents();
+}
+
+function renderDashboard() {
+  const { totalIn, totalOut, saldo, talanganOpen, activeLoans } = getTotals();
+  const mainPool = state.iuranPools[0];
+  const paidCount = mainPool ? mainPool.paidMemberIds.length : 0;
+
+  // Last 7 days expense chart
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const iso = todayStr(-i);
+    const label = new Date(iso + "T00:00:00").toLocaleDateString("id-ID", { weekday: "short" });
+    const amount = state.transactions
+      .filter(t => t.type === "out" && t.date === iso)
+      .reduce((s, t) => s + Number(t.amount), 0);
+    days.push({ iso, label, amount });
+  }
+  const maxDay = Math.max(...days.map(d => d.amount), 50000);
+
+  const recentTx = state.transactions.slice(0, 5);
+  const openTalangan = state.talangan.filter(t => t.status !== "Lunas");
+  const prof = currentUser ? getRoleProfile(currentUser.divisi) : ROLE_PROFILES["Anggota"];
+
+  return `
+    ${currentUser ? `
+      <div class="role-banner">
+        <div>
+          <strong>Halo, ${esc(currentUser.name)}!</strong> (${esc(prof.group)} · ${esc(currentUser.divisi)}) — ${esc(prof.focus)}
+        </div>
+        <span class="badge badge-navy">${prof.perms.manageKas ? "Akses Kas Penuh" : prof.perms.managePerlengkapan ? "Akses Logistik Penuh" : "Akses Anggota"}</span>
+      </div>
+    ` : ""}
+
+    <section class="hero-banner">
+      <div class="hero-brand-row">
+        <div class="logo-circle hero-logo">
+          <img src="assets/logo-amerta.png" alt="Logo KKM-39 Amerta Baswara" />
+        </div>
+        <div>
+          <div class="hero-tag">✦ ${esc(AMERTA_CONFIG.groupName)} · 14 Anggota + Amra</div>
+          <h2 class="hero-title">Pusat Koordinasi <span>Kas &amp; Perlengkapan</span></h2>
+          <p class="hero-sub">${esc(AMERTA_CONFIG.location)}</p>
+        </div>
+      </div>
+      <div class="hero-balance">
+        <div class="hero-balance-label">Saldo Kas Saat Ini</div>
+        <div class="hero-balance-value">${formatRp(saldo)}</div>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Pemasukan <span class="badge badge-green">Masuk</span></div>
+        <div class="stat-value green">${formatRp(totalIn)}</div>
+        <div class="stat-meta">${paidCount}/${state.members.length} lunas ${mainPool ? esc(mainPool.title) : "kas"}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pengeluaran <span class="badge badge-red">Keluar</span></div>
+        <div class="stat-value red">${formatRp(totalOut)}</div>
+        <div class="stat-meta">${state.transactions.filter(t => t.type === "out").length} transaksi tercatat</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Talangan Aktif <span class="badge badge-amber">Pending</span></div>
+        <div class="stat-value amber">${formatRp(talanganOpen)}</div>
+        <div class="stat-meta">${openTalangan.length} belum diganti</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Perlengkapan <span class="badge badge-navy">Logistik</span></div>
+        <div class="stat-value">${state.inventory.length} item</div>
+        <div class="stat-meta">${activeLoans} pinjaman belum kembali</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Burn Rate (7 Hari Terakhir)</div>
+            <div class="card-sub">Grafik pengeluaran harian kas posko</div>
+          </div>
+          <button class="btn btn-outline btn-sm" data-goto="kas">Lihat Kas</button>
+        </div>
+        <div class="bar-chart">
+          ${days.map(d => {
+            const pct = Math.round((d.amount / maxDay) * 100);
+            return `
+              <div class="bar-col" title="${d.iso}: ${formatRp(d.amount)}">
+                <div class="bar-val">${d.amount ? formatShortRp(d.amount) : ""}</div>
+                <div class="bar-track"><div class="bar-fill" style="height:${d.amount ? Math.max(pct, 8) : 4}%"></div></div>
+                <div class="bar-label">${esc(d.label)}</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Talangan Belum Diganti</div>
+            <div class="card-sub">Biar teman yang nalangin nggak lupa direimburse</div>
+          </div>
+          <button class="btn btn-outline btn-sm" data-goto="perlengkapan">Kelola</button>
+        </div>
+        ${openTalangan.length ? `
+          <div class="tx-list">
+            ${openTalangan.slice(0, 4).map(t => `
+              <div class="tx-row">
+                <div class="tx-info">
+                  <div class="tx-desc">${esc(t.person)} — ${esc(t.description)}</div>
+                  <div class="tx-meta">${formatDate(t.date)} · <span class="badge badge-amber">Belum Diganti</span></div>
+                </div>
+                <div class="tx-right">
+                  <div class="tx-amount out">${formatRp(t.amount)}</div>
+                  <button class="btn btn-success btn-sm" data-reimburse="${t.id}">Ganti</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        ` : `<div class="empty-state">Semua talangan sudah beres! 🎉</div>`}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Transaksi Terbaru</div>
+          <div class="card-sub">5 catatan kas terakhir kelompok</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-gold btn-sm" data-goto="amra">Chat Amra</button>
+          <button class="btn btn-navy btn-sm" id="dashAddTx">+ Tambah</button>
+        </div>
+      </div>
+      ${recentTx.length ? `<div class="tx-list">${recentTx.map(renderTxRow).join("")}</div>` : `<div class="empty-state">Belum ada transaksi.</div>`}
+    </section>
+  `;
+}
+
+function renderTxRow(t) {
+  const isIn = t.type === "in";
+  return `
+    <div class="tx-row">
+      <div class="tx-left">
+        <div class="tx-icon ${isIn ? "in" : "out"}">${isIn ? "↓" : "↑"}</div>
+        <div class="tx-info">
+          <div class="tx-desc">${esc(t.description)}</div>
+          <div class="tx-meta">
+            <span>${formatDate(t.date)}</span>
+            <span class="badge ${isIn ? "badge-green" : "badge-navy"}">${esc(t.category)}</span>
+            <span>PIC: ${esc(t.pic)}</span>
+            ${t.receipt ? `<button class="badge badge-blue" data-view-receipt="${t.id}">Lihat Struk</button>` : ""}
+          </div>
+        </div>
+      </div>
+      <div class="tx-right">
+        <div class="tx-amount ${isIn ? "in" : "out"}">${isIn ? "+" : "-"}${formatRp(t.amount)}</div>
+        <button class="icon-btn" title="Hapus" data-del-tx="${t.id}">${ICONS.trash}</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderKas() {
+  const filtered = state.transactions.filter(t => {
+    if (txFilter !== "all" && t.type !== txFilter) return false;
+    if (txSearch) {
+      const q = txSearch.toLowerCase();
+      return `${t.description} ${t.category} ${t.pic}`.toLowerCase().includes(q);
+    }
+    return true;
+  });
+  const { totalIn, totalOut, saldo } = getTotals();
+
+  return `
+    <section class="stats-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="stat-card">
+        <div class="stat-label">Saldo Kas</div>
+        <div class="stat-value">${formatRp(saldo)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Masuk</div>
+        <div class="stat-value green">${formatRp(totalIn)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Keluar</div>
+        <div class="stat-value red">${formatRp(totalOut)}</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <div class="filter-group">
+          <button class="chip ${txFilter === "all" ? "active" : ""}" data-tx-filter="all">Semua (${state.transactions.length})</button>
+          <button class="chip ${txFilter === "in" ? "active" : ""}" data-tx-filter="in">Masuk</button>
+          <button class="chip ${txFilter === "out" ? "active" : ""}" data-tx-filter="out">Keluar</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input type="search" class="input search-input" id="txSearchInput" placeholder="Cari transaksi / PIC..." value="${esc(txSearch)}" />
+          <button class="btn btn-outline btn-sm" id="btnExportCsv">${ICONS.download} Export CSV</button>
+          <button class="btn btn-navy btn-sm" id="btnAddTx">${ICONS.plus} Tambah</button>
+        </div>
+      </div>
+      ${filtered.length ? `<div class="tx-list">${filtered.map(renderTxRow).join("")}</div>` : `<div class="empty-state">Tidak ada transaksi yang cocok.</div>`}
+    </section>
+  `;
+}
+
+function renderIuran() {
+  const pool = state.iuranPools.find(p => p.id === activePoolId) || state.iuranPools[0];
+  if (pool) activePoolId = pool.id;
+  const paidCount = pool ? pool.paidMemberIds.length : 0;
+  const totalMember = state.members.length;
+  const pct = totalMember ? Math.round((paidCount / totalMember) * 100) : 0;
+  const collected = pool ? paidCount * Number(pool.nominal) : 0;
+  const target = pool ? totalMember * Number(pool.nominal) : 0;
+
+  return `
+    <section class="card">
+      <div class="toolbar">
+        <div class="filter-group">
+          ${state.iuranPools.map(p => `
+            <button class="chip ${p.id === activePoolId ? "active" : ""}" data-pool-id="${p.id}">
+              ${esc(p.title)} (${p.paidMemberIds.length}/${totalMember})
+            </button>
+          `).join("")}
+        </div>
+        <button class="btn btn-navy btn-sm" id="btnAddPool">${ICONS.plus} Buat Pos Iuran</button>
+      </div>
+
+      ${pool ? `
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+          <div>
+            <div class="card-title">${esc(pool.title)} — ${formatRp(pool.nominal)}/orang</div>
+            <div class="card-sub">Jatuh tempo: ${formatDate(pool.dueDate)} · Klik kartu anggota untuk ubah status</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;color:var(--navy)">${formatRp(collected)} <span style="font-size:12px;color:var(--text-muted)">/ ${formatRp(target)}</span></div>
+            <div class="card-sub">${paidCount} dari ${totalMember} anggota lunas (${pct}%)</div>
+          </div>
+        </div>
+        <div class="progress-bar" style="margin-bottom:18px">
+          <div class="progress-fill" style="width:${pct}%"></div>
+        </div>
+
+        <div class="iuran-grid">
+          ${state.members.map(m => {
+            const paid = pool.paidMemberIds.includes(m.id);
+            return `
+              <button class="iuran-card ${paid ? "paid" : ""}" data-toggle-iuran="${m.id}">
+                <div style="text-align:left">
+                  <div class="iuran-name">${m.id}. ${esc(m.name)}</div>
+                  <div class="iuran-role">${esc(m.divisi)}</div>
+                </div>
+                <span class="badge ${paid ? "badge-green" : "badge-amber"}">${paid ? "✓ Lunas" : "Belum"}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      ` : `<div class="empty-state">Belum ada pos iuran. Klik "Buat Pos Iuran" untuk mulai.</div>`}
+    </section>
+  `;
+}
+
+function renderPerlengkapan() {
+  return `
+    <section class="card">
+      <div class="toolbar">
+        <div class="filter-group">
+          <button class="chip ${perlengkapanTab === "inventaris" ? "active" : ""}" data-ptab="inventaris">Inventaris (${state.inventory.length})</button>
+          <button class="chip ${perlengkapanTab === "pinjaman" ? "active" : ""}" data-ptab="pinjaman">Pinjaman (${state.loans.length})</button>
+          <button class="chip ${perlengkapanTab === "talangan" ? "active" : ""}" data-ptab="talangan">Talangan (${state.talangan.length})</button>
+        </div>
+        <div>
+          ${perlengkapanTab === "inventaris" ? `<button class="btn btn-navy btn-sm" id="btnAddInv">${ICONS.plus} Tambah Barang</button>` : ""}
+          ${perlengkapanTab === "pinjaman" ? `<button class="btn btn-navy btn-sm" id="btnAddLoan">${ICONS.plus} Catat Pinjaman</button>` : ""}
+          ${perlengkapanTab === "talangan" ? `<button class="btn btn-navy btn-sm" id="btnAddTalangan">${ICONS.plus} Catat Talangan</button>` : ""}
+        </div>
+      </div>
+
+      ${perlengkapanTab === "inventaris" ? `
+        ${state.inventory.length ? `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Barang</th><th>Kategori</th><th>Jumlah</th><th>Kondisi</th><th>Lokasi</th><th>PIC</th><th></th></tr>
+              </thead>
+              <tbody>
+                ${state.inventory.map(item => `
+                  <tr>
+                    <td><strong>${esc(item.name)}</strong></td>
+                    <td><span class="badge badge-navy">${esc(item.category)}</span></td>
+                    <td>${item.qty}</td>
+                    <td><span class="badge ${item.condition === "Baik" ? "badge-green" : item.condition === "Perlu Cek" ? "badge-amber" : "badge-red"}">${esc(item.condition)}</span></td>
+                    <td>${esc(item.location)}</td>
+                    <td>${esc(item.pic)}</td>
+                    <td><button class="icon-btn" data-del-inv="${item.id}" title="Hapus">${ICONS.trash}</button></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : `<div class="empty-state">Belum ada barang di inventaris. Klik <strong>+ Tambah Barang</strong> untuk mulai.</div>`}
+      ` : ""}
+
+      ${perlengkapanTab === "pinjaman" ? `
+        ${state.loans.length ? `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Barang</th><th>Jml</th><th>Asal Pinjaman</th><th>PIC</th><th>Tgl Kembali</th><th>Status</th><th>Aksi</th></tr>
+              </thead>
+              <tbody>
+                ${state.loans.map(l => `
+                  <tr>
+                    <td><strong>${esc(l.item)}</strong></td>
+                    <td>${l.qty}</td>
+                    <td>${esc(l.from)}</td>
+                    <td>${esc(l.pic)}</td>
+                    <td>${formatDate(l.returnDate)}</td>
+                    <td><span class="badge ${l.status === "Kembali" ? "badge-green" : "badge-amber"}">${esc(l.status)}</span></td>
+                    <td style="display:flex;gap:6px;align-items:center">
+                      <button class="btn btn-outline btn-sm" data-toggle-loan="${l.id}">${l.status === "Kembali" ? "Pinjam Lagi" : "Tandai Kembali"}</button>
+                      <button class="icon-btn" data-del-loan="${l.id}" title="Hapus">${ICONS.trash}</button>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : `<div class="empty-state">Belum ada catatan barang pinjaman. Klik <strong>+ Catat Pinjaman</strong> untuk mulai.</div>`}
+      ` : ""}
+
+      ${perlengkapanTab === "talangan" ? `
+        <div class="tx-list">
+          ${state.talangan.length ? state.talangan.map(t => `
+            <div class="tx-row">
+              <div class="tx-info">
+                <div class="tx-desc">${esc(t.person)} — ${esc(t.description)}</div>
+                <div class="tx-meta">
+                  <span>${formatDate(t.date)}</span>
+                  <span class="badge ${t.status === "Lunas" ? "badge-green" : "badge-amber"}">${esc(t.status)}</span>
+                </div>
+              </div>
+              <div class="tx-right">
+                <div class="tx-amount out">${formatRp(t.amount)}</div>
+                ${t.status !== "Lunas" ? `<button class="btn btn-success btn-sm" data-reimburse="${t.id}">Ganti &amp; Catat Kas</button>` : ""}
+                <button class="icon-btn" data-del-tal="${t.id}" title="Hapus">${ICONS.trash}</button>
+              </div>
+            </div>
+          `).join("") : `<div class="empty-state">Belum ada catatan talangan.</div>`}
+        </div>
+      ` : ""}
+    </section>
+  `;
+}
+
+function renderAmra() {
+  return `
+    <div class="chat-shell">
+      <div class="chat-header">
+        <div class="chat-profile">
+          <div class="amra-avatar">✦</div>
+          <div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px">${esc(state.settings.botName || "Amra")} · Anggota ke-15</div>
+            <div style="font-size:11.5px;color:rgba(255,255,255,0.75)">Online 24/7 · Kas, Pinjaman &amp; Rekap Otomatis</div>
+          </div>
+        </div>
+        <button class="btn btn-gold btn-sm" id="btnChatRekap">Rekap 21:00</button>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        ${state.chatLog.map(m => `
+          <div class="bubble ${m.role}">
+            ${esc(m.text).replace(/\*(.*?)\*/g, "<strong>$1</strong>").replace(/`(.*?)`/g, "<code style='background:rgba(0,0,0,0.08);padding:1px 5px;border-radius:5px;font-size:12px'>$1</code>")}
+            <div class="bubble-time">${esc(m.time || "")}</div>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="chat-suggestions">
+        <button class="chip" data-suggest="keluar 35k beli galon posko">keluar 35k beli galon</button>
+        <button class="chip" data-suggest="masuk 50rb iuran kas alfan">masuk 50rb iuran</button>
+        <button class="chip" data-suggest="talangin 25k fristya beli lakban">talangin 25k lakban</button>
+        <button class="chip" data-suggest="pinjam 2 tenda dari karang taruna">pinjam tenda</button>
+        <button class="chip" data-suggest="rekap">rekap</button>
+      </div>
+
+      <form class="chat-input-bar" id="chatForm">
+        <input class="input" id="chatInput" type="text" placeholder="Ketik santai: keluar 35k beli bumbu + tempe..." autocomplete="off" />
+        <button class="btn btn-navy" type="submit">${ICONS.send}</button>
+      </form>
+    </div>
+  `;
+}
+
+function renderAnggota() {
+  return `
+    <section class="hero-banner" style="padding:18px 22px">
+      <div>
+        <div class="hero-tag">✦ Roster Tim · KKM-39</div>
+        <h2 class="hero-title" style="font-size:20px">Bukan 14 Orang... Tapi <span>15!</span></h2>
+        <p class="hero-sub">IG: @${esc(AMERTA_CONFIG.instagram)} · TikTok: @${esc(AMERTA_CONFIG.tiktok)} · ${esc(AMERTA_CONFIG.email)}</p>
+      </div>
+      <a class="btn btn-gold btn-sm" href="${AMERTA_CONFIG.driveIdCardUrl}" target="_blank" rel="noopener">
+        ${ICONS.external} Folder ID Card
+      </a>
+    </section>
+
+    <section class="roster-grid">
+      ${state.members.map(m => `
+        <article class="member-card">
+          <div class="member-card-top">
+            <div class="member-avatar">${initials(m.name)}</div>
+            <span class="member-num">#${String(m.id).padStart(2, "0")}</span>
+          </div>
+          <div class="member-card-body">
+            <div class="member-name">${esc(m.name)}</div>
+            <div class="member-div">${esc(m.divisi)}</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:4px">${esc(m.prodi)}</div>
+            <button class="btn btn-outline btn-sm" style="margin-top:12px;width:100%" data-edit-member="${m.id}">Edit Divisi</button>
+          </div>
+        </article>
+      `).join("")}
+
+      <article class="member-card special">
+        <div class="member-card-top">
+          <div class="member-avatar">✦</div>
+          <span class="member-num">#15 · AI</span>
+        </div>
+        <div class="member-card-body">
+          <div class="member-name">${esc(state.settings.botName || "Amra")}</div>
+          <div class="member-div" style="color:#8c7000">Asisten Kas &amp; Perlengkapan</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Aktif 24/7 · Jatah makan Rp0</div>
+          <button class="btn btn-gold btn-sm" style="margin-top:12px;width:100%" data-goto="amra">Ajak Chat</button>
+        </div>
+      </article>
+    </section>
+  `;
+}
+
+function renderSettings() {
+  const prof = currentUser ? getRoleProfile(currentUser.divisi) : ROLE_PROFILES["Anggota"];
+  return `
+    ${currentUser ? `
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Akun Saya — ${esc(currentUser.name)}</div>
+            <div class="card-sub">${esc(prof.group)} · ${esc(currentUser.divisi)} · ${esc(currentUser.prodi)}</div>
+          </div>
+          <button class="btn btn-danger btn-sm" id="btnSettingsLogout">${ICONS.logout} Ganti Akun</button>
+        </div>
+        <form id="changePinForm" style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+          <div class="form-group" style="margin-bottom:0;min-width:190px">
+            <label for="newPinInput">Ganti PIN Login (4–6 digit)</label>
+            <input class="input" id="newPinInput" type="password" inputmode="numeric" minlength="4" maxlength="6" placeholder="PIN baru" required />
+          </div>
+          <button class="btn btn-navy btn-sm" type="submit">Simpan PIN Baru</button>
+        </form>
+      </section>
+    ` : ""}
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Sinkronisasi Google Sheets (Database Cloud Gratis)</div>
+          <div class="card-sub">Biar ke-14 anggota bisa buka data yang sama secara online 24 jam lewat Vercel.</div>
+        </div>
+        <span class="badge ${state.settings.sheetsUrl ? "badge-green" : "badge-amber"}">
+          ${state.settings.sheetsUrl ? "Terhubung" : "Mode Lokal"}
+        </span>
+      </div>
+
+      <div class="form-group">
+        <label for="sheetsUrlInput">URL Web App Google Apps Script</label>
+        <input class="input" id="sheetsUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(state.settings.sheetsUrl)}" />
+      </div>
+
+      <div class="form-group">
+        <label for="botNameInput">Nama Asisten (Anggota ke-15)</label>
+        <input class="input" id="botNameInput" type="text" value="${esc(state.settings.botName || "Amra")}" style="max-width:260px" />
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button class="btn btn-navy btn-sm" id="btnSaveSettings">Simpan Pengaturan</button>
+        <button class="btn btn-gold btn-sm" id="btnPushSheets">Push ke Sheets</button>
+        <button class="btn btn-outline btn-sm" id="btnPullSheets">Tarik dari Sheets</button>
+      </div>
+
+      ${state.settings.lastSync ? `<p class="card-sub" style="margin-top:10px">Sinkronisasi terakhir: ${new Date(state.settings.lastSync).toLocaleString("id-ID")}</p>` : ""}
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:20px 0" />
+
+      <div class="card-title" style="font-size:14.5px;margin-bottom:8px">Cara Sambung ke Google Sheets (3 Menit)</div>
+      <ol style="font-size:13px;color:var(--text-muted);padding-left:18px;display:flex;flex-direction:column;gap:5px">
+        <li>Buat Google Spreadsheet baru di akun <strong>${esc(AMERTA_CONFIG.email)}</strong>.</li>
+        <li>Klik menu <strong>Extensions → Apps Script</strong>, lalu tempel isi file <code>google-apps-script/Code.gs</code>.</li>
+        <li>Klik <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>).</li>
+        <li>Copy URL Web App yang muncul, paste ke kolom di atas, lalu klik <strong>Simpan &amp; Push ke Sheets</strong>.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <div class="card-title" style="margin-bottom:6px">Backup &amp; Reset Data</div>
+      <p class="card-sub" style="margin-bottom:14px">Simpan cadangan file JSON atau kembalikan ke data contoh awal.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-outline btn-sm" id="btnExportJson">${ICONS.download} Download Backup JSON</button>
+        <label class="btn btn-outline btn-sm" style="cursor:pointer">
+          Import Backup JSON
+          <input type="file" id="importJsonInput" accept="application/json" hidden />
+        </label>
+        <button class="btn btn-danger btn-sm" id="btnResetDemo">Reset Data Demo</button>
+      </div>
+    </section>
+  `;
+}
+
+/* =========================================================================
+   Event Binding
+   ========================================================================= */
+function bindViewEvents() {
+  document.querySelectorAll("[data-goto]").forEach(el => {
+    el.addEventListener("click", () => setView(el.dataset.goto));
+  });
+
+  // Dashboard
+  document.getElementById("dashAddTx")?.addEventListener("click", openAddTxModal);
+
+  // Kas
+  document.querySelectorAll("[data-tx-filter]").forEach(btn => {
+    btn.addEventListener("click", () => { txFilter = btn.dataset.txFilter; render(); });
+  });
+  document.getElementById("txSearchInput")?.addEventListener("input", e => {
+    txSearch = e.target.value;
+    const pos = e.target.selectionStart;
+    render();
+    const inp = document.getElementById("txSearchInput");
+    if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+  });
+  document.getElementById("btnAddTx")?.addEventListener("click", openAddTxModal);
+  document.getElementById("btnExportCsv")?.addEventListener("click", exportTransactionsCSV);
+  document.querySelectorAll("[data-del-tx]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!canPerm("manageKas")) {
+        toast("Hanya Bendahara / Ketua / Wakil yang bisa menghapus transaksi kas.");
+        return;
+      }
+      if (!confirm("Hapus transaksi ini?")) return;
+      state.transactions = state.transactions.filter(t => t.id !== btn.dataset.delTx);
+      saveState();
+      render();
+      toast("Transaksi dihapus.");
+    });
+  });
+  document.querySelectorAll("[data-view-receipt]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const tx = state.transactions.find(t => t.id === btn.dataset.viewReceipt);
+      if (tx?.receipt) {
+        openModal(`Struk — ${tx.description}`, `<img src="${tx.receipt}" class="receipt-preview" style="max-height:70vh;width:100%" alt="Struk" />`);
+      }
+    });
+  });
+
+  // Iuran
+  document.querySelectorAll("[data-pool-id]").forEach(btn => {
+    btn.addEventListener("click", () => { activePoolId = btn.dataset.poolId; render(); });
+  });
+  document.querySelectorAll("[data-toggle-iuran]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!canPerm("manageKas")) {
+        toast("Hanya Bendahara / Ketua / Wakil yang bisa mengubah status lunas iuran.");
+        return;
+      }
+      const id = Number(btn.dataset.toggleIuran);
+      const pool = state.iuranPools.find(p => p.id === activePoolId);
+      if (!pool) return;
+      if (pool.paidMemberIds.includes(id)) {
+        pool.paidMemberIds = pool.paidMemberIds.filter(x => x !== id);
+      } else {
+        pool.paidMemberIds.push(id);
+      }
+      saveState();
+      render();
+    });
+  });
+  document.getElementById("btnAddPool")?.addEventListener("click", openAddPoolModal);
+
+  // Perlengkapan
+  document.querySelectorAll("[data-ptab]").forEach(btn => {
+    btn.addEventListener("click", () => { perlengkapanTab = btn.dataset.ptab; render(); });
+  });
+  document.getElementById("btnAddInv")?.addEventListener("click", openAddInvModal);
+  document.getElementById("btnAddLoan")?.addEventListener("click", openAddLoanModal);
+  document.getElementById("btnAddTalangan")?.addEventListener("click", openAddTalanganModal);
+
+  document.querySelectorAll("[data-del-inv]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.inventory = state.inventory.filter(i => i.id !== btn.dataset.delInv);
+      saveState(); render(); toast("Barang dihapus.");
+    });
+  });
+  document.querySelectorAll("[data-del-loan]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.loans = state.loans.filter(l => l.id !== btn.dataset.delLoan);
+      saveState(); render(); toast("Data pinjaman dihapus.");
+    });
+  });
+  document.querySelectorAll("[data-toggle-loan]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const loan = state.loans.find(l => l.id === btn.dataset.toggleLoan);
+      if (!loan) return;
+      loan.status = loan.status === "Kembali" ? "Dipinjam" : "Kembali";
+      saveState(); render(); toast(`Status diubah menjadi ${loan.status}.`);
+    });
+  });
+  document.querySelectorAll("[data-del-tal]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.talangan = state.talangan.filter(t => t.id !== btn.dataset.delTal);
+      saveState(); render(); toast("Talangan dihapus.");
+    });
+  });
+  document.querySelectorAll("[data-reimburse]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const tal = state.talangan.find(t => t.id === btn.dataset.reimburse);
+      if (!tal) return;
+      tal.status = "Lunas";
+      state.transactions.unshift({
+        id: "tx-" + Date.now(),
+        date: todayStr(0),
+        type: "out",
+        category: "Reimburse Talangan",
+        amount: Number(tal.amount),
+        description: `Ganti talangan ${tal.person}: ${tal.description}`,
+        pic: tal.person,
+        source: "Kas",
+        receipt: "",
+      });
+      saveState();
+      render();
+      toast(`Talangan ${tal.person} lunas & otomatis masuk pengeluaran kas!`);
+    });
+  });
+
+  // Amra Chat
+  document.getElementById("btnChatRekap")?.addEventListener("click", () => {
+    pushChat("user", "rekap");
+    pushChat("bot", generateRekapWA());
+    copyRekapWA();
+  });
+  document.querySelectorAll("[data-suggest]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const inp = document.getElementById("chatInput");
+      if (inp) { inp.value = btn.dataset.suggest; inp.focus(); }
+    });
+  });
+  document.getElementById("chatForm")?.addEventListener("submit", e => {
+    e.preventDefault();
+    const inp = document.getElementById("chatInput");
+    const text = inp.value.trim();
+    if (!text) return;
+    inp.value = "";
+    handleAmraMessage(text);
+  });
+
+  // Anggota
+  document.querySelectorAll("[data-edit-member]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!canPerm("manageMembers") && Number(btn.dataset.editMember) !== currentUser?.id) {
+        toast("Hanya BPH (Ketua/Wakil/Sekretaris) yang bisa edit divisi anggota lain.");
+        return;
+      }
+      openEditMemberModal(Number(btn.dataset.editMember));
+    });
+  });
+
+  // Settings
+  document.getElementById("btnSettingsLogout")?.addEventListener("click", doLogout);
+  document.getElementById("changePinForm")?.addEventListener("submit", e => {
+    e.preventDefault();
+    const newPin = document.getElementById("newPinInput").value.trim();
+    if (!newPin || newPin.length < 4) { toast("PIN minimal 4 digit."); return; }
+    const m = state.members.find(x => x.id === currentUser.id);
+    if (m) {
+      m.pin = newPin;
+      currentUser = m;
+      saveState();
+      document.getElementById("newPinInput").value = "";
+      toast("PIN berhasil diperbarui!");
+    }
+  });
+  document.getElementById("btnSaveSettings")?.addEventListener("click", () => {
+    state.settings.sheetsUrl = document.getElementById("sheetsUrlInput").value.trim();
+    state.settings.botName = document.getElementById("botNameInput").value.trim() || "Amra";
+    saveState(false);
+    render();
+    toast("Pengaturan berhasil disimpan!");
+  });
+  document.getElementById("btnPushSheets")?.addEventListener("click", async () => {
+    state.settings.sheetsUrl = document.getElementById("sheetsUrlInput").value.trim();
+    if (!state.settings.sheetsUrl) { toast("Isi URL Web App dulu."); return; }
+    await pushToGoogleSheets();
+    saveState(false);
+    render();
+    toast("Data dikirim ke Google Sheets!");
+  });
+  document.getElementById("btnPullSheets")?.addEventListener("click", () => {
+    state.settings.sheetsUrl = document.getElementById("sheetsUrlInput").value.trim();
+    pullFromGoogleSheets();
+  });
+  document.getElementById("btnExportJson")?.addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `backup-amerta-baswara-${todayStr(0)}.json`;
+    a.click();
+    toast("Backup JSON berhasil diunduh.");
+  });
+  document.getElementById("importJsonInput")?.addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        state = { ...getDefaultState(), ...parsed };
+        saveState();
+        render();
+        toast("Backup JSON berhasil di-import!");
+      } catch {
+        toast("File JSON tidak valid.");
+      }
+    };
+    reader.readAsText(file);
+  });
+  document.getElementById("btnResetDemo")?.addEventListener("click", () => {
+    if (!confirm("Reset semua data ke contoh awal?")) return;
+    state = getDefaultState();
+    saveState(false);
+    render();
+    toast("Data dikembalikan ke contoh awal.");
+  });
+}
+
+/* =========================================================================
+   Modals (Add / Edit Forms)
+   ========================================================================= */
+function openAddTxModal() {
+  const memberOpts = state.members.map(m => `<option value="${esc(m.name)}">${esc(m.name)}</option>`).join("");
+  openModal("Catat Transaksi Kas", `
+    <form id="txForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Jenis</label>
+          <select class="select" name="type">
+            <option value="out">Pengeluaran (Keluar)</option>
+            <option value="in">Pemasukan (Masuk)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tanggal</label>
+          <input class="input" type="date" name="date" value="${todayStr(0)}" required />
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nominal (Rp)</label>
+          <input class="input" type="number" name="amount" min="100" placeholder="35000" required />
+        </div>
+        <div class="form-group">
+          <label>Kategori</label>
+          <select class="select" name="category">
+            <option>Konsumsi</option>
+            <option>Perlengkapan</option>
+            <option>Proker</option>
+            <option>Transport</option>
+            <option>Iuran Kas</option>
+            <option>Publikasi</option>
+            <option>Lainnya</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Keterangan</label>
+        <input class="input" type="text" name="description" placeholder="Contoh: Beli bumbu + tempe posko" required />
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>PIC / Nama</label>
+          <select class="select" name="pic">
+            <option value="Bendahara">Bendahara</option>
+            ${memberOpts}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Foto Struk / Bukti TF (opsional)</label>
+          <input class="input" type="file" accept="image/*" id="receiptInput" />
+        </div>
+      </div>
+      <div id="receiptPreviewWrap"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+        <button type="submit" class="btn btn-navy">Simpan Transaksi</button>
+      </div>
+    </form>
+  `);
+
+  let receiptData = "";
+  document.getElementById("receiptInput").addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    compressImage(file, dataUrl => {
+      receiptData = dataUrl;
+      document.getElementById("receiptPreviewWrap").innerHTML = `<img src="${dataUrl}" class="receipt-preview" alt="Preview Struk" />`;
+    });
+  });
+
+  document.getElementById("txForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    state.transactions.unshift({
+      id: "tx-" + Date.now(),
+      date: fd.get("date"),
+      type: fd.get("type"),
+      category: fd.get("category"),
+      amount: Number(fd.get("amount")),
+      description: fd.get("description").trim(),
+      pic: fd.get("pic"),
+      source: "Web",
+      receipt: receiptData,
+    });
+    saveState();
+    closeModal();
+    render();
+    toast("Transaksi berhasil dicatat!");
+  });
+}
+
+function compressImage(file, cb) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 720;
+      const scale = Math.min(1, maxW / img.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      cb(canvas.toDataURL("image/jpeg", 0.72));
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function openAddPoolModal() {
+  openModal("Buat Pos Iuran Baru", `
+    <form id="poolForm">
+      <div class="form-group"><label>Nama Iuran</label><input class="input" name="title" placeholder="Contoh: Iuran Proker Seminar" required /></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Nominal per Orang (Rp)</label><input class="input" type="number" name="nominal" min="1000" value="25000" required /></div>
+        <div class="form-group"><label>Jatuh Tempo</label><input class="input" type="date" name="dueDate" value="${todayStr(7)}" required /></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+        <button type="submit" class="btn btn-navy">Buat</button>
+      </div>
+    </form>
+  `);
+  document.getElementById("poolForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const id = "pool-" + Date.now();
+    state.iuranPools.push({
+      id,
+      title: fd.get("title").trim(),
+      nominal: Number(fd.get("nominal")),
+      dueDate: fd.get("dueDate"),
+      paidMemberIds: [],
+    });
+    activePoolId = id;
+    saveState(); closeModal(); render(); toast("Pos iuran baru ditambahkan.");
+  });
+}
+
+function openAddInvModal() {
+  openModal("Tambah Inventaris", `
+    <form id="invForm">
+      <div class="form-group"><label>Nama Barang</label><input class="input" name="name" placeholder="Contoh: Tripod Kamera" required /></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Kategori</label><input class="input" name="category" value="Perlengkapan" required /></div>
+        <div class="form-group"><label>Jumlah</label><input class="input" type="number" name="qty" min="1" value="1" required /></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label>Kondisi</label>
+          <select class="select" name="condition"><option>Baik</option><option>Perlu Cek</option><option>Rusak</option></select>
+        </div>
+        <div class="form-group"><label>Lokasi</label><input class="input" name="location" value="Posko" required /></div>
+      </div>
+      <div class="form-group"><label>PIC</label><input class="input" name="pic" value="Fristya" required /></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+        <button type="submit" class="btn btn-navy">Simpan</button>
+      </div>
+    </form>
+  `);
+  document.getElementById("invForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    state.inventory.unshift({
+      id: "inv-" + Date.now(),
+      name: fd.get("name").trim(),
+      category: fd.get("category").trim(),
+      qty: Number(fd.get("qty")),
+      condition: fd.get("condition"),
+      location: fd.get("location").trim(),
+      pic: fd.get("pic").trim(),
+    });
+    saveState(); closeModal(); render(); toast("Barang ditambahkan ke inventaris.");
+  });
+}
+
+function openAddLoanModal() {
+  openModal("Catat Barang Pinjaman", `
+    <form id="loanForm">
+      <div class="form-group"><label>Nama Barang</label><input class="input" name="item" placeholder="Contoh: Tenda 3x3" required /></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Jumlah</label><input class="input" type="number" name="qty" min="1" value="1" required /></div>
+        <div class="form-group"><label>PIC</label><input class="input" name="pic" value="Fristya" required /></div>
+      </div>
+      <div class="form-group"><label>Pinjam Dari</label><input class="input" name="from" placeholder="Contoh: Balai Desa / Karang Taruna" required /></div>
+      <div class="form-group"><label>Jadwal Kembali</label><input class="input" type="date" name="returnDate" value="${todayStr(3)}" required /></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+        <button type="submit" class="btn btn-navy">Simpan</button>
+      </div>
+    </form>
+  `);
+  document.getElementById("loanForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    state.loans.unshift({
+      id: "loan-" + Date.now(),
+      item: fd.get("item").trim(),
+      qty: Number(fd.get("qty")),
+      from: fd.get("from").trim(),
+      pic: fd.get("pic").trim(),
+      borrowDate: todayStr(0),
+      returnDate: fd.get("returnDate"),
+      status: "Dipinjam",
+    });
+    saveState(); closeModal(); render(); toast("Barang pinjaman dicatat.");
+  });
+}
+
+function openAddTalanganModal() {
+  const memberOpts = state.members.map(m => `<option value="${esc(m.name)}" ${m.name === "Fristya" ? "selected" : ""}>${esc(m.name)}</option>`).join("");
+  openModal("Catat Talangan Belanja", `
+    <form id="talForm">
+      <div class="form-grid">
+        <div class="form-group"><label>Siapa yang Nalangin?</label><select class="select" name="person">${memberOpts}</select></div>
+        <div class="form-group"><label>Nominal (Rp)</label><input class="input" type="number" name="amount" min="100" required /></div>
+      </div>
+      <div class="form-group"><label>Buat Beli Apa?</label><input class="input" name="description" placeholder="Contoh: Beli galon & lakban" required /></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+        <button type="submit" class="btn btn-navy">Simpan</button>
+      </div>
+    </form>
+  `);
+  document.getElementById("talForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    state.talangan.unshift({
+      id: "tal-" + Date.now(),
+      date: todayStr(0),
+      person: fd.get("person"),
+      description: fd.get("description").trim(),
+      amount: Number(fd.get("amount")),
+      status: "Belum Diganti",
+    });
+    saveState(); closeModal(); render(); toast("Talangan berhasil dicatat!");
+  });
+}
+
+function openEditMemberModal(memberId) {
+  const m = state.members.find(x => x.id === memberId);
+  if (!m) return;
+  openModal(`Edit Anggota #${m.id} — ${m.name}`, `
+    <form id="memberForm">
+      <div class="form-group"><label>Nama Panggilan</label><input class="input" name="name" value="${esc(m.name)}" required /></div>
+      <div class="form-group"><label>Divisi / Jabatan</label>
+        <select class="select" name="divisi">
+          ${["Ketua", "Wakil Ketua", "Sekretaris", "Bendahara", "Perlengkapan", "Acara", "PDD", "Humas", "Konsumsi", "Anggota"]
+            .map(d => `<option ${m.divisi === d ? "selected" : ""}>${d}</option>`).join("")}
+        </select>
+      </div>
+      <div class="form-group"><label>Jurusan / Angkatan</label><input class="input" name="prodi" value="${esc(m.prodi)}" /></div>
+      <div class="form-group"><label>No. WA (opsional)</label><input class="input" name="wa" placeholder="0812..." value="${esc(m.wa)}" /></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+        <button type="submit" class="btn btn-navy">Simpan</button>
+      </div>
+    </form>
+  `);
+  document.getElementById("memberForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    m.name = fd.get("name").trim();
+    m.divisi = fd.get("divisi");
+    m.prodi = fd.get("prodi").trim();
+    m.wa = fd.get("wa").trim();
+    saveState(); closeModal(); render(); toast(`Data ${m.name} diperbarui.`);
+  });
+}
+
+/* =========================================================================
+   Asisten "Amra" — Smart Quick-Input Parser (ala Jesse)
+   ========================================================================= */
+function pushChat(role, text) {
+  state.chatLog.push({ role, text, time: nowTime() });
+  if (state.chatLog.length > 60) state.chatLog = state.chatLog.slice(-60);
+  saveState(false);
+  render();
+}
+
+function parseAmount(text) {
+  const m = text.match(/(\d+(?:[.,]\d+)?)\s*(jt|juta|k|rb|ribu)?/i);
+  if (!m) return null;
+  const num = parseFloat(m[1].replace(",", "."));
+  const unit = (m[2] || "").toLowerCase();
+  if (unit === "jt" || unit === "juta") return Math.round(num * 1000000);
+  if (unit === "k" || unit === "rb" || unit === "ribu") return Math.round(num * 1000);
+  return num >= 500 ? Math.round(num) : null;
+}
+
+function detectMember(text) {
+  const lower = text.toLowerCase();
+  return state.members.find(m => lower.includes(m.name.toLowerCase()))?.name || null;
+}
+
+function handleAmraMessage(raw) {
+  pushChat("user", raw);
+  const lower = raw.toLowerCase();
+
+  if (lower.includes("rekap") || lower.includes("saldo")) {
+    pushChat("bot", generateRekapWA());
+    return;
+  }
+
+  // Handle follow-up clarification
+  if (pendingChatClarify) {
+    const desc = raw.trim();
+    const { type, amount } = pendingChatClarify;
+    pendingChatClarify = null;
+    state.transactions.unshift({
+      id: "tx-" + Date.now(),
+      date: todayStr(0),
+      type,
+      category: type === "in" ? "Iuran Kas" : "Lainnya",
+      amount,
+      description: desc,
+      pic: detectMember(raw) || "Bendahara",
+      source: "Amra",
+      receipt: "",
+    });
+    saveState();
+    pushChat("bot", `Mantap, sekarang jelas! ✅\nSudah masuk Buku Kas (${type === "in" ? "+" : "-"}${formatRp(amount)}): *${desc}*.`);
+    return;
+  }
+
+  // Pinjaman
+  if (lower.includes("pinjam")) {
+    const qtyMatch = raw.match(/pinjam\s+(\d+)\s+(.+?)\s+dari\s+(.+)/i);
+    if (qtyMatch) {
+      state.loans.unshift({
+        id: "loan-" + Date.now(),
+        item: qtyMatch[2].trim(),
+        qty: Number(qtyMatch[1]),
+        from: qtyMatch[3].trim(),
+        pic: detectMember(raw) || "Fristya",
+        borrowDate: todayStr(0),
+        returnDate: todayStr(3),
+        status: "Dipinjam",
+      });
+      saveState();
+      pushChat("bot", `Siap! Barang pinjaman tercatat 📦:\n• *${qtyMatch[2].trim()}* (${qtyMatch[1]} unit)\n• Dari: ${qtyMatch[3].trim()}\n• Cek di tab *Perlengkapan → Pinjaman*.`);
+      return;
+    }
+    pushChat("bot", "Biar rapi, tulis format kayak gini ya:\n`pinjam 2 tenda dari balai desa`");
+    return;
+  }
+
+  // Talangan
+  if (lower.includes("talang")) {
+    const amount = parseAmount(raw);
+    if (!amount) {
+      pushChat("bot", "Nominal talangannya berapa nih? Contoh: `talangin 25k fristya beli lakban`");
+      return;
+    }
+    const person = detectMember(raw) || "Fristya";
+    const desc = raw.replace(/talang\w*/i, "").replace(/(\d+(?:[.,]\d+)?)\s*(jt|juta|k|rb|ribu)?/i, "").replace(new RegExp(person, "i"), "").trim() || "Belanja perlengkapan";
+    state.talangan.unshift({
+      id: "tal-" + Date.now(),
+      date: todayStr(0),
+      person,
+      description: desc,
+      amount,
+      status: "Belum Diganti",
+    });
+    saveState();
+    pushChat("bot", `Oke, talangan *${person}* sebesar *${formatRp(amount)}* (${desc}) sudah masuk daftar *Belum Diganti* di tab Perlengkapan! 🤝`);
+    return;
+  }
+
+  // Kas masuk / keluar
+  if (lower.includes("keluar") || lower.includes("beli") || lower.includes("bayar") || lower.includes("masuk") || lower.includes("transfer") || lower.includes("tf")) {
+    const isIn = lower.includes("masuk") || lower.includes("iuran") || lower.includes("transfer") || lower.includes("tf");
+    const type = (lower.includes("keluar") || lower.includes("beli")) ? "out" : (isIn ? "in" : "out");
+    const amount = parseAmount(raw);
+    if (!amount) {
+      pushChat("bot", "Waduh nominalnya belum kebaca nih. Contoh: `keluar 35k beli bumbu + tempe` atau `masuk 50rb iuran alfan`.");
+      return;
+    }
+    const cleaned = raw
+      .replace(/\b(keluar|masuk|transfer|tf|ya|bang|min|amra)\b/gi, "")
+      .replace(/(\d+(?:[.,]\d+)?)\s*(jt|juta|k|rb|ribu)?/i, "")
+      .trim();
+
+    if (cleaned.length < 4) {
+      pendingChatClarify = { type, amount };
+      pushChat("bot", `Eitss tunggu dulu! Nominal *${formatRp(amount)}* ini buat apa ya? Kas utama, iuran ID card, atau keperluan proker?\n\nBalas keterangannya dulu baru aku catat ke Buku Kas! 🧐`);
+      return;
+    }
+
+    const cat = type === "in" ? "Iuran Kas" : (lower.includes("makan") || lower.includes("galon") || lower.includes("bumbu") || lower.includes("tempe") ? "Konsumsi" : (lower.includes("lakban") || lower.includes("kabel") || lower.includes("baterai") ? "Perlengkapan" : "Proker"));
+    state.transactions.unshift({
+      id: "tx-" + Date.now(),
+      date: todayStr(0),
+      type,
+      category: cat,
+      amount,
+      description: cleaned,
+      pic: detectMember(raw) || (type === "in" ? "Anggota" : "Bendahara"),
+      source: "Amra",
+      receipt: "",
+    });
+    saveState();
+    const { saldo } = getTotals();
+    pushChat("bot", `Gacor bosku! Langsung masuk Buku Kas ✅\n• ${type === "in" ? "🟢 +" : "🔴 -"}${formatRp(amount)} — *${cleaned}*\n• Kategori: ${cat}\n• Saldo sekarang: *${formatRp(saldo)}*`);
+    return;
+  }
+
+  pushChat("bot", "Aku belum nangkep perintah itu nih 😅\nCoba ketik salah satu:\n• `keluar 35k beli galon posko`\n• `masuk 50rb iuran alfan`\n• `talangin 25k fristya beli lakban`\n• `pinjam 2 tenda dari balai desa`\n• `rekap`");
+}
+
+function doLogout() {
+  clearSession();
+  document.getElementById("appShell").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+  document.getElementById("loginPin").value = "";
+  document.getElementById("loginError").classList.add("hidden");
+  populateLoginMembers();
+}
+
+function populateLoginMembers() {
+  const divSel = document.getElementById("loginDivisi");
+  const memSel = document.getElementById("loginMember");
+  if (!divSel || !memSel) return;
+  const filterDiv = divSel.value || "ALL";
+  const list = filterDiv === "ALL"
+    ? state.members
+    : state.members.filter(m => m.divisi === filterDiv);
+  memSel.innerHTML = list.length
+    ? list.map(m => `<option value="${m.id}">${m.id}. ${esc(m.name)} — ${esc(m.divisi)}</option>`).join("")
+    : `<option value="">Belum ada anggota di divisi ini</option>`;
+}
+
+function initLoginScreen() {
+  const divSel = document.getElementById("loginDivisi");
+  divSel.innerHTML = `<option value="ALL">Semua Divisi (14 Anggota)</option>` +
+    DIVISIONS.map(d => {
+      const count = state.members.filter(m => m.divisi === d).length;
+      const grp = getRoleProfile(d).group;
+      return `<option value="${esc(d)}">${esc(grp)} — ${esc(d)} (${count})</option>`;
+    }).join("");
+  divSel.addEventListener("change", populateLoginMembers);
+  populateLoginMembers();
+
+  document.getElementById("loginForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const errEl = document.getElementById("loginError");
+    const memId = Number(document.getElementById("loginMember").value);
+    const pin = document.getElementById("loginPin").value.trim();
+    const member = state.members.find(m => m.id === memId);
+    if (!member) {
+      errEl.textContent = "Pilih nama anggota terlebih dahulu.";
+      errEl.classList.remove("hidden");
+      return;
+    }
+    if (pin !== String(member.pin || "1234")) {
+      errEl.textContent = "PIN salah! Coba cek lagi (default: 1234).";
+      errEl.classList.remove("hidden");
+      return;
+    }
+    errEl.classList.add("hidden");
+    saveSession(member);
+    enterApp();
+    toast(`Selamat datang, ${member.name} (${member.divisi})!`);
+  });
+}
+
+function enterApp() {
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("appShell").classList.remove("hidden");
+  renderSidebarUser();
+  updateSyncIndicator();
+  const prof = getRoleProfile(currentUser.divisi);
+  setView(prof.defaultView || "dashboard");
+}
+
+/* =========================================================================
+   Init
+   ========================================================================= */
+function init() {
+  // Hydrate static icons
+  document.querySelectorAll("[data-icon]").forEach(el => {
+    const key = el.dataset.icon;
+    if (ICONS[key]) el.innerHTML = ICONS[key];
+  });
+
+  // Nav click listeners
+  document.querySelectorAll("[data-view]").forEach(btn => {
+    btn.addEventListener("click", () => setView(btn.dataset.view));
+  });
+
+  document.getElementById("btnQuickRekap")?.addEventListener("click", copyRekapWA);
+  document.getElementById("btnQuickAdd")?.addEventListener("click", openAddTxModal);
+  document.getElementById("btnLogout")?.addEventListener("click", doLogout);
+  document.getElementById("btnMobileLogout")?.addEventListener("click", doLogout);
+  document.getElementById("modalClose")?.addEventListener("click", closeModal);
+  document.getElementById("modalBackdrop")?.addEventListener("click", e => {
+    if (e.target.id === "modalBackdrop") closeModal();
+  });
+
+  initLoginScreen();
+
+  if (currentUser) {
+    enterApp();
+  } else {
+    document.getElementById("loginScreen").classList.remove("hidden");
+    document.getElementById("appShell").classList.add("hidden");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", init);
