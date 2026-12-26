@@ -82,6 +82,34 @@ function canPerm(permKey) {
   return Boolean(getRoleProfile(currentUser.divisi).perms[permKey]);
 }
 
+function canAccessView(view) {
+  if (!currentUser) return false;
+  const prof = getRoleProfile(currentUser.divisi);
+  const allowed = prof.allowedViews || ["anggota", "amra", "settings"];
+  return allowed.includes(view);
+}
+
+function applyRoleNavVisibility() {
+  document.querySelectorAll("[data-view]").forEach(btn => {
+    const view = btn.dataset.view;
+    btn.classList.toggle("hidden", !canAccessView(view));
+  });
+  const btnRekap = document.getElementById("btnQuickRekap");
+  const btnAdd = document.getElementById("btnQuickAdd");
+  if (btnRekap) btnRekap.classList.toggle("hidden", !canPerm("manageKas"));
+  if (btnAdd) {
+    if (canPerm("manageKas")) {
+      btnAdd.classList.remove("hidden");
+      btnAdd.innerHTML = `${ICONS.plus}<span>Catat</span>`;
+    } else if (canPerm("managePerlengkapan")) {
+      btnAdd.classList.remove("hidden");
+      btnAdd.innerHTML = `${ICONS.plus}<span>Barang</span>`;
+    } else {
+      btnAdd.classList.add("hidden");
+    }
+  }
+}
+
 function renderSidebarUser() {
   const card = document.getElementById("sidebarUserCard");
   if (!card || !currentUser) return;
@@ -310,6 +338,11 @@ async function pullFromGoogleSheets() {
    Navigation & Rendering
    ========================================================================= */
 function setView(view) {
+  if (currentUser && !canAccessView(view)) {
+    const fallback = getRoleProfile(currentUser.divisi).defaultView || "anggota";
+    toast(`Divisi ${currentUser.divisi} tidak memiliki akses ke menu itu.`);
+    view = fallback;
+  }
   currentView = view;
   document.querySelectorAll("[data-view]").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.view === view);
@@ -937,18 +970,21 @@ function bindViewEvents() {
 
   document.querySelectorAll("[data-del-inv]").forEach(btn => {
     btn.addEventListener("click", () => {
+      if (!canPerm("managePerlengkapan")) { toast("Hanya Perlengkapan / Ketua / Wakil yang bisa menghapus barang."); return; }
       state.inventory = state.inventory.filter(i => i.id !== btn.dataset.delInv);
       saveState(); render(); toast("Barang dihapus.");
     });
   });
   document.querySelectorAll("[data-del-loan]").forEach(btn => {
     btn.addEventListener("click", () => {
+      if (!canPerm("managePerlengkapan")) { toast("Hanya Perlengkapan / Ketua / Wakil yang bisa menghapus data pinjaman."); return; }
       state.loans = state.loans.filter(l => l.id !== btn.dataset.delLoan);
       saveState(); render(); toast("Data pinjaman dihapus.");
     });
   });
   document.querySelectorAll("[data-toggle-loan]").forEach(btn => {
     btn.addEventListener("click", () => {
+      if (!canPerm("managePerlengkapan")) { toast("Hanya Perlengkapan / Ketua / Wakil yang bisa mengubah status pinjaman."); return; }
       const loan = state.loans.find(l => l.id === btn.dataset.toggleLoan);
       if (!loan) return;
       loan.status = loan.status === "Kembali" ? "Dipinjam" : "Kembali";
@@ -957,12 +993,14 @@ function bindViewEvents() {
   });
   document.querySelectorAll("[data-del-tal]").forEach(btn => {
     btn.addEventListener("click", () => {
+      if (!canPerm("managePerlengkapan") && !canPerm("manageKas")) { toast("Hanya Perlengkapan / Bendahara / Ketua / Wakil yang bisa menghapus talangan."); return; }
       state.talangan = state.talangan.filter(t => t.id !== btn.dataset.delTal);
       saveState(); render(); toast("Talangan dihapus.");
     });
   });
   document.querySelectorAll("[data-reimburse]").forEach(btn => {
     btn.addEventListener("click", () => {
+      if (!canPerm("manageKas")) { toast("Hanya Bendahara / Ketua / Wakil yang bisa mencairkan reimburse ke Kas."); return; }
       const tal = state.talangan.find(t => t.id === btn.dataset.reimburse);
       if (!tal) return;
       tal.status = "Lunas";
@@ -1386,6 +1424,10 @@ function handleAmraMessage(raw) {
   const lower = raw.toLowerCase();
 
   if (lower.includes("rekap") || lower.includes("saldo")) {
+    if (!canPerm("manageKas")) {
+      pushChat("bot", `Rekap Kas hanya bisa diakses oleh **Bendahara / Ketua / Wakil** 🔒\n\nUntuk divisi ${currentUser?.divisi || "kamu"}, coba ketik:\n• \`talangin 25k beli ...\`\n• \`pinjam 2 tenda dari balai desa\``);
+      return;
+    }
     pushChat("bot", generateRekapWA());
     return;
   }
@@ -1457,6 +1499,10 @@ function handleAmraMessage(raw) {
 
   // Kas masuk / keluar
   if (lower.includes("keluar") || lower.includes("beli") || lower.includes("bayar") || lower.includes("masuk") || lower.includes("transfer") || lower.includes("tf")) {
+    if (!canPerm("manageKas")) {
+      pushChat("bot", `Maaf ${currentUser?.name || ""}, pencatatan *Kas & Transaksi* khusus untuk **Bendahara / Ketua / Wakil** 🔒\n\nKalau kamu beli barang pakai uang pribadi, ketik pakai kata *talangin* ya:\n• \`talangin 25k ${currentUser?.name || "fristya"} beli lakban\``);
+      return;
+    }
     const isIn = lower.includes("masuk") || lower.includes("iuran") || lower.includes("transfer") || lower.includes("tf");
     const type = (lower.includes("keluar") || lower.includes("beli")) ? "out" : (isIn ? "in" : "out");
     const amount = parseAmount(raw);
@@ -1556,6 +1602,7 @@ function enterApp() {
   document.getElementById("loginScreen").classList.add("hidden");
   document.getElementById("appShell").classList.remove("hidden");
   renderSidebarUser();
+  applyRoleNavVisibility();
   updateSyncIndicator();
   const prof = getRoleProfile(currentUser.divisi);
   setView(prof.defaultView || "dashboard");
@@ -1577,7 +1624,10 @@ function init() {
   });
 
   document.getElementById("btnQuickRekap")?.addEventListener("click", copyRekapWA);
-  document.getElementById("btnQuickAdd")?.addEventListener("click", openAddTxModal);
+  document.getElementById("btnQuickAdd")?.addEventListener("click", () => {
+    if (canPerm("manageKas")) openAddTxModal();
+    else if (canPerm("managePerlengkapan")) openAddInvModal();
+  });
   document.getElementById("btnLogout")?.addEventListener("click", doLogout);
   document.getElementById("btnMobileLogout")?.addEventListener("click", doLogout);
   document.getElementById("modalClose")?.addEventListener("click", closeModal);
