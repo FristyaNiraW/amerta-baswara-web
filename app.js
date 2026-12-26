@@ -854,9 +854,6 @@ function renderAnggota() {
         <h2 class="hero-title" style="font-size:20px">Bukan 14 Orang... Tapi <span>15!</span></h2>
         <p class="hero-sub">IG: @${esc(AMERTA_CONFIG.instagram)} · TikTok: @${esc(AMERTA_CONFIG.tiktok)} · ${esc(AMERTA_CONFIG.email)}</p>
       </div>
-      <a class="btn btn-gold btn-sm" href="${AMERTA_CONFIG.driveIdCardUrl}" target="_blank" rel="noopener">
-        ${ICONS.external} Folder ID Card
-      </a>
     </section>
 
     <section class="roster-grid">
@@ -1020,8 +1017,8 @@ function bindViewEvents() {
   });
   document.querySelectorAll("[data-toggle-iuran]").forEach(btn => {
     btn.addEventListener("click", () => {
-      if (!canPerm("manageKas")) {
-        toast("Hanya Bendahara / Ketua / Wakil yang bisa mengubah status lunas iuran.");
+      if (!canPerm("manageIuran") && !canPerm("manageKas")) {
+        toast("Hanya Bendahara / Sekretaris / Ketua / Wakil yang bisa mengubah status lunas iuran.");
         return;
       }
       const id = Number(btn.dataset.toggleIuran);
