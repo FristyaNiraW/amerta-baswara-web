@@ -27,24 +27,24 @@ const DIVISIONS = [
 const ROLE_PROFILES = {
   "Ketua": {
     group: "BPH",
-    focus: "Pantau keseluruhan kas, iuran, perlengkapan, dan koordinasi seluruh divisi.",
+    focus: "Pantau keseluruhan kas, iuran, perlengkapan, notulen, dan koordinasi seluruh divisi.",
     defaultView: "dashboard",
-    allowedViews: ["dashboard", "kas", "iuran", "perlengkapan", "amra", "anggota", "settings"],
-    perms: { manageKas: true, managePerlengkapan: true, manageMembers: true },
+    allowedViews: ["dashboard", "kas", "iuran", "perlengkapan", "notulen", "amra", "anggota", "settings"],
+    perms: { manageKas: true, managePerlengkapan: true, manageMembers: true, manageNotulen: true },
   },
   "Wakil Ketua": {
     group: "BPH",
-    focus: "Koordinasi lintas divisi, monitoring progres proker, kas, & inventaris.",
+    focus: "Koordinasi lintas divisi, monitoring progres proker, kas, notulen, & inventaris.",
     defaultView: "dashboard",
-    allowedViews: ["dashboard", "kas", "iuran", "perlengkapan", "amra", "anggota", "settings"],
-    perms: { manageKas: true, managePerlengkapan: true, manageMembers: true },
+    allowedViews: ["dashboard", "kas", "iuran", "perlengkapan", "notulen", "amra", "anggota", "settings"],
+    perms: { manageKas: true, managePerlengkapan: true, manageMembers: true, manageNotulen: true },
   },
   "Sekretaris": {
     group: "BPH",
-    focus: "Rekap harian, administrasi anggota, dan pemantauan iuran kelompok.",
-    defaultView: "dashboard",
-    allowedViews: ["dashboard", "iuran", "perlengkapan", "amra", "anggota", "settings"],
-    perms: { manageKas: false, managePerlengkapan: false, manageMembers: true },
+    focus: "Kelola notulen rapat, agenda proker, administrasi anggota, dan pantau iuran kelompok.",
+    defaultView: "notulen",
+    allowedViews: ["dashboard", "notulen", "iuran", "perlengkapan", "amra", "anggota", "settings"],
+    perms: { manageKas: false, managePerlengkapan: false, manageMembers: true, manageNotulen: true },
   },
   "Bendahara": {
     group: "BPH",
@@ -133,6 +133,8 @@ function getDefaultState() {
     inventory: [],
     loans: [],
     talangan: [],
+    notulen: [],
+    agenda: [],
     chatLog: [
       {
         role: "bot",

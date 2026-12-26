@@ -69,6 +69,22 @@ function writeReadableSheets(data) {
   (data.talangan || []).forEach(t => {
     tal.appendRow([t.date, t.person, t.description, t.amount, t.status]);
   });
+
+  // Sheet 5: Notulen
+  const notu = getOrCreateSheet(ss, "Notulen");
+  notu.clear();
+  notu.appendRow(["Tanggal", "Judul Rapat", "Lokasi", "Peserta", "Hasil Rapat"]);
+  (data.notulen || []).forEach(n => {
+    notu.appendRow([n.date, n.title, n.location, n.attendees, n.summary]);
+  });
+
+  // Sheet 6: Agenda
+  const ag = getOrCreateSheet(ss, "Agenda");
+  ag.clear();
+  ag.appendRow(["Tanggal", "Kegiatan / Proker", "PIC / Divisi", "Status"]);
+  (data.agenda || []).forEach(a => {
+    ag.appendRow([a.date, a.title, a.pic, a.status]);
+  });
 }
 
 function getOrCreateSheet(ss, name) {

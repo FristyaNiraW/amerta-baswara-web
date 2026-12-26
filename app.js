@@ -16,6 +16,7 @@ const ICONS = {
   trash: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>`,
   send: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`,
   external: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`,
+  file: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
   logout: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
 };
 
@@ -24,7 +25,8 @@ const PAGE_META = {
   kas: { title: "Kas & Transaksi", sub: "Catat pemasukan, pengeluaran, dan simpan foto struk/bukti transfer." },
   iuran: { title: "Iuran Anggota", sub: "Checklist pembayaran iuran 14 anggota KKM-39 Amerta Baswara." },
   perlengkapan: { title: "Perlengkapan", sub: "Inventaris posko, tracking barang pinjaman, dan talangan belanja." },
-  amra: { title: "Asisten Amra (15)", sub: "Input cepat lewat chat santai — otomatis masuk Kas, Pinjaman, atau Talangan." },
+  notulen: { title: "Notulen & Agenda", sub: "Catatan hasil rapat, daftar hadir, dan jadwal agenda/proker KKM-39." },
+  amra: { title: "Asisten Amra (15)", sub: "Input cepat lewat chat santai sesuai hak akses divisimu." },
   anggota: { title: "Anggota (14 + 1)", sub: "Roster lengkap KKM-39 Amerta Baswara + AI Assistant Amra." },
   settings: { title: "Sync & Pengaturan", sub: "Hubungkan ke Google Sheets kelompok untuk database cloud 24 jam." },
 };
@@ -35,6 +37,7 @@ let currentView = "dashboard";
 let txFilter = "all";
 let txSearch = "";
 let perlengkapanTab = "inventaris"; // inventaris | pinjaman | talangan
+let notulenTab = "notulen"; // notulen | agenda
 let activePoolId = state.iuranPools[0]?.id || "";
 let pendingChatClarify = null;
 
@@ -45,6 +48,8 @@ function loadState() {
       const parsed = JSON.parse(raw);
       const merged = { ...getDefaultState(), ...parsed };
       merged.members = (merged.members || DEFAULT_MEMBERS).map(m => ({ ...m, pin: m.pin || "1234" }));
+      if (!Array.isArray(merged.notulen)) merged.notulen = [];
+      if (!Array.isArray(merged.agenda)) merged.agenda = [];
       return merged;
     }
   } catch (e) {
@@ -293,6 +298,8 @@ async function pushToGoogleSheets() {
       inventory: state.inventory,
       loans: state.loans,
       talangan: state.talangan,
+      notulen: state.notulen || [],
+      agenda: state.agenda || [],
       members: state.members,
     },
   };
@@ -321,6 +328,8 @@ async function pullFromGoogleSheets() {
       if (Array.isArray(json.data.inventory)) state.inventory = json.data.inventory;
       if (Array.isArray(json.data.loans)) state.loans = json.data.loans;
       if (Array.isArray(json.data.talangan)) state.talangan = json.data.talangan;
+      if (Array.isArray(json.data.notulen)) state.notulen = json.data.notulen;
+      if (Array.isArray(json.data.agenda)) state.agenda = json.data.agenda;
       if (Array.isArray(json.data.members)) state.members = json.data.members;
       state.settings.lastSync = new Date().toISOString();
       saveState(false);
@@ -362,6 +371,7 @@ function render() {
     case "kas": container.innerHTML = renderKas(); break;
     case "iuran": container.innerHTML = renderIuran(); break;
     case "perlengkapan": container.innerHTML = renderPerlengkapan(); break;
+    case "notulen": container.innerHTML = renderNotulen(); break;
     case "amra":
       container.innerHTML = renderAmra();
       const box = document.getElementById("chatMessages");
@@ -729,6 +739,74 @@ function renderPerlengkapan() {
   `;
 }
 
+function renderNotulen() {
+  const notulenList = state.notulen || [];
+  const agendaList = state.agenda || [];
+  return `
+    <section class="card">
+      <div class="toolbar">
+        <div class="filter-group">
+          <button class="chip ${notulenTab === "notulen" ? "active" : ""}" data-ntab="notulen">Notulen Rapat (${notulenList.length})</button>
+          <button class="chip ${notulenTab === "agenda" ? "active" : ""}" data-ntab="agenda">Agenda &amp; Proker (${agendaList.length})</button>
+        </div>
+        <div>
+          ${notulenTab === "notulen"
+            ? `<button class="btn btn-navy btn-sm" id="btnAddNotulen">${ICONS.plus} Tambah Notulen</button>`
+            : `<button class="btn btn-navy btn-sm" id="btnAddAgenda">${ICONS.plus} Tambah Agenda</button>`}
+        </div>
+      </div>
+
+      ${notulenTab === "notulen" ? `
+        ${notulenList.length ? `
+          <div class="tx-list">
+            ${notulenList.map(n => `
+              <div class="tx-row" style="align-items:flex-start">
+                <div class="tx-info" style="flex:1">
+                  <div class="tx-desc" style="white-space:normal">${esc(n.title)}</div>
+                  <div class="tx-meta">
+                    <span>${formatDate(n.date)}</span>
+                    <span class="badge badge-navy">${esc(n.location || "Posko")}</span>
+                    <span>Hadir: ${esc(n.attendees || "-")}</span>
+                  </div>
+                  <div style="font-size:13px;color:var(--text);margin-top:8px;white-space:pre-wrap;line-height:1.5">${esc(n.summary)}</div>
+                </div>
+                <div class="tx-right">
+                  <button class="btn btn-outline btn-sm" data-copy-notulen="${n.id}">${ICONS.copy} WA</button>
+                  <button class="icon-btn" data-del-notulen="${n.id}" title="Hapus">${ICONS.trash}</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        ` : `<div class="empty-state">Belum ada notulen rapat. Klik <strong>+ Tambah Notulen</strong> atau ketik <code>notulen ...</code> di Asisten Amra.</div>`}
+      ` : `
+        ${agendaList.length ? `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Tanggal</th><th>Kegiatan / Proker</th><th>PIC / Divisi</th><th>Status</th><th>Aksi</th></tr>
+              </thead>
+              <tbody>
+                ${agendaList.map(a => `
+                  <tr>
+                    <td>${formatDate(a.date)}</td>
+                    <td><strong>${esc(a.title)}</strong></td>
+                    <td>${esc(a.pic || "-")}</td>
+                    <td><span class="badge ${a.status === "Selesai" ? "badge-green" : a.status === "Berjalan" ? "badge-blue" : "badge-amber"}">${esc(a.status)}</span></td>
+                    <td style="display:flex;gap:6px;align-items:center">
+                      <button class="btn btn-outline btn-sm" data-cycle-agenda="${a.id}">Ubah Status</button>
+                      <button class="icon-btn" data-del-agenda="${a.id}" title="Hapus">${ICONS.trash}</button>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : `<div class="empty-state">Belum ada agenda/proker. Klik <strong>+ Tambah Agenda</strong> atau ketik <code>agenda ...</code> di Asisten Amra.</div>`}
+      `}
+    </section>
+  `;
+}
+
 function renderAmra() {
   return `
     <div class="chat-shell">
@@ -1018,6 +1096,45 @@ function bindViewEvents() {
       saveState();
       render();
       toast(`Talangan ${tal.person} lunas & otomatis masuk pengeluaran kas!`);
+    });
+  });
+
+  // Notulen & Agenda
+  document.querySelectorAll("[data-ntab]").forEach(btn => {
+    btn.addEventListener("click", () => { notulenTab = btn.dataset.ntab; render(); });
+  });
+  document.getElementById("btnAddNotulen")?.addEventListener("click", openAddNotulenModal);
+  document.getElementById("btnAddAgenda")?.addEventListener("click", openAddAgendaModal);
+  document.querySelectorAll("[data-del-notulen]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!canPerm("manageNotulen")) { toast("Hanya Sekretaris / Ketua / Wakil yang bisa menghapus notulen."); return; }
+      state.notulen = (state.notulen || []).filter(n => n.id !== btn.dataset.delNotulen);
+      saveState(); render(); toast("Notulen dihapus.");
+    });
+  });
+  document.querySelectorAll("[data-copy-notulen]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const n = (state.notulen || []).find(x => x.id === btn.dataset.copyNotulen);
+      if (!n) return;
+      const text = `*NOTULEN RAPAT — KKM-39 AMERTA BASWARA*\n*${n.title}*\nTanggal: ${formatDate(n.date)}\nLokasi: ${n.location || "Posko"}\nHadir: ${n.attendees || "-"}\n\n${n.summary}`;
+      try { await navigator.clipboard.writeText(text); toast("Notulen berhasil disalin untuk grup WA!"); }
+      catch { openModal("Notulen WA (Copy Manual)", `<textarea class="textarea" rows="10" readonly>${esc(text)}</textarea>`); }
+    });
+  });
+  document.querySelectorAll("[data-del-agenda]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!canPerm("manageNotulen")) { toast("Hanya Sekretaris / Ketua / Wakil yang bisa menghapus agenda."); return; }
+      state.agenda = (state.agenda || []).filter(a => a.id !== btn.dataset.delAgenda);
+      saveState(); render(); toast("Agenda dihapus.");
+    });
+  });
+  document.querySelectorAll("[data-cycle-agenda]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const a = (state.agenda || []).find(x => x.id === btn.dataset.cycleAgenda);
+      if (!a) return;
+      const order = ["Rencana", "Berjalan", "Selesai"];
+      a.status = order[(order.indexOf(a.status) + 1) % order.length];
+      saveState(); render(); toast(`Status diubah menjadi ${a.status}.`);
     });
   });
 
@@ -1363,6 +1480,70 @@ function openAddTalanganModal() {
   });
 }
 
+function openAddNotulenModal() {
+  openModal("Tambah Notulen Rapat", `
+    <form id="notulenForm">
+      <div class="form-group"><label>Judul Rapat</label><input class="input" name="title" placeholder="Contoh: Rapat Koordinasi Minggu ke-1" required /></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Tanggal</label><input class="input" type="date" name="date" value="${todayStr(0)}" required /></div>
+        <div class="form-group"><label>Lokasi</label><input class="input" name="location" value="Posko Dusun Barisan" required /></div>
+      </div>
+      <div class="form-group"><label>Peserta Hadir</label><input class="input" name="attendees" placeholder="Contoh: 14 orang (Lengkap)" /></div>
+      <div class="form-group"><label>Ringkasan Hasil Rapat</label><textarea class="textarea" name="summary" rows="4" placeholder="Tulis poin-poin keputusan rapat..." required></textarea></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+        <button type="submit" class="btn btn-navy">Simpan Notulen</button>
+      </div>
+    </form>
+  `);
+  document.getElementById("notulenForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    if (!Array.isArray(state.notulen)) state.notulen = [];
+    state.notulen.unshift({
+      id: "notu-" + Date.now(),
+      date: fd.get("date"),
+      title: fd.get("title").trim(),
+      location: fd.get("location").trim(),
+      attendees: fd.get("attendees").trim(),
+      summary: fd.get("summary").trim(),
+    });
+    saveState(); closeModal(); render(); toast("Notulen rapat disimpan!");
+  });
+}
+
+function openAddAgendaModal() {
+  openModal("Tambah Agenda / Proker", `
+    <form id="agendaForm">
+      <div class="form-group"><label>Nama Kegiatan / Proker</label><input class="input" name="title" placeholder="Contoh: Sosialisasi Program Kerja di Balai Desa" required /></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Tanggal</label><input class="input" type="date" name="date" value="${todayStr(1)}" required /></div>
+        <div class="form-group"><label>PIC / Divisi</label><input class="input" name="pic" placeholder="Contoh: Acara / Humas" value="${esc(currentUser?.divisi || "BPH")}" required /></div>
+      </div>
+      <div class="form-group"><label>Status</label>
+        <select class="select" name="status"><option>Rencana</option><option>Berjalan</option><option>Selesai</option></select>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+        <button type="submit" class="btn btn-navy">Simpan Agenda</button>
+      </div>
+    </form>
+  `);
+  document.getElementById("agendaForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    if (!Array.isArray(state.agenda)) state.agenda = [];
+    state.agenda.unshift({
+      id: "ag-" + Date.now(),
+      date: fd.get("date"),
+      title: fd.get("title").trim(),
+      pic: fd.get("pic").trim(),
+      status: fd.get("status"),
+    });
+    saveState(); closeModal(); render(); toast("Agenda baru ditambahkan!");
+  });
+}
+
 function openEditMemberModal(memberId) {
   const m = state.members.find(x => x.id === memberId);
   if (!m) return;
@@ -1450,6 +1631,55 @@ function handleAmraMessage(raw) {
     });
     saveState();
     pushChat("bot", `Mantap, sekarang jelas! ✅\nSudah masuk Buku Kas (${type === "in" ? "+" : "-"}${formatRp(amount)}): *${desc}*.`);
+    return;
+  }
+
+  // Notulen cepat
+  if (lower.startsWith("notulen")) {
+    if (!canPerm("manageNotulen")) {
+      pushChat("bot", "Maaf, pencatatan *Notulen Rapat* khusus untuk **Sekretaris / Ketua / Wakil** 🔒");
+      return;
+    }
+    const content = raw.replace(/^notulen\s*/i, "").trim();
+    if (!content) {
+      pushChat("bot", "Tulis ringkasan rapatnya sekalian ya. Contoh:\n`notulen bahas jadwal piket dan persiapan pembukaan`");
+      return;
+    }
+    if (!Array.isArray(state.notulen)) state.notulen = [];
+    state.notulen.unshift({
+      id: "notu-" + Date.now(),
+      date: todayStr(0),
+      title: `Notulen Cepat (${nowTime()})`,
+      location: "Posko Dusun Barisan",
+      attendees: "-",
+      summary: content,
+    });
+    saveState();
+    pushChat("bot", `Siap Sekretaris! 📝 Notulen sudah masuk ke menu **Notulen & Agenda**:\n• *${content}*`);
+    return;
+  }
+
+  // Agenda cepat
+  if (lower.startsWith("agenda")) {
+    if (!canPerm("manageNotulen")) {
+      pushChat("bot", "Maaf, tambah *Agenda / Proker* khusus untuk **Sekretaris / Ketua / Wakil** 🔒");
+      return;
+    }
+    const content = raw.replace(/^agenda\s*/i, "").trim();
+    if (!content) {
+      pushChat("bot", "Tulis nama kegiatannya ya. Contoh:\n`agenda sosialisasi proker di balai desa`");
+      return;
+    }
+    if (!Array.isArray(state.agenda)) state.agenda = [];
+    state.agenda.unshift({
+      id: "ag-" + Date.now(),
+      date: todayStr(0),
+      title: content,
+      pic: currentUser?.divisi || "BPH",
+      status: "Rencana",
+    });
+    saveState();
+    pushChat("bot", `Mantap! 📅 Agenda baru tercatat di **Notulen & Agenda → Agenda & Proker**:\n• *${content}* (Status: Rencana)`);
     return;
   }
 
