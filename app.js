@@ -1018,7 +1018,7 @@ function bindViewEvents() {
   document.querySelectorAll("[data-toggle-iuran]").forEach(btn => {
     btn.addEventListener("click", () => {
       if (!canPerm("manageIuran") && !canPerm("manageKas")) {
-        toast("Hanya Bendahara / Sekretaris / Ketua / Wakil yang bisa mengubah status lunas iuran.");
+        toast("Hanya Bendahara / Ketua / Wakil yang bisa mengubah status lunas iuran.");
         return;
       }
       const id = Number(btn.dataset.toggleIuran);

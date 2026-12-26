@@ -41,10 +41,10 @@ const ROLE_PROFILES = {
   },
   "Sekretaris": {
     group: "BPH",
-    focus: "Kelola notulen rapat, agenda proker, administrasi anggota, dan iuran kelompok.",
+    focus: "Kelola notulen rapat, agenda proker, dan administrasi anggota.",
     defaultView: "notulen",
-    allowedViews: ["dashboard", "notulen", "iuran", "perlengkapan", "amra", "anggota", "settings"],
-    perms: { manageKas: false, manageIuran: true, managePerlengkapan: false, manageMembers: true, manageNotulen: true },
+    allowedViews: ["dashboard", "notulen", "perlengkapan", "amra", "anggota", "settings"],
+    perms: { manageKas: false, manageIuran: false, managePerlengkapan: false, manageMembers: true, manageNotulen: true },
   },
   "Bendahara": {
     group: "BPH",
