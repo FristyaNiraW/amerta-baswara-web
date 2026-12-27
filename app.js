@@ -39,6 +39,7 @@ let txSearch = "";
 let perlengkapanTab = "inventaris"; // inventaris | pinjaman | talangan
 let notulenTab = "notulen"; // notulen | agenda | absensi
 let absenDate = todayStr(0);
+let absenViewMode = "list"; // list | detail
 let activePoolId = state.iuranPools[0]?.id || "";
 let pendingChatClarify = null;
 
@@ -903,9 +904,8 @@ function renderNotulen() {
             : notulenTab === "agenda"
             ? `<button class="btn btn-navy btn-sm" id="btnAddAgenda">${ICONS.plus} Tambah Agenda</button>`
             : `
-              <button class="btn btn-outline btn-sm" id="btnCopyAbsenWA">${ICONS.copy} Rekap WA</button>
-              <button class="btn btn-outline btn-sm" id="btnExportAbsenDay">${ICONS.download} CSV Hari Ini</button>
-              <button class="btn btn-gold btn-sm" id="btnExportAbsenAll">${ICONS.download} CSV Rekap Semua</button>
+              <button class="btn btn-outline btn-sm" id="btnExportAbsenAll">${ICONS.download} CSV Rekap Semua</button>
+              ${canEdit ? `<button class="btn btn-navy btn-sm" id="btnNewAbsen">${ICONS.plus} Buat Absen Baru</button>` : ""}
             `}
         </div>
       </div>
@@ -956,38 +956,104 @@ function renderNotulen() {
             </table>
           </div>
         ` : `<div class="empty-state">Belum ada agenda/proker. Klik <strong>+ Tambah Agenda</strong> atau ketik <code>agenda ...</code> di Asisten Amra.</div>`}
+      ` : absenViewMode === "list" ? `
+        <div style="margin-bottom:22px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <div>
+              <h3 style="font-size:15px;font-weight:800;color:var(--navy)">Rekapitulasi Nama Kegiatan (${recap.dates.length} sesi)</h3>
+              <p style="font-size:12px;color:var(--muted)">Klik salah satu kegiatan untuk melihat daftar nama yang hadir/tidak hadir, mengedit, atau menghapus sesi tersebut.</p>
+            </div>
+          </div>
+          ${recap.dates.length ? `
+            <div style="display:grid;gap:10px">
+              ${recap.dates.slice().reverse().map(d => {
+                const entryDay = state.absensi[d] || { title: "", records: {} };
+                let h = 0, iz = 0, sk = 0, al = 0;
+                state.members.forEach(m => {
+                  const st = entryDay.records?.[String(m.id)]?.status || "";
+                  if (st === "Hadir") h++;
+                  else if (st === "Izin") iz++;
+                  else if (st === "Sakit") sk++;
+                  else if (st === "Tidak Hadir") al++;
+                });
+                const titleText = (entryDay.title || "").trim() || "Absensi Harian";
+                return `
+                  <div class="tx-row" data-open-absen="${d}" style="cursor:pointer;border:1px solid var(--border);border-radius:14px;padding:13px 16px;background:#fff;transition:border-color 0.15s,box-shadow 0.15s">
+                    <div class="tx-info" style="flex:1">
+                      <div class="tx-desc" style="font-size:14.5px;font-weight:700;color:var(--navy);white-space:normal">${esc(titleText)}</div>
+                      <div class="tx-meta" style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                        <span>${formatDate(d)}</span>
+                        <span class="badge badge-green">Hadir: ${h}</span>
+                        ${iz ? `<span class="badge badge-blue">Izin: ${iz}</span>` : ""}
+                        ${sk ? `<span class="badge badge-amber">Sakit: ${sk}</span>` : ""}
+                        ${al ? `<span class="badge badge-red">Alpha: ${al}</span>` : ""}
+                      </div>
+                    </div>
+                    <div class="tx-right" style="display:flex;gap:6px;align-items:center">
+                      <button type="button" class="btn btn-outline btn-sm" data-open-absen="${d}">${canEdit ? "Lihat / Edit" : "Lihat"}</button>
+                      ${canEdit ? `<button type="button" class="icon-btn" data-del-absen-date="${d}" title="Hapus sesi">${ICONS.trash}</button>` : ""}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          ` : `<div class="empty-state">Belum ada kegiatan yang diabsen. Klik <strong>+ Buat Absen Baru</strong> untuk mulai mencatat absensi hari ini!</div>`}
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <div>
+              <h3 style="font-size:14.5px;font-weight:800;color:var(--navy)">Rekap Kehadiran Keseluruhan (${recap.dates.length} sesi tercatat)</h3>
+              <p style="font-size:12px;color:var(--muted)">Total akumulasi kehadiran per anggota dari seluruh kegiatan.</p>
+            </div>
+          </div>
+          ${recap.dates.length ? `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Nama</th><th>Divisi</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Tidak Hadir</th><th>% Hadir</th></tr>
+                </thead>
+                <tbody>
+                  ${recap.rows.map((r, i) => `
+                    <tr>
+                      <td>${i + 1}</td>
+                      <td><strong>${esc(r.member.name)}</strong></td>
+                      <td>${esc(r.member.divisi)}</td>
+                      <td><span class="badge badge-green">${r.hadir}</span></td>
+                      <td><span class="badge badge-blue">${r.izin}</span></td>
+                      <td><span class="badge badge-amber">${r.sakit}</span></td>
+                      <td><span class="badge badge-red">${r.alpha}</span></td>
+                      <td><strong>${r.pct}%</strong></td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          ` : `<div class="empty-state">Belum ada riwayat absensi. Rekap otomatis muncul setelah kegiatan pertama dicatat.</div>`}
+        </div>
       ` : `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+          <button type="button" class="btn btn-outline btn-sm" id="btnBackAbsenList">← Kembali ke Daftar Kegiatan</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-sm" id="btnCopyAbsenWA">${ICONS.copy} Rekap WA</button>
+            <button class="btn btn-outline btn-sm" id="btnExportAbsenDay">${ICONS.download} CSV Sesi Ini</button>
+            ${canEdit ? `<button class="btn btn-outline btn-sm" id="btnAbsenResetDay" style="color:var(--red)">${ICONS.trash} Hapus Sesi</button>` : ""}
+          </div>
+        </div>
+
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding:12px;background:var(--bg);border-radius:12px;border:1px solid var(--border)">
           <div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;flex:1;min-width:240px">
             <div style="display:flex;flex-direction:column;gap:4px">
               <label for="absenDateInput" style="font-size:11.5px;font-weight:700;color:var(--navy)">Tanggal Absen</label>
-              <div style="display:flex;gap:6px;align-items:center">
-                <input type="date" class="input" id="absenDateInput" value="${absenDate}" style="width:auto;padding:7px 10px" />
-                <button class="btn btn-outline btn-sm" id="btnAbsenToday">Hari Ini</button>
-              </div>
+              <input type="date" class="input" id="absenDateInput" value="${absenDate}" ${!canEdit ? "disabled" : ""} style="width:auto;padding:7px 10px" />
             </div>
             <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:190px">
-              <label for="absenTitleInput" style="font-size:11.5px;font-weight:700;color:var(--navy)">Judul / Kegiatan Absensi</label>
+              <label for="absenTitleInput" style="font-size:11.5px;font-weight:700;color:var(--navy)">Judul / Nama Kegiatan</label>
               <input type="text" class="input" id="absenTitleInput" value="${esc(day.title || "")}" placeholder="Contoh: Rapat Proker / Kumpul-kumpul" ${!canEdit ? "disabled" : ""} style="padding:7px 10px" />
             </div>
           </div>
-          ${canEdit ? `
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn btn-navy btn-sm" id="btnAbsenAllHadir">✓ Tandai Semua Hadir</button>
-              <button class="btn btn-outline btn-sm" id="btnAbsenResetDay" style="color:var(--red)">Reset Hari Ini</button>
-            </div>
-          ` : `<span class="badge badge-navy">Mode Lihat (Read-only)</span>`}
+          ${canEdit ? `<button class="btn btn-navy btn-sm" id="btnAbsenAllHadir">✓ Tandai Semua Hadir</button>` : `<span class="badge badge-navy">Mode Lihat (Read-only)</span>`}
         </div>
-
-        ${absenDates.length ? `
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
-            <span style="font-size:12px;color:var(--muted);font-weight:600">Riwayat tanggal:</span>
-            ${absenDates.slice(-8).reverse().map(d => {
-              const t = (state.absensi[d]?.title || "").trim();
-              return `<button class="chip ${d === absenDate ? "active" : ""}" data-absen-date="${d}" style="padding:4px 10px;font-size:11.5px">${formatDate(d)}${t ? ` · ${esc(t)}` : ""}</button>`;
-            }).join("")}
-          </div>
-        ` : ""}
 
         <div class="stats-grid" style="margin-bottom:14px">
           <div class="stat-card">
@@ -1023,10 +1089,10 @@ function renderNotulen() {
           </div>
         </div>
 
-        <div class="table-wrap" style="margin-bottom:20px">
+        <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>#</th><th>Nama</th><th>Divisi</th><th>Status (${formatDate(absenDate)}${day.title?.trim() ? ` · ${esc(day.title.trim())}` : ""})</th><th>Keterangan</th></tr>
+              <tr><th>#</th><th>Nama</th><th>Divisi</th><th>Status</th><th>Keterangan</th></tr>
             </thead>
             <tbody>
               ${state.members.map((m, i) => {
@@ -1060,85 +1126,6 @@ function renderNotulen() {
               }).join("")}
             </tbody>
           </table>
-        </div>
-
-        <div style="border-top:1px solid var(--border);padding-top:16px;margin-bottom:20px">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-            <div>
-              <h3 style="font-size:14.5px;font-weight:800;color:var(--navy)">Rekap per Kegiatan / Riwayat Kumpul (${recap.dates.length} sesi)</h3>
-              <p style="font-size:12px;color:var(--muted)">Daftar semua pertemuan yang pernah dicatat beserta jumlah Hadir, Izin, Sakit, dan Tidak Hadir.</p>
-            </div>
-          </div>
-          ${recap.dates.length ? `
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr><th>#</th><th>Tanggal</th><th>Nama Kegiatan / Judul</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Tidak Hadir</th><th>Aksi</th></tr>
-                </thead>
-                <tbody>
-                  ${recap.dates.slice().reverse().map((d, i) => {
-                    const entryDay = state.absensi[d] || { title: "", records: {} };
-                    let h = 0, iz = 0, sk = 0, al = 0;
-                    state.members.forEach(m => {
-                      const st = entryDay.records?.[String(m.id)]?.status || "";
-                      if (st === "Hadir") h++;
-                      else if (st === "Izin") iz++;
-                      else if (st === "Sakit") sk++;
-                      else if (st === "Tidak Hadir") al++;
-                    });
-                    const titleText = (entryDay.title || "").trim() || "Absensi Harian";
-                    return `
-                      <tr>
-                        <td>${i + 1}</td>
-                        <td>${formatDate(d)}</td>
-                        <td><strong>${esc(titleText)}</strong></td>
-                        <td><span class="badge badge-green">${h}</span></td>
-                        <td><span class="badge badge-blue">${iz}</span></td>
-                        <td><span class="badge badge-amber">${sk}</span></td>
-                        <td><span class="badge badge-red">${al}</span></td>
-                        <td style="display:flex;gap:6px;align-items:center">
-                          <button type="button" class="btn btn-outline btn-sm" data-absen-date="${d}">${d === absenDate ? "Dibuka" : "Buka"}</button>
-                          ${canEdit ? `<button type="button" class="icon-btn" data-del-absen-date="${d}" title="Hapus sesi absensi">${ICONS.trash}</button>` : ""}
-                        </td>
-                      </tr>
-                    `;
-                  }).join("")}
-                </tbody>
-              </table>
-            </div>
-          ` : `<div class="empty-state">Belum ada kegiatan/kumpul yang tercatat. Isi judul kegiatan & tandai absen di atas!</div>`}
-        </div>
-
-        <div style="border-top:1px solid var(--border);padding-top:16px">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-            <div>
-              <h3 style="font-size:14.5px;font-weight:800;color:var(--navy)">Rekap Kehadiran Keseluruhan (${recap.dates.length} hari tercatat)</h3>
-              <p style="font-size:12px;color:var(--muted)">Klik <strong>CSV Rekap Semua</strong> untuk cetak/buka matriks lengkap di Excel atau Google Sheets.</p>
-            </div>
-          </div>
-          ${recap.dates.length ? `
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr><th>#</th><th>Nama</th><th>Divisi</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Tidak Hadir</th><th>% Hadir</th></tr>
-                </thead>
-                <tbody>
-                  ${recap.rows.map((r, i) => `
-                    <tr>
-                      <td>${i + 1}</td>
-                      <td><strong>${esc(r.member.name)}</strong></td>
-                      <td>${esc(r.member.divisi)}</td>
-                      <td><span class="badge badge-green">${r.hadir}</span></td>
-                      <td><span class="badge badge-blue">${r.izin}</span></td>
-                      <td><span class="badge badge-amber">${r.sakit}</span></td>
-                      <td><span class="badge badge-red">${r.alpha}</span></td>
-                      <td><strong>${r.pct}%</strong></td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          ` : `<div class="empty-state">Belum ada riwayat absensi. Mulai tandai status kehadiran di atas untuk membuat rekap otomatis!</div>`}
         </div>
       `}
     </section>
@@ -1476,7 +1463,24 @@ function bindViewEvents() {
     });
   });
 
-  // Absensi Harian
+  // Absensi Harian (list <-> detail)
+  document.getElementById("btnNewAbsen")?.addEventListener("click", () => {
+    absenDate = todayStr(0);
+    absenViewMode = "detail";
+    render();
+  });
+  document.getElementById("btnBackAbsenList")?.addEventListener("click", () => {
+    absenViewMode = "list";
+    render();
+  });
+  document.querySelectorAll("[data-open-absen]").forEach(el => {
+    el.addEventListener("click", e => {
+      if (e.target.closest("[data-del-absen-date]")) return;
+      absenDate = el.dataset.openAbsen;
+      absenViewMode = "detail";
+      render();
+    });
+  });
   document.getElementById("absenDateInput")?.addEventListener("change", e => {
     if (e.target.value) { absenDate = e.target.value; render(); }
   });
@@ -1487,14 +1491,9 @@ function bindViewEvents() {
     day.updatedAt = new Date().toISOString();
     saveState(); render(); toast("Judul absensi tersimpan.");
   });
-  document.getElementById("btnAbsenToday")?.addEventListener("click", () => {
-    absenDate = todayStr(0); render();
-  });
-  document.querySelectorAll("[data-absen-date]").forEach(btn => {
-    btn.addEventListener("click", () => { absenDate = btn.dataset.absenDate; render(); });
-  });
   document.querySelectorAll("[data-del-absen-date]").forEach(btn => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
       if (!canPerm("manageNotulen")) { toast("Hanya Sekretaris / Ketua / Wakil yang bisa menghapus sesi absensi."); return; }
       const d = btn.dataset.delAbsenDate;
       const titleText = (state.absensi?.[d]?.title || "").trim() || formatDate(d);
@@ -1514,10 +1513,12 @@ function bindViewEvents() {
     saveState(); render(); toast(`Semua 14 anggota ditandai Hadir untuk ${formatDate(absenDate)}!`);
   });
   document.getElementById("btnAbsenResetDay")?.addEventListener("click", () => {
-    if (!canPerm("manageNotulen")) { toast("Hanya Sekretaris / Ketua / Wakil yang bisa mereset absensi."); return; }
-    if (!confirm(`Reset semua data absensi tanggal ${formatDate(absenDate)}?`)) return;
+    if (!canPerm("manageNotulen")) { toast("Hanya Sekretaris / Ketua / Wakil yang bisa menghapus sesi absensi."); return; }
+    const titleText = (state.absensi?.[absenDate]?.title || "").trim() || formatDate(absenDate);
+    if (!confirm(`Hapus sesi absensi "${titleText}" (${formatDate(absenDate)})?`)) return;
     if (state.absensi) delete state.absensi[absenDate];
-    saveState(); render(); toast(`Absensi tanggal ${formatDate(absenDate)} direset.`);
+    absenViewMode = "list";
+    saveState(); render(); toast(`Sesi absensi "${titleText}" dihapus.`);
   });
   document.querySelectorAll("[data-absen-member]").forEach(btn => {
     btn.addEventListener("click", () => {

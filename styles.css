@@ -1002,6 +1002,7 @@ tr:last-child td { border-bottom: none; }
 
 /* Chat Assistant "Amra" */
 .chat-shell {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
   display: flex;
   flex-direction: column;
   height: calc(100vh - 200px);
