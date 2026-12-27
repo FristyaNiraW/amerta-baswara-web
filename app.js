@@ -302,6 +302,7 @@ async function pushToGoogleSheets() {
       talangan: state.talangan,
       notulen: state.notulen || [],
       agenda: state.agenda || [],
+      absensi: state.absensi || {},
       members: state.members,
     },
   };
@@ -332,6 +333,7 @@ async function pullFromGoogleSheets() {
       if (Array.isArray(json.data.talangan)) state.talangan = json.data.talangan;
       if (Array.isArray(json.data.notulen)) state.notulen = json.data.notulen;
       if (Array.isArray(json.data.agenda)) state.agenda = json.data.agenda;
+      if (json.data.absensi && typeof json.data.absensi === "object") state.absensi = json.data.absensi;
       if (Array.isArray(json.data.members)) state.members = json.data.members;
       state.settings.lastSync = new Date().toISOString();
       saveState(false);
