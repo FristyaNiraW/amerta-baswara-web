@@ -757,13 +757,13 @@ function downloadCSV(filename, headers, rows) {
 
 function getAbsenDay(dateStr) {
   if (!state.absensi || typeof state.absensi !== "object") state.absensi = {};
-  return state.absensi[dateStr] || { records: {}, updatedAt: null };
+  return state.absensi[dateStr] || { title: "", records: {}, updatedAt: null };
 }
 
 function ensureAbsenDay(dateStr) {
   if (!state.absensi || typeof state.absensi !== "object") state.absensi = {};
   if (!state.absensi[dateStr]) {
-    state.absensi[dateStr] = { records: {}, updatedAt: new Date().toISOString() };
+    state.absensi[dateStr] = { title: "", records: {}, updatedAt: new Date().toISOString() };
   }
   return state.absensi[dateStr];
 }
@@ -772,7 +772,8 @@ function getAbsenDates() {
   return Object.keys(state.absensi || {})
     .filter(d => {
       const rec = state.absensi[d]?.records;
-      return rec && Object.keys(rec).length > 0;
+      const hasTitle = Boolean((state.absensi[d]?.title || "").trim());
+      return hasTitle || (rec && Object.keys(rec).length > 0);
     })
     .sort();
 }
@@ -799,10 +800,11 @@ function getAbsenRecap() {
 
 function exportAbsensiHarianCSV(dateStr) {
   const day = getAbsenDay(dateStr);
-  const headers = ["Tanggal", "No", "Nama", "Divisi", "Prodi", "Status", "Keterangan"];
+  const title = (day.title || "").trim() || "Absensi Harian";
+  const headers = ["Tanggal", "Kegiatan / Judul", "No", "Nama", "Divisi", "Prodi", "Status", "Keterangan"];
   const rows = state.members.map((m, idx) => {
     const entry = day.records?.[String(m.id)] || { status: "Belum Diabsen", note: "" };
-    return [dateStr, idx + 1, m.name, m.divisi, m.prodi, entry.status, entry.note || ""];
+    return [dateStr, title, idx + 1, m.name, m.divisi, m.prodi, entry.status, entry.note || ""];
   });
   downloadCSV(`absensi-kkm39-${dateStr}.csv`, headers, rows);
   toast(`Absensi ${formatDate(dateStr)} berhasil diunduh (CSV Spreadsheet)!`);
@@ -810,7 +812,11 @@ function exportAbsensiHarianCSV(dateStr) {
 
 function exportAbsensiRekapCSV() {
   const { dates, rows } = getAbsenRecap();
-  const headers = ["No", "Nama", "Divisi", "Prodi", ...dates, "Total Hadir", "Izin", "Sakit", "Tidak Hadir", "% Hadir"];
+  const dateHeaders = dates.map(d => {
+    const t = (state.absensi[d]?.title || "").trim();
+    return t ? `${d} (${t})` : d;
+  });
+  const headers = ["No", "Nama", "Divisi", "Prodi", ...dateHeaders, "Total Hadir", "Izin", "Sakit", "Tidak Hadir", "% Hadir"];
   const dataRows = rows.map((r, idx) => [
     idx + 1,
     r.member.name,
@@ -842,6 +848,7 @@ function generateAbsensiWA(dateStr) {
   });
   const lines = [
     `*ABSENSI HARIAN KKM-39 AMERTA BASWARA*`,
+    ...(day.title ? [`Kegiatan: *${day.title.trim()}*`] : []),
     `Tanggal: ${formatDate(dateStr)}`,
     ``,
     `Hadir (${hadir.length}/${state.members.length}): ${hadir.length ? hadir.join(", ") : "-"}`,
@@ -948,11 +955,19 @@ function renderNotulen() {
           </div>
         ` : `<div class="empty-state">Belum ada agenda/proker. Klik <strong>+ Tambah Agenda</strong> atau ketik <code>agenda ...</code> di Asisten Amra.</div>`}
       ` : `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding:12px;background:var(--bg);border-radius:12px;border:1px solid var(--border)">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <label for="absenDateInput" style="font-size:12.5px;font-weight:700;color:var(--navy)">Tanggal Absen:</label>
-            <input type="date" class="input" id="absenDateInput" value="${absenDate}" style="width:auto;padding:7px 10px" />
-            <button class="btn btn-outline btn-sm" id="btnAbsenToday">Hari Ini</button>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding:12px;background:var(--bg);border-radius:12px;border:1px solid var(--border)">
+          <div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;flex:1;min-width:240px">
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <label for="absenDateInput" style="font-size:11.5px;font-weight:700;color:var(--navy)">Tanggal Absen</label>
+              <div style="display:flex;gap:6px;align-items:center">
+                <input type="date" class="input" id="absenDateInput" value="${absenDate}" style="width:auto;padding:7px 10px" />
+                <button class="btn btn-outline btn-sm" id="btnAbsenToday">Hari Ini</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:190px">
+              <label for="absenTitleInput" style="font-size:11.5px;font-weight:700;color:var(--navy)">Judul / Kegiatan Absensi</label>
+              <input type="text" class="input" id="absenTitleInput" value="${esc(day.title || "")}" placeholder="Contoh: Rapat Proker / Kumpul-kumpul" ${!canEdit ? "disabled" : ""} style="padding:7px 10px" />
+            </div>
           </div>
           ${canEdit ? `
             <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -965,9 +980,10 @@ function renderNotulen() {
         ${absenDates.length ? `
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
             <span style="font-size:12px;color:var(--muted);font-weight:600">Riwayat tanggal:</span>
-            ${absenDates.slice(-8).reverse().map(d => `
-              <button class="chip ${d === absenDate ? "active" : ""}" data-absen-date="${d}" style="padding:4px 10px;font-size:11.5px">${formatDate(d)}</button>
-            `).join("")}
+            ${absenDates.slice(-8).reverse().map(d => {
+              const t = (state.absensi[d]?.title || "").trim();
+              return `<button class="chip ${d === absenDate ? "active" : ""}" data-absen-date="${d}" style="padding:4px 10px;font-size:11.5px">${formatDate(d)}${t ? ` · ${esc(t)}` : ""}</button>`;
+            }).join("")}
           </div>
         ` : ""}
 
@@ -1008,7 +1024,7 @@ function renderNotulen() {
         <div class="table-wrap" style="margin-bottom:20px">
           <table>
             <thead>
-              <tr><th>#</th><th>Nama</th><th>Divisi</th><th>Status (${formatDate(absenDate)})</th><th>Keterangan</th></tr>
+              <tr><th>#</th><th>Nama</th><th>Divisi</th><th>Status (${formatDate(absenDate)}${day.title?.trim() ? ` · ${esc(day.title.trim())}` : ""})</th><th>Keterangan</th></tr>
             </thead>
             <tbody>
               ${state.members.map((m, i) => {
@@ -1411,6 +1427,13 @@ function bindViewEvents() {
   // Absensi Harian
   document.getElementById("absenDateInput")?.addEventListener("change", e => {
     if (e.target.value) { absenDate = e.target.value; render(); }
+  });
+  document.getElementById("absenTitleInput")?.addEventListener("change", e => {
+    if (!canPerm("manageNotulen")) return;
+    const day = ensureAbsenDay(absenDate);
+    day.title = e.target.value.trim();
+    day.updatedAt = new Date().toISOString();
+    saveState(); render(); toast("Judul absensi tersimpan.");
   });
   document.getElementById("btnAbsenToday")?.addEventListener("click", () => {
     absenDate = todayStr(0); render();

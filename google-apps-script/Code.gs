@@ -89,22 +89,27 @@ function writeReadableSheets(data) {
   // Sheet 7: Absensi Harian (Detail per tanggal)
   const abs = getOrCreateSheet(ss, "Absensi");
   abs.clear();
-  abs.appendRow(["Tanggal", "Nama", "Divisi", "Prodi", "Status", "Keterangan"]);
+  abs.appendRow(["Tanggal", "Kegiatan / Judul", "Nama", "Divisi", "Prodi", "Status", "Keterangan"]);
   const absObj = data.absensi || {};
   const members = data.members || [];
   const dates = Object.keys(absObj).sort();
   dates.forEach(date => {
+    const title = (absObj[date] && absObj[date].title) || "Absensi Harian";
     const rec = (absObj[date] && absObj[date].records) || {};
     members.forEach(m => {
       const entry = rec[String(m.id)] || { status: "Belum Diabsen", note: "" };
-      abs.appendRow([date, m.name, m.divisi, m.prodi, entry.status, entry.note || ""]);
+      abs.appendRow([date, title, m.name, m.divisi, m.prodi, entry.status, entry.note || ""]);
     });
   });
 
   // Sheet 8: Rekap Absensi (Matriks per anggota)
   const rek = getOrCreateSheet(ss, "Rekap Absensi");
   rek.clear();
-  rek.appendRow(["Nama", "Divisi", "Prodi", ...dates, "Total Hadir", "Izin", "Sakit", "Tidak Hadir", "% Kehadiran"]);
+  const dateHeaders = dates.map(date => {
+    const title = (absObj[date] && absObj[date].title) ? String(absObj[date].title).trim() : "";
+    return title ? date + " (" + title + ")" : date;
+  });
+  rek.appendRow(["Nama", "Divisi", "Prodi", ...dateHeaders, "Total Hadir", "Izin", "Sakit", "Tidak Hadir", "% Kehadiran"]);
   members.forEach(m => {
     let h = 0, iz = 0, sk = 0, al = 0;
     const cols = dates.map(date => {
