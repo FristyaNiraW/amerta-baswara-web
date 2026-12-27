@@ -79,7 +79,7 @@ function clearSession() {
 }
 
 function getRoleProfile(divisi) {
-  return ROLE_PROFILES[divisi] || ROLE_PROFILES["Anggota"];
+  return ROLE_PROFILES[divisi] || ROLE_PROFILES["PDD"];
 }
 
 function canPerm(permKey) {
@@ -403,7 +403,7 @@ function renderDashboard() {
 
   const recentTx = state.transactions.slice(0, 5);
   const openTalangan = state.talangan.filter(t => t.status !== "Lunas");
-  const prof = currentUser ? getRoleProfile(currentUser.divisi) : ROLE_PROFILES["Anggota"];
+  const prof = currentUser ? getRoleProfile(currentUser.divisi) : ROLE_PROFILES["PDD"];
 
   return `
     ${currentUser ? `
@@ -889,7 +889,7 @@ function renderAnggota() {
 }
 
 function renderSettings() {
-  const prof = currentUser ? getRoleProfile(currentUser.divisi) : ROLE_PROFILES["Anggota"];
+  const prof = currentUser ? getRoleProfile(currentUser.divisi) : ROLE_PROFILES["PDD"];
   return `
     ${currentUser ? `
       <section class="card">
@@ -1549,7 +1549,7 @@ function openEditMemberModal(memberId) {
       <div class="form-group"><label>Nama Panggilan</label><input class="input" name="name" value="${esc(m.name)}" required /></div>
       <div class="form-group"><label>Divisi / Jabatan</label>
         <select class="select" name="divisi">
-          ${["Ketua", "Wakil Ketua", "Sekretaris", "Bendahara", "Perlengkapan", "Acara", "PDD", "Humas", "Konsumsi", "Anggota"]
+          ${DIVISIONS
             .map(d => `<option ${m.divisi === d ? "selected" : ""}>${d}</option>`).join("")}
         </select>
       </div>

@@ -7,8 +7,8 @@ const AMERTA_CONFIG = {
   tiktok: "kkm_amra39",
   email: "Kkm39.amertabaswara@gmail.com",
   driveIdCardUrl: "https://drive.google.com/drive/folders/1ARen449vRzFia2YK6jStDRHW0ZhIjfv-",
-  storageKey: "amerta_baswara_kkm39_state_v2",
-  sessionKey: "amerta_baswara_kkm39_session_v2",
+  storageKey: "amerta_baswara_kkm39_state_v4",
+  sessionKey: "amerta_baswara_kkm39_session_v4",
 };
 
 const DIVISIONS = [
@@ -16,12 +16,11 @@ const DIVISIONS = [
   "Wakil Ketua",
   "Sekretaris",
   "Bendahara",
+  "Bendahara II",
+  "PDD",
   "Perlengkapan",
   "Humas",
-  "PDD",
   "Acara",
-  "Konsumsi",
-  "Anggota",
 ];
 
 const ROLE_PROFILES = {
@@ -49,6 +48,13 @@ const ROLE_PROFILES = {
   "Bendahara": {
     group: "BPH",
     focus: "Kelola arus kas masuk/keluar, checklist iuran 14 anggota, struk, dan reimburse talangan.",
+    defaultView: "kas",
+    allowedViews: ["dashboard", "kas", "iuran", "amra", "anggota", "settings"],
+    perms: { manageKas: true, manageIuran: true, managePerlengkapan: false, manageMembers: false },
+  },
+  "Bendahara II": {
+    group: "BPH",
+    focus: "Bantu kelola arus kas masuk/keluar, checklist iuran 14 anggota, struk, dan reimburse talangan.",
     defaultView: "kas",
     allowedViews: ["dashboard", "kas", "iuran", "amra", "anggota", "settings"],
     perms: { manageKas: true, manageIuran: true, managePerlengkapan: false, manageMembers: false },
@@ -81,37 +87,23 @@ const ROLE_PROFILES = {
     allowedViews: ["perlengkapan", "amra", "anggota", "settings"],
     perms: { manageKas: false, managePerlengkapan: false, manageMembers: false },
   },
-  "Konsumsi": {
-    group: "Divisi",
-    focus: "Catat kebutuhan dapur/posko dan daftar talangan belanja konsumsi.",
-    defaultView: "perlengkapan",
-    allowedViews: ["perlengkapan", "amra", "anggota", "settings"],
-    perms: { manageKas: false, managePerlengkapan: false, manageMembers: false },
-  },
-  "Anggota": {
-    group: "Anggota",
-    focus: "Lihat roster tim, koordinasi lewat Asisten Amra, dan atur PIN akun sendiri.",
-    defaultView: "anggota",
-    allowedViews: ["anggota", "amra", "settings"],
-    perms: { manageKas: false, managePerlengkapan: false, manageMembers: false },
-  },
 };
 
 const DEFAULT_MEMBERS = [
-  { id: 1, name: "Ilyin", divisi: "Ketua", prodi: "UIN Malang", wa: "", pin: "1234" },
-  { id: 2, name: "Alfan", divisi: "Wakil Ketua", prodi: "UIN Malang", wa: "", pin: "1234" },
-  { id: 3, name: "Mia", divisi: "Sekretaris", prodi: "UIN Malang", wa: "", pin: "1234" },
-  { id: 4, name: "Uli", divisi: "Bendahara", prodi: "UIN Malang", wa: "", pin: "1234" },
-  { id: 5, name: "Neza", divisi: "Konsumsi", prodi: "UIN Malang", wa: "", pin: "1234" },
-  { id: 6, name: "Maura", divisi: "Acara", prodi: "UIN Malang", wa: "", pin: "1234" },
-  { id: 7, name: "Mela", divisi: "Humas", prodi: "UIN Malang", wa: "", pin: "1234" },
-  { id: 8, name: "Elsa", divisi: "Humas", prodi: "UIN Malang", wa: "", pin: "1234" },
-  { id: 9, name: "Hafid", divisi: "Perlengkapan", prodi: "UIN Malang", wa: "", pin: "1234" },
+  { id: 1, name: "Ilyin", divisi: "Ketua", prodi: "Teknik Arsitektur '24", wa: "", pin: "1234" },
+  { id: 2, name: "Alfan", divisi: "Wakil Ketua", prodi: "Sastra Inggris '24", wa: "", pin: "1234" },
+  { id: 3, name: "Mia", divisi: "Sekretaris", prodi: "Matematika '24", wa: "", pin: "1234" },
+  { id: 4, name: "Uli", divisi: "Bendahara", prodi: "HKI '24", wa: "", pin: "1234" },
+  { id: 5, name: "Neza", divisi: "Bendahara II", prodi: "Akuntansi '24", wa: "", pin: "1234" },
+  { id: 6, name: "Maura", divisi: "PDD", prodi: "Manajemen '24", wa: "", pin: "1234" },
+  { id: 7, name: "Mela", divisi: "PDD", prodi: "Biologi '24", wa: "", pin: "1234" },
+  { id: 8, name: "Elsa", divisi: "PDD", prodi: "Psikologi '24", wa: "", pin: "1234" },
+  { id: 9, name: "Hafid", divisi: "Perlengkapan", prodi: "Manajemen '24", wa: "", pin: "1234" },
   { id: 10, name: "Fristya", divisi: "Perlengkapan", prodi: "Teknik Informatika '24", wa: "", pin: "1234" },
-  { id: 11, name: "Masykur", divisi: "Anggota", prodi: "UIN Malang", wa: "", pin: "1234" },
-  { id: 12, name: "Afisa", divisi: "PDD", prodi: "UIN Malang", wa: "", pin: "1234" },
-  { id: 13, name: "Irbadl", divisi: "Acara", prodi: "UIN Malang", wa: "", pin: "1234" },
-  { id: 14, name: "Nessa", divisi: "Konsumsi", prodi: "UIN Malang", wa: "", pin: "1234" },
+  { id: 11, name: "Masykur", divisi: "Humas", prodi: "HTN '24", wa: "", pin: "1234" },
+  { id: 12, name: "Afisa", divisi: "Humas", prodi: "Perbankan Syariah '24", wa: "", pin: "1234" },
+  { id: 13, name: "Irbadl", divisi: "Acara", prodi: "IAIT '24", wa: "", pin: "1234" },
+  { id: 14, name: "Nessa", divisi: "Acara", prodi: "HES '24", wa: "", pin: "1234" },
 ];
 
 function todayStr(offsetDays = 0) {
