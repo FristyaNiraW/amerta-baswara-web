@@ -1060,6 +1060,53 @@ function renderNotulen() {
           </table>
         </div>
 
+        <div style="border-top:1px solid var(--border);padding-top:16px;margin-bottom:20px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <div>
+              <h3 style="font-size:14.5px;font-weight:800;color:var(--navy)">Rekap per Kegiatan / Riwayat Kumpul (${recap.dates.length} sesi)</h3>
+              <p style="font-size:12px;color:var(--muted)">Daftar semua pertemuan yang pernah dicatat beserta jumlah Hadir, Izin, Sakit, dan Tidak Hadir.</p>
+            </div>
+          </div>
+          ${recap.dates.length ? `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Tanggal</th><th>Nama Kegiatan / Judul</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Tidak Hadir</th><th>Aksi</th></tr>
+                </thead>
+                <tbody>
+                  ${recap.dates.slice().reverse().map((d, i) => {
+                    const entryDay = state.absensi[d] || { title: "", records: {} };
+                    let h = 0, iz = 0, sk = 0, al = 0;
+                    state.members.forEach(m => {
+                      const st = entryDay.records?.[String(m.id)]?.status || "";
+                      if (st === "Hadir") h++;
+                      else if (st === "Izin") iz++;
+                      else if (st === "Sakit") sk++;
+                      else if (st === "Tidak Hadir") al++;
+                    });
+                    const titleText = (entryDay.title || "").trim() || "Absensi Harian";
+                    return `
+                      <tr>
+                        <td>${i + 1}</td>
+                        <td>${formatDate(d)}</td>
+                        <td><strong>${esc(titleText)}</strong></td>
+                        <td><span class="badge badge-green">${h}</span></td>
+                        <td><span class="badge badge-blue">${iz}</span></td>
+                        <td><span class="badge badge-amber">${sk}</span></td>
+                        <td><span class="badge badge-red">${al}</span></td>
+                        <td style="display:flex;gap:6px;align-items:center">
+                          <button type="button" class="btn btn-outline btn-sm" data-absen-date="${d}">${d === absenDate ? "Dibuka" : "Buka"}</button>
+                          ${canEdit ? `<button type="button" class="icon-btn" data-del-absen-date="${d}" title="Hapus sesi absensi">${ICONS.trash}</button>` : ""}
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          ` : `<div class="empty-state">Belum ada kegiatan/kumpul yang tercatat. Isi judul kegiatan & tandai absen di atas!</div>`}
+        </div>
+
         <div style="border-top:1px solid var(--border);padding-top:16px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
             <div>
@@ -1440,6 +1487,16 @@ function bindViewEvents() {
   });
   document.querySelectorAll("[data-absen-date]").forEach(btn => {
     btn.addEventListener("click", () => { absenDate = btn.dataset.absenDate; render(); });
+  });
+  document.querySelectorAll("[data-del-absen-date]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!canPerm("manageNotulen")) { toast("Hanya Sekretaris / Ketua / Wakil yang bisa menghapus sesi absensi."); return; }
+      const d = btn.dataset.delAbsenDate;
+      const titleText = (state.absensi?.[d]?.title || "").trim() || formatDate(d);
+      if (!confirm(`Hapus sesi absensi "${titleText}" (${formatDate(d)})?`)) return;
+      if (state.absensi) delete state.absensi[d];
+      saveState(); render(); toast(`Sesi absensi "${titleText}" dihapus.`);
+    });
   });
   document.getElementById("btnAbsenAllHadir")?.addEventListener("click", () => {
     if (!canPerm("manageNotulen")) { toast("Hanya Sekretaris / Ketua / Wakil yang bisa mengisi absensi."); return; }
