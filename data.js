@@ -40,7 +40,7 @@ const ROLE_PROFILES = {
   },
   "Sekretaris": {
     group: "BPH",
-    focus: "Kelola notulen rapat, agenda proker, dan administrasi anggota.",
+    focus: "Kelola notulen rapat, agenda proker, absensi harian, dan administrasi anggota.",
     defaultView: "notulen",
     allowedViews: ["dashboard", "notulen", "perlengkapan", "amra", "anggota", "settings"],
     perms: { manageKas: false, manageIuran: false, managePerlengkapan: false, manageMembers: true, manageNotulen: true },
@@ -127,6 +127,7 @@ function getDefaultState() {
     talangan: [],
     notulen: [],
     agenda: [],
+    absensi: {},
     chatLog: [
       {
         role: "bot",

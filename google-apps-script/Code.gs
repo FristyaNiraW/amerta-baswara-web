@@ -85,6 +85,41 @@ function writeReadableSheets(data) {
   (data.agenda || []).forEach(a => {
     ag.appendRow([a.date, a.title, a.pic, a.status]);
   });
+
+  // Sheet 7: Absensi Harian (Detail per tanggal)
+  const abs = getOrCreateSheet(ss, "Absensi");
+  abs.clear();
+  abs.appendRow(["Tanggal", "Nama", "Divisi", "Prodi", "Status", "Keterangan"]);
+  const absObj = data.absensi || {};
+  const members = data.members || [];
+  const dates = Object.keys(absObj).sort();
+  dates.forEach(date => {
+    const rec = (absObj[date] && absObj[date].records) || {};
+    members.forEach(m => {
+      const entry = rec[String(m.id)] || { status: "Belum Diabsen", note: "" };
+      abs.appendRow([date, m.name, m.divisi, m.prodi, entry.status, entry.note || ""]);
+    });
+  });
+
+  // Sheet 8: Rekap Absensi (Matriks per anggota)
+  const rek = getOrCreateSheet(ss, "Rekap Absensi");
+  rek.clear();
+  rek.appendRow(["Nama", "Divisi", "Prodi", ...dates, "Total Hadir", "Izin", "Sakit", "Tidak Hadir", "% Kehadiran"]);
+  members.forEach(m => {
+    let h = 0, iz = 0, sk = 0, al = 0;
+    const cols = dates.map(date => {
+      const entry = (absObj[date] && absObj[date].records && absObj[date].records[String(m.id)]) || null;
+      const st = entry ? entry.status : "-";
+      if (st === "Hadir") h++;
+      else if (st === "Izin") iz++;
+      else if (st === "Sakit") sk++;
+      else if (st === "Tidak Hadir") al++;
+      return st;
+    });
+    const total = h + iz + sk + al;
+    const pct = total ? Math.round((h / total) * 100) + "%" : "0%";
+    rek.appendRow([m.name, m.divisi, m.prodi, ...cols, h, iz, sk, al, pct]);
+  });
 }
 
 function getOrCreateSheet(ss, name) {
