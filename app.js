@@ -252,7 +252,7 @@ async function copyRekapWA() {
 }
 
 function exportTransactionsCSV() {
-  const header = ["Tanggal", "Jenis", "Kategori", "Nominal", "Keterangan", "PIC", "Sumber"];
+  const header = ["Tanggal", "Jenis", "Kategori", "Nominal", "Keterangan", "PJ", "Sumber"];
   const rows = state.transactions.map(t => [
     t.date,
     t.type === "in" ? "Masuk" : "Keluar",
@@ -536,7 +536,7 @@ function renderTxRow(t) {
           <div class="tx-meta">
             <span>${formatDate(t.date)}</span>
             <span class="badge ${isIn ? "badge-green" : "badge-navy"}">${esc(t.category)}</span>
-            <span>PIC: ${esc(t.pic)}</span>
+            <span>PJ: ${esc(t.pic)}</span>
             ${t.receipt ? `<button class="badge badge-blue" data-view-receipt="${t.id}">Lihat Struk</button>` : ""}
           </div>
         </div>
@@ -584,7 +584,7 @@ function renderKas() {
           <button class="chip ${txFilter === "out" ? "active" : ""}" data-tx-filter="out">Keluar</button>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <input type="search" class="input search-input" id="txSearchInput" placeholder="Cari transaksi / PIC..." value="${esc(txSearch)}" />
+          <input type="search" class="input search-input" id="txSearchInput" placeholder="Cari transaksi / PJ..." value="${esc(txSearch)}" />
           <button class="btn btn-outline btn-sm" id="btnExportCsv">${ICONS.download} Export CSV</button>
           <button class="btn btn-navy btn-sm" id="btnAddTx">${ICONS.plus} Tambah</button>
         </div>
@@ -671,7 +671,7 @@ function renderPerlengkapan() {
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Barang</th><th>Kategori</th><th>Jumlah</th><th>Kondisi</th><th>Lokasi</th><th>PIC</th><th></th></tr>
+                <tr><th>Barang</th><th>Kategori</th><th>Jumlah</th><th>Kondisi</th><th>Lokasi</th><th>PJ</th><th></th></tr>
               </thead>
               <tbody>
                 ${state.inventory.map(item => `
@@ -696,7 +696,7 @@ function renderPerlengkapan() {
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Barang</th><th>Jml</th><th>Asal Pinjaman</th><th>PIC</th><th>Tgl Kembali</th><th>Status</th><th>Aksi</th></tr>
+                <tr><th>Barang</th><th>Jml</th><th>Asal Pinjaman</th><th>PJ</th><th>Tgl Kembali</th><th>Status</th><th>Aksi</th></tr>
               </thead>
               <tbody>
                 ${state.loans.map(l => `
@@ -937,7 +937,7 @@ function renderNotulen() {
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Tanggal</th><th>Kegiatan / Proker</th><th>PIC / Divisi</th><th>Status</th><th>Aksi</th></tr>
+                <tr><th>Tanggal</th><th>Kegiatan / Proker</th><th>PJ / Divisi</th><th>Status</th><th>Aksi</th></tr>
               </thead>
               <tbody>
                 ${agendaList.map(a => `
@@ -1690,7 +1690,7 @@ function openAddTxModal() {
       </div>
       <div class="form-grid">
         <div class="form-group">
-          <label>PIC / Nama</label>
+          <label>PJ / Nama</label>
           <select class="select" name="pic">
             <option value="Bendahara">Bendahara</option>
             ${memberOpts}
@@ -1802,7 +1802,7 @@ function openAddInvModal() {
         </div>
         <div class="form-group"><label>Lokasi</label><input class="input" name="location" value="Posko" required /></div>
       </div>
-      <div class="form-group"><label>PIC</label><input class="input" name="pic" value="Fristya" required /></div>
+      <div class="form-group"><label>PJ</label><input class="input" name="pic" value="Fristya" required /></div>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
         <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
         <button type="submit" class="btn btn-navy">Simpan</button>
@@ -1831,7 +1831,7 @@ function openAddLoanModal() {
       <div class="form-group"><label>Nama Barang</label><input class="input" name="item" placeholder="Contoh: Tenda 3x3" required /></div>
       <div class="form-grid">
         <div class="form-group"><label>Jumlah</label><input class="input" type="number" name="qty" min="1" value="1" required /></div>
-        <div class="form-group"><label>PIC</label><input class="input" name="pic" value="Fristya" required /></div>
+        <div class="form-group"><label>PJ</label><input class="input" name="pic" value="Fristya" required /></div>
       </div>
       <div class="form-group"><label>Pinjam Dari</label><input class="input" name="from" placeholder="Contoh: Balai Desa / Karang Taruna" required /></div>
       <div class="form-group"><label>Jadwal Kembali</label><input class="input" type="date" name="returnDate" value="${todayStr(3)}" required /></div>
@@ -1926,7 +1926,7 @@ function openAddAgendaModal() {
       <div class="form-group"><label>Nama Kegiatan / Proker</label><input class="input" name="title" placeholder="Contoh: Sosialisasi Program Kerja di Balai Desa" required /></div>
       <div class="form-grid">
         <div class="form-group"><label>Tanggal</label><input class="input" type="date" name="date" value="${todayStr(1)}" required /></div>
-        <div class="form-group"><label>PIC / Divisi</label><input class="input" name="pic" placeholder="Contoh: Acara / Humas" value="${esc(currentUser?.divisi || "BPH")}" required /></div>
+        <div class="form-group"><label>PJ / Divisi</label><input class="input" name="pic" placeholder="Contoh: Acara / Humas" value="${esc(currentUser?.divisi || "BPH")}" required /></div>
       </div>
       <div class="form-group"><label>Status</label>
         <select class="select" name="status"><option>Rencana</option><option>Berjalan</option><option>Selesai</option></select>

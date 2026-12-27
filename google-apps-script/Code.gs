@@ -41,7 +41,7 @@ function writeReadableSheets(data) {
   // Sheet 1: Kas
   const kas = getOrCreateSheet(ss, "Kas");
   kas.clear();
-  kas.appendRow(["Tanggal", "Jenis", "Kategori", "Nominal", "Keterangan", "PIC", "Sumber"]);
+  kas.appendRow(["Tanggal", "Jenis", "Kategori", "Nominal", "Keterangan", "PJ", "Sumber"]);
   (data.transactions || []).forEach(t => {
     kas.appendRow([t.date, t.type === "in" ? "Masuk" : "Keluar", t.category, t.amount, t.description, t.pic, t.source || ""]);
   });
@@ -49,7 +49,7 @@ function writeReadableSheets(data) {
   // Sheet 2: Inventaris
   const inv = getOrCreateSheet(ss, "Inventaris");
   inv.clear();
-  inv.appendRow(["Barang", "Kategori", "Jumlah", "Kondisi", "Lokasi", "PIC"]);
+  inv.appendRow(["Barang", "Kategori", "Jumlah", "Kondisi", "Lokasi", "PJ"]);
   (data.inventory || []).forEach(i => {
     inv.appendRow([i.name, i.category, i.qty, i.condition, i.location, i.pic]);
   });
@@ -57,7 +57,7 @@ function writeReadableSheets(data) {
   // Sheet 3: Pinjaman
   const loans = getOrCreateSheet(ss, "Pinjaman");
   loans.clear();
-  loans.appendRow(["Barang", "Jumlah", "Pinjam Dari", "PIC", "Tgl Pinjam", "Tgl Kembali", "Status"]);
+  loans.appendRow(["Barang", "Jumlah", "Pinjam Dari", "PJ", "Tgl Pinjam", "Tgl Kembali", "Status"]);
   (data.loans || []).forEach(l => {
     loans.appendRow([l.item, l.qty, l.from, l.pic, l.borrowDate, l.returnDate, l.status]);
   });
@@ -81,7 +81,7 @@ function writeReadableSheets(data) {
   // Sheet 6: Agenda
   const ag = getOrCreateSheet(ss, "Agenda");
   ag.clear();
-  ag.appendRow(["Tanggal", "Kegiatan / Proker", "PIC / Divisi", "Status"]);
+  ag.appendRow(["Tanggal", "Kegiatan / Proker", "PJ / Divisi", "Status"]);
   (data.agenda || []).forEach(a => {
     ag.appendRow([a.date, a.title, a.pic, a.status]);
   });
