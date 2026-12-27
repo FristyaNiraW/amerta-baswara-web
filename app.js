@@ -1156,7 +1156,10 @@ function renderAmra() {
             <div style="font-size:11.5px;color:rgba(255,255,255,0.75)">Online 24/7 · Kas, Pinjaman &amp; Rekap Otomatis</div>
           </div>
         </div>
-        <button class="btn btn-gold btn-sm" id="btnChatRekap">Rekap 21:00</button>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn btn-outline btn-sm" id="btnChatClear" title="Bersihkan Riwayat Chat" style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.28);color:#fff">${ICONS.trash}<span>Hapus Chat</span></button>
+          <button class="btn btn-gold btn-sm" id="btnChatRekap">Rekap 21:00</button>
+        </div>
       </div>
 
       <div class="chat-messages" id="chatMessages">
@@ -1551,6 +1554,13 @@ function bindViewEvents() {
     pushChat("user", "rekap");
     pushChat("bot", generateRekapWA());
     copyRekapWA();
+  });
+  document.getElementById("btnChatClear")?.addEventListener("click", () => {
+    if (!confirm("Bersihkan semua riwayat chat Amra? (Data kas, inventaris, dan absensi tetap aman.)")) return;
+    state.chatLog = getDefaultState().chatLog;
+    saveState(false);
+    render();
+    toast("Riwayat chat Amra berhasil dibersihkan.");
   });
   document.querySelectorAll("[data-suggest]").forEach(btn => {
     btn.addEventListener("click", () => {
