@@ -90,20 +90,20 @@ const ROLE_PROFILES = {
 };
 
 const DEFAULT_MEMBERS = [
-  { id: 1, name: "Ilyin", divisi: "Ketua", prodi: "Teknik Arsitektur '24", wa: "", pin: "1234" },
-  { id: 2, name: "Alfan", divisi: "Wakil Ketua", prodi: "Sastra Inggris '24", wa: "", pin: "1234" },
-  { id: 3, name: "Mia", divisi: "Sekretaris", prodi: "Matematika '24", wa: "", pin: "1234" },
-  { id: 4, name: "Uli", divisi: "Bendahara", prodi: "HKI '24", wa: "", pin: "1234" },
-  { id: 5, name: "Neza", divisi: "Bendahara II", prodi: "Akuntansi '24", wa: "", pin: "1234" },
-  { id: 6, name: "Maura", divisi: "PDD", prodi: "Manajemen '24", wa: "", pin: "1234" },
-  { id: 7, name: "Mela", divisi: "PDD", prodi: "Biologi '24", wa: "", pin: "1234" },
-  { id: 8, name: "Elsa", divisi: "PDD", prodi: "Psikologi '24", wa: "", pin: "1234" },
-  { id: 9, name: "Hafid", divisi: "Perlengkapan", prodi: "Manajemen '24", wa: "", pin: "1234" },
-  { id: 10, name: "Fristya", divisi: "Perlengkapan", prodi: "Teknik Informatika '24", wa: "", pin: "1234" },
-  { id: 11, name: "Masykur", divisi: "Humas", prodi: "HTN '24", wa: "", pin: "1234" },
-  { id: 12, name: "Afisa", divisi: "Humas", prodi: "Perbankan Syariah '24", wa: "", pin: "1234" },
-  { id: 13, name: "Irbadl", divisi: "Acara", prodi: "IAIT '24", wa: "", pin: "1234" },
-  { id: 14, name: "Nessa", divisi: "Acara", prodi: "HES '24", wa: "", pin: "1234" },
+  { id: 1, name: "Ilyin", divisi: "Ketua", prodi: "Teknik Arsitektur '24", wa: "", pin: "1234", photo: "assets/anggota/1-ilyin.jpg" },
+  { id: 2, name: "Alfan", divisi: "Wakil Ketua", prodi: "Sastra Inggris '24", wa: "", pin: "1234", photo: "assets/anggota/2-alfan.jpg" },
+  { id: 3, name: "Mia", divisi: "Sekretaris", prodi: "Matematika '24", wa: "", pin: "1234", photo: "assets/anggota/3-mia.jpg" },
+  { id: 4, name: "Uli", divisi: "Bendahara", prodi: "HKI '24", wa: "", pin: "1234", photo: "assets/anggota/4-uli.jpg" },
+  { id: 5, name: "Neza", divisi: "Bendahara II", prodi: "Akuntansi '24", wa: "", pin: "1234", photo: "assets/anggota/5-neza.jpg" },
+  { id: 6, name: "Maura", divisi: "PDD", prodi: "Manajemen '24", wa: "", pin: "1234", photo: "assets/anggota/6-maura.jpg" },
+  { id: 7, name: "Mela", divisi: "PDD", prodi: "Biologi '24", wa: "", pin: "1234", photo: "assets/anggota/7-mela.jpg" },
+  { id: 8, name: "Elsa", divisi: "PDD", prodi: "Psikologi '24", wa: "", pin: "1234", photo: "assets/anggota/8-elsa.jpg" },
+  { id: 9, name: "Hafid", divisi: "Perlengkapan", prodi: "Manajemen '24", wa: "", pin: "1234", photo: "assets/anggota/9-hafid.jpg" },
+  { id: 10, name: "Fristya", divisi: "Perlengkapan", prodi: "Teknik Informatika '24", wa: "", pin: "1234", photo: "assets/anggota/10-fristya.jpg" },
+  { id: 11, name: "Masykur", divisi: "Humas", prodi: "HTN '24", wa: "", pin: "1234", photo: "assets/anggota/11-masykur.jpg" },
+  { id: 12, name: "Afisa", divisi: "Humas", prodi: "Perbankan Syariah '24", wa: "", pin: "1234", photo: "assets/anggota/12-afisa.jpg" },
+  { id: 13, name: "Irbadl", divisi: "Acara", prodi: "IAIT '24", wa: "", pin: "1234", photo: "assets/anggota/13-irbadl.jpg" },
+  { id: 14, name: "Nessa", divisi: "Acara", prodi: "HES '24", wa: "", pin: "1234", photo: "assets/anggota/14-nessa.jpg" },
 ];
 
 function todayStr(offsetDays = 0) {

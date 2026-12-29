@@ -49,14 +49,26 @@
       return m.divisi === filter;
     });
 
-    const cards = filtered.map(m => `
+    const cards = filtered.map(m => {
+      if (m.photo) {
+        return `
+      <article class="member-card has-photo" data-photo="${m.photo}" data-name="${m.name}" data-role="${m.divisi} · ${m.prodi}">
+        <div class="member-photo-wrap">
+          <img class="member-photo" src="${m.photo}" alt="ID Card ${m.name} — ${m.divisi}" loading="lazy" />
+        </div>
+        <div class="member-name">${m.name}</div>
+        <div class="member-role">${m.divisi}</div>
+        <div class="member-prodi">${m.prodi}</div>
+      </article>`;
+      }
+      return `
       <article class="member-card">
         <div class="member-avatar">${initials(m.name)}</div>
         <div class="member-name">${m.name}</div>
         <div class="member-role">${m.divisi}</div>
         <div class="member-prodi">${m.prodi}</div>
-      </article>
-    `);
+      </article>`;
+    });
 
     if (filter === "ALL") {
       cards.push(`
@@ -80,6 +92,36 @@
   });
 
   renderTeam("ALL");
+
+  // ID Card Lightbox
+  const lightbox = document.getElementById("idLightbox");
+  const lightboxImg = document.getElementById("lightboxImg");
+  const lightboxName = document.getElementById("lightboxName");
+  const lightboxRole = document.getElementById("lightboxRole");
+  const lightboxClose = document.getElementById("lightboxClose");
+
+  function closeLightbox() {
+    if (lightbox) lightbox.classList.remove("open");
+  }
+
+  if (teamGrid && lightbox) {
+    teamGrid.addEventListener("click", e => {
+      const card = e.target.closest(".member-card.has-photo");
+      if (!card) return;
+      lightboxImg.src = card.dataset.photo;
+      lightboxImg.alt = `ID Card ${card.dataset.name}`;
+      lightboxName.textContent = card.dataset.name;
+      lightboxRole.textContent = card.dataset.role;
+      lightbox.classList.add("open");
+    });
+    if (lightboxClose) lightboxClose.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", e => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeLightbox();
+    });
+  }
 
   // Populate dynamic links from AMERTA_CONFIG if present
   if (typeof AMERTA_CONFIG !== "undefined") {
