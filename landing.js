@@ -183,7 +183,36 @@
     {
       label: "Tim & Anggota",
       keys: ["anggota", "tim", "siapa", "ketua", "divisi", "struktur", "pdd", "humas"],
-      answer: `Kami terdiri dari 14 mahasiswa lintas prodi + aku (Amra, asisten ke-15)! Ketua: Ilyin, Wakil: Alfan, Sekretaris: Mia, Bendahara: Uli & Neza.\nCek kartu ID Card lengkapnya di bagian <a href="#tim">Tim KKM →</a>`,
+      answer: `Kami terdiri dari 14 mahasiswa lintas prodi + aku (Amra, asisten ke-15)!
+
+<strong>BPH:</strong>
+1. Ilyin — Ketua
+2. Alfan — Wakil Ketua
+3. Mia — Sekretaris
+4. Uli — Bendahara
+5. Neza — Bendahara II
+
+<strong>Divisi PDD:</strong>
+6. Maura
+7. Mela
+8. Elsa
+
+<strong>Divisi Perlengkapan:</strong>
+9. Hafid
+10. Fristya
+
+<strong>Divisi Humas:</strong>
+11. Masykur
+12. Afisa
+
+<strong>Divisi Acara:</strong>
+13. Irbadl
+14. Nessa
+
+<strong>Asisten AI:</strong>
+15. Amra
+
+Cek kartu ID Card lengkapnya di bagian <a href="#tim">Tim KKM →</a>`,
     },
     {
       label: "Kontak & Sosmed",
