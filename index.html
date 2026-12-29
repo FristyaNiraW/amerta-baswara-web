@@ -470,13 +470,27 @@
     </div>
   </div>
 
-  <!-- Floating Amra Widget -->
+  <!-- Floating Amra CS Widget -->
   <div class="amra-fab" aria-label="Asisten Amra">
-    <div class="amra-fab-bubble" id="amraFabBubble">
-      <div id="amraFabText">Halo! Aku Amra, siap catat kas!</div>
-      <a href="portal.html">Buka Portal Tim →</a>
-    </div>
-    <button class="amra-fab-btn" id="amraFabBtn" title="Sapa Amra!"></button>
+    <section class="amra-cs-panel" id="amraCsPanel" aria-label="Chat dengan Amra">
+      <div class="amra-cs-head">
+        <div class="amra-cs-head-info">
+          <img src="assets/amra-mascot.jpg" alt="Amra" />
+          <div>
+            <div class="amra-cs-title">Amra · Info KKM-39</div>
+            <div class="amra-cs-status"><span class="amra-online-dot"></span> Online siap bantu</div>
+          </div>
+        </div>
+        <button class="amra-cs-close" id="amraCsClose" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="amra-cs-body" id="amraCsBody"></div>
+      <div class="amra-cs-chips" id="amraCsChips"></div>
+      <form class="amra-cs-form" id="amraCsForm">
+        <input type="text" id="amraCsInput" placeholder="Ketik pertanyaan..." autocomplete="off" />
+        <button type="submit" aria-label="Kirim">➤</button>
+      </form>
+    </section>
+    <button class="amra-fab-btn" id="amraFabBtn" title="Tanya Amra!"></button>
   </div>
 
   <script src="data.js"></script>

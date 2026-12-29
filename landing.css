@@ -786,40 +786,177 @@ button {
   transition: transform 0.2s ease;
 }
 
-/* Floating Amra Corner Widget */
+/* Floating Amra CS Widget */
 .amra-fab {
   position: fixed;
   right: 20px;
   bottom: 20px;
   z-index: 60;
   display: flex;
+  flex-direction: column;
   align-items: flex-end;
+  gap: 12px;
+}
+.amra-cs-panel {
+  width: min(350px, calc(100vw - 32px));
+  max-height: min(500px, calc(100vh - 120px));
+  background: var(--surface);
+  border: 2px solid var(--gold);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(19, 25, 40, 0.32);
+  overflow: hidden;
+  display: none;
+  flex-direction: column;
+}
+.amra-cs-panel.open {
+  display: flex;
+  animation: fadeUp 0.2s ease;
+}
+.amra-cs-head {
+  background: var(--navy);
+  color: #fff;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 2px solid var(--gold);
+}
+.amra-cs-head-info {
+  display: flex;
+  align-items: center;
   gap: 10px;
 }
-.amra-fab-bubble {
-  background: var(--surface);
-  color: var(--navy-deep);
+.amra-cs-head-info img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 22%;
   border: 2px solid var(--gold);
-  border-radius: 14px 14px 4px 14px;
-  padding: 9px 13px;
-  font-size: 12.5px;
+}
+.amra-cs-title {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 14px;
   font-weight: 700;
-  box-shadow: var(--shadow-lg);
-  max-width: 210px;
-  line-height: 1.35;
-  animation: amraFloat 3.6s ease-in-out infinite;
-  display: none;
+  line-height: 1.15;
 }
-.amra-fab-bubble.show {
-  display: block;
+.amra-cs-status {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.78);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
 }
-.amra-fab-bubble a {
-  display: inline-block;
-  margin-top: 5px;
-  font-size: 11.5px;
+.amra-online-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+}
+.amra-cs-close {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 22px;
+  line-height: 1;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+.amra-cs-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--gold);
+}
+.amra-cs-body {
+  padding: 12px;
+  background: var(--bg);
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 170px;
+  max-height: 250px;
+}
+.amra-msg {
+  max-width: 88%;
+  padding: 9px 12px;
+  border-radius: 14px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+.amra-msg.bot {
+  align-self: flex-start;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+.amra-msg.user {
+  align-self: flex-end;
+  background: var(--navy);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.amra-msg a {
   color: var(--navy);
+  font-weight: 700;
   text-decoration: underline;
-  font-weight: 800;
+}
+.amra-cs-chips {
+  padding: 9px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+.amra-chip {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--navy-deep);
+  border: 1px solid rgba(201, 167, 28, 0.35);
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.amra-chip:hover {
+  background: var(--gold);
+  transform: translateY(-1px);
+}
+.amra-cs-form {
+  display: flex;
+  gap: 6px;
+  padding: 9px 10px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+.amra-cs-form input {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 11px;
+  font-size: 12.5px;
+  outline: none;
+}
+.amra-cs-form input:focus {
+  border-color: var(--navy);
+}
+.amra-cs-form button {
+  background: var(--navy);
+  color: var(--gold);
+  border-radius: 10px;
+  width: 38px;
+  height: 36px;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.amra-cs-form button:hover {
+  background: var(--navy-mid);
 }
 .amra-fab-btn {
   width: 72px;

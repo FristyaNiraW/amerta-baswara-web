@@ -155,27 +155,105 @@
     }
   }
 
-  // Floating Amra corner widget
+  // Floating Amra Public Customer Service Widget
   const amraFabBtn = document.getElementById("amraFabBtn");
-  const amraFabBubble = document.getElementById("amraFabBubble");
-  const amraFabText = document.getElementById("amraFabText");
-  if (amraFabBtn) {
+  const amraPanel = document.getElementById("amraCsPanel");
+  const amraClose = document.getElementById("amraCsClose");
+  const amraBody = document.getElementById("amraCsBody");
+  const amraChips = document.getElementById("amraCsChips");
+  const amraForm = document.getElementById("amraCsForm");
+  const amraInput = document.getElementById("amraCsInput");
+
+  const AMRA_FAQ = [
+    {
+      label: "Tentang KKM-39",
+      keys: ["apa", "tentang", "amerta", "baswara", "kkm", "kelompok", "uin"],
+      answer: "KKM-39 Amerta Baswara adalah kelompok pengabdian mahasiswa LP2M UIN Maulana Malik Ibrahim Malang angkatan '24 yang bertugas di Dusun Barisan, Desa Arjowinangun, Kec. Kalipare, Kab. Malang.",
+    },
+    {
+      label: "Lokasi & Peta",
+      keys: ["lokasi", "alamat", "dimana", "di mana", "peta", "map", "posko", "kalipare", "barisan", "arjowinangun"],
+      answer: `Lokasi pengabdian kami ada di Dusun Barisan, Desa Arjowinangun, Kec. Kalipare, Kab. Malang, Jawa Timur.\nLihat titiknya di bagian <a href="#peta">Peta Lokasi →</a>`,
+    },
+    {
+      label: "Program Kerja",
+      keys: ["proker", "program", "kegiatan", "kerja", "acara"],
+      answer: `Fokus program kami meliputi:\n• Pendidikan (bimbel & literasi)\n• Kesehatan (PHBS & posyandu)\n• Ekonomi/UMKM (digitalisasi usaha warga)\n• Sosial & keagamaan\nDetailnya ada di tab <a href="#hub">Digital Hub →</a>`,
+    },
+    {
+      label: "Tim & Anggota",
+      keys: ["anggota", "tim", "siapa", "ketua", "divisi", "struktur", "pdd", "humas"],
+      answer: `Kami terdiri dari 14 mahasiswa lintas prodi + aku (Amra, asisten ke-15)! Ketua: Ilyin, Wakil: Alfan, Sekretaris: Mia, Bendahara: Uli & Neza.\nCek kartu ID Card lengkapnya di bagian <a href="#tim">Tim KKM →</a>`,
+    },
+    {
+      label: "Kontak & Sosmed",
+      keys: ["kontak", "hubungi", "ig", "instagram", "tiktok", "email", "kerjasama", "kerja sama", "kolaborasi", "umkm", "wa"],
+      answer: `Bisa hubungi kami lewat:\n• Email: <a href="mailto:Kkm39.amertabaswara@gmail.com">Kkm39.amertabaswara@gmail.com</a>\n• IG: <a href="https://instagram.com/kkm.amertabaswara39" target="_blank" rel="noopener">@kkm.amertabaswara39</a>\n• TikTok: <a href="https://www.tiktok.com/@kkm_amra39" target="_blank" rel="noopener">@kkm_amra39</a>`,
+    },
+    {
+      label: "Portal Internal",
+      keys: ["portal", "login", "pin", "kas", "iuran", "absen", "inventaris", "perlengkapan"],
+      answer: `Untuk anggota KKM-39 yang mau catat kas, iuran, absen, inventaris, atau kelola PDD, silakan masuk lewat <a href="portal.html">Portal Tim (Login PIN) →</a>`,
+    },
+  ];
+
+  function addCsMessage(role, html) {
+    if (!amraBody) return;
+    const div = document.createElement("div");
+    div.className = `amra-msg ${role}`;
+    div.innerHTML = html;
+    amraBody.appendChild(div);
+    amraBody.scrollTop = amraBody.scrollHeight;
+  }
+
+  function answerCsQuery(text) {
+    const q = (text || "").toLowerCase();
+    const match = AMRA_FAQ.find(item => item.keys.some(k => q.includes(k)));
+    if (match) return match.answer;
+    return `Aku belum nangkep maksudnya nih 😅 Coba klik salah satu tombol pertanyaan di bawah, atau hubungi tim lewat email <a href="mailto:Kkm39.amertabaswara@gmail.com">Kkm39.amertabaswara@gmail.com</a> ya!`;
+  }
+
+  if (amraFabBtn && amraPanel && amraBody && amraChips) {
     amraFabBtn.innerHTML = AMRA_IMG;
-    let fabIdx = 0;
+    addCsMessage("bot", "Halo! Aku <strong>Amra</strong>, asisten info KKM-39 Amerta Baswara 👋\nAda yang mau ditanyakan? Pilih topik di bawah atau ketik langsung ya!");
+
+    amraChips.innerHTML = AMRA_FAQ.map((f, i) => `<button type="button" class="amra-chip" data-faq="${i}">${f.label}</button>`).join("");
+    amraChips.addEventListener("click", e => {
+      const chip = e.target.closest("[data-faq]");
+      if (!chip) return;
+      const item = AMRA_FAQ[Number(chip.dataset.faq)];
+      if (!item) return;
+      addCsMessage("user", item.label);
+      setTimeout(() => addCsMessage("bot", item.answer), 180);
+    });
+
     amraFabBtn.addEventListener("click", () => {
-      if (!amraFabBubble) return;
-      const isOpen = amraFabBubble.classList.contains("show");
-      if (isOpen) {
-        fabIdx = (fabIdx + 1) % AMRA_LINES.length;
-        if (amraFabText) amraFabText.textContent = AMRA_LINES[fabIdx];
-      } else {
-        amraFabBubble.classList.add("show");
+      amraPanel.classList.toggle("open");
+      if (amraPanel.classList.contains("open")) {
+        amraBody.scrollTop = amraBody.scrollHeight;
       }
     });
-    // Close bubble when clicking outside
+    if (amraClose) {
+      amraClose.addEventListener("click", () => amraPanel.classList.remove("open"));
+    }
+    amraBody.addEventListener("click", e => {
+      if (e.target.closest("a[href^='#']")) {
+        amraPanel.classList.remove("open");
+      }
+    });
+    if (amraForm && amraInput) {
+      amraForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const text = amraInput.value.trim();
+        if (!text) return;
+        amraInput.value = "";
+        addCsMessage("user", text.replace(/</g, "&lt;"));
+        setTimeout(() => addCsMessage("bot", answerCsQuery(text)), 220);
+      });
+    }
     document.addEventListener("click", e => {
-      if (!e.target.closest(".amra-fab") && amraFabBubble) {
-        amraFabBubble.classList.remove("show");
+      if (!e.target.closest(".amra-fab")) {
+        amraPanel.classList.remove("open");
       }
     });
   }
