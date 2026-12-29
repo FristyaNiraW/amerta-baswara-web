@@ -17,6 +17,7 @@ const ICONS = {
   send: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`,
   external: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`,
   file: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+  camera: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
   logout: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
 };
 
@@ -26,6 +27,7 @@ const PAGE_META = {
   iuran: { title: "Iuran Anggota", sub: "Checklist pembayaran iuran 14 anggota KKM-39 Amerta Baswara." },
   perlengkapan: { title: "Perlengkapan", sub: "Inventaris posko, tracking barang pinjaman, dan talangan belanja." },
   notulen: { title: "Notulen, Agenda & Absen", sub: "Catatan rapat, jadwal agenda/proker, dan absensi harian KKM-39." },
+  pdd: { title: "PDD & Media", sub: "Kalender konten IG/TikTok, bank aset Google Drive, dan antrean request desain." },
   amra: { title: "Asisten Amra (15)", sub: "Input cepat lewat chat santai sesuai hak akses divisimu." },
   anggota: { title: "Anggota (14 + 1)", sub: "Roster lengkap KKM-39 Amerta Baswara + AI Assistant Amra." },
   settings: { title: "Sync & Pengaturan", sub: "Hubungkan ke Google Sheets kelompok untuk database cloud 24 jam." },
@@ -38,6 +40,7 @@ let txFilter = "all";
 let txSearch = "";
 let perlengkapanTab = "inventaris"; // inventaris | pinjaman | talangan
 let notulenTab = "notulen"; // notulen | agenda | absensi
+let pddTab = "konten"; // konten | aset | request
 let absenDate = todayStr(0);
 let absenViewMode = "list"; // list | detail
 let activePoolId = state.iuranPools[0]?.id || "";
@@ -53,6 +56,9 @@ function loadState() {
       if (!Array.isArray(merged.notulen)) merged.notulen = [];
       if (!Array.isArray(merged.agenda)) merged.agenda = [];
       if (!merged.absensi || typeof merged.absensi !== "object") merged.absensi = {};
+      if (!Array.isArray(merged.pddContent)) merged.pddContent = [];
+      if (!Array.isArray(merged.pddRequests)) merged.pddRequests = [];
+      if (!Array.isArray(merged.pddAssets) || !merged.pddAssets.length) merged.pddAssets = getDefaultState().pddAssets;
       return merged;
     }
   } catch (e) {
@@ -377,6 +383,7 @@ function render() {
     case "iuran": container.innerHTML = renderIuran(); break;
     case "perlengkapan": container.innerHTML = renderPerlengkapan(); break;
     case "notulen": container.innerHTML = renderNotulen(); break;
+    case "pdd": container.innerHTML = renderPdd(); break;
     case "amra":
       container.innerHTML = renderAmra();
       const box = document.getElementById("chatMessages");
@@ -1132,6 +1139,339 @@ function renderNotulen() {
   `;
 }
 
+function renderPdd() {
+  const canManage = canPerm("managePdd");
+  const konten = state.pddContent || [];
+  const aset = state.pddAssets || [];
+  const reqs = state.pddRequests || [];
+  const published = konten.filter(k => k.status === "Tayang").length;
+  const openReqs = reqs.filter(r => r.status !== "Selesai").length;
+
+  const statusBadge = s => {
+    const map = {
+      "Ide": "amber",
+      "Take": "blue",
+      "Editing": "blue",
+      "Revisi": "red",
+      "Tayang": "green",
+      "Antre": "amber",
+      "Dikerjakan": "blue",
+      "Selesai": "green",
+    };
+    return `<span class="badge ${map[s] || "navy"}">${esc(s)}</span>`;
+  };
+
+  return `
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Konten</div>
+        <div class="kpi-value">${konten.length}</div>
+        <div class="kpi-sub">${published} sudah tayang</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Bank Aset &amp; Drive</div>
+        <div class="kpi-value">${aset.length}</div>
+        <div class="kpi-sub">Link terpusat siap akses</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Request Desain Aktif</div>
+        <div class="kpi-value">${openReqs}</div>
+        <div class="kpi-sub">${reqs.length} total request masuk</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Akses Kelola</div>
+        <div class="kpi-value" style="font-size:18px">${canManage ? "Editor PDD" : "Viewer"}</div>
+        <div class="kpi-sub">${canManage ? "Bisa kelola konten & aset" : "Bisa kirim request desain"}</div>
+      </div>
+    </section>
+
+    <div class="tabs" style="margin:18px 0 14px">
+      <button class="tab-btn ${pddTab === "konten" ? "active" : ""}" data-pdd-tab="konten">📅 Kalender Konten (${konten.length})</button>
+      <button class="tab-btn ${pddTab === "aset" ? "active" : ""}" data-pdd-tab="aset">🗂️ Bank Aset &amp; Drive (${aset.length})</button>
+      <button class="tab-btn ${pddTab === "request" ? "active" : ""}" data-pdd-tab="request">🎨 Request Desain (${openReqs})</button>
+    </div>
+
+    ${pddTab === "konten" ? `
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3>Kalender Konten IG &amp; TikTok</h3>
+            <p class="muted" style="font-size:12.5px">Track alur: Ide → Take → Editing → Revisi → Tayang.</p>
+          </div>
+          ${canManage ? `<button class="btn btn-navy btn-sm" id="btnAddKonten">${ICONS.plus}<span>Tambah Konten</span></button>` : ""}
+        </div>
+        ${konten.length ? `
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Judul Konten</th>
+                  <th>Platform</th>
+                  <th>PJ</th>
+                  <th>Status</th>
+                  <th>Link / Draft</th>
+                  ${canManage ? "<th>Aksi</th>" : ""}
+                </tr>
+              </thead>
+              <tbody>
+                ${[...konten].sort((a, b) => (a.date || "").localeCompare(b.date || "")).map(k => `
+                  <tr>
+                    <td>${esc(k.date || "-")}</td>
+                    <td><strong>${esc(k.title)}</strong>${k.note ? `<div class="muted" style="font-size:11.5px">${esc(k.note)}</div>` : ""}</td>
+                    <td><span class="badge navy">${esc(k.platform)}</span></td>
+                    <td>${esc(k.pj || "-")}</td>
+                    <td>${canManage ? `<button class="icon-btn" style="width:auto;height:auto;padding:0" title="Klik untuk ganti status" data-cycle-konten="${k.id}">${statusBadge(k.status)}</button>` : statusBadge(k.status)}</td>
+                    <td>${k.url ? `<a href="${esc(k.url)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Buka ${ICONS.external}</a>` : `<span class="muted">—</span>`}</td>
+                    ${canManage ? `<td><button class="icon-btn" title="Hapus" data-del-konten="${k.id}">${ICONS.trash}</button></td>` : ""}
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : `<div class="empty-state">Belum ada jadwal konten. ${canManage ? "Klik <strong>Tambah Konten</strong> untuk mulai merencanakan feed &amp; TikTok!" : "Tim PDD belum menambahkan jadwal konten."}</div>`}
+      </section>
+    ` : ""}
+
+    ${pddTab === "aset" ? `
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3>Bank Aset &amp; Link Google Drive</h3>
+            <p class="muted" style="font-size:12.5px">Satu pintu buat folder dokumentasi, Canva, ID Card, logo, dan akun resmi.</p>
+          </div>
+          ${canManage ? `<button class="btn btn-navy btn-sm" id="btnAddAset">${ICONS.plus}<span>Tambah Link</span></button>` : ""}
+        </div>
+        <div class="roster-grid" style="margin-top:8px">
+          ${aset.map(a => `
+            <article class="member-card" style="text-align:left">
+              <div class="member-card-body">
+                <span class="badge navy" style="margin-bottom:8px">${esc(a.category || "Aset")}</span>
+                <div class="member-name" style="font-size:15px">${esc(a.title)}</div>
+                <p style="font-size:12px;color:var(--text-muted);margin:6px 0 12px">${esc(a.note || "")}</p>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <a href="${esc(a.url)}" target="_blank" rel="noopener" class="btn btn-gold btn-sm" style="flex:1;text-decoration:none;justify-content:center">Buka Link ${ICONS.external}</a>
+                  ${canManage ? `<button class="icon-btn" title="Hapus" data-del-aset="${esc(a.id)}">${ICONS.trash}</button>` : ""}
+                </div>
+              </div>
+            </article>
+          `).join("")}
+        </div>
+      </section>
+    ` : ""}
+
+    ${pddTab === "request" ? `
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3>Antrean Request Desain &amp; Dokumentasi</h3>
+            <p class="muted" style="font-size:12.5px">Semua divisi bisa ajukan request poster, sertifikat, banner, atau liputan ke tim PDD.</p>
+          </div>
+          <button class="btn btn-navy btn-sm" id="btnAddPddReq">${ICONS.plus}<span>Ajukan Request</span></button>
+        </div>
+        ${reqs.length ? `
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Deadline</th>
+                  <th>Kebutuhan</th>
+                  <th>Jenis</th>
+                  <th>Pemohon</th>
+                  <th>Status</th>
+                  ${canManage ? "<th>Aksi</th>" : ""}
+                </tr>
+              </thead>
+              <tbody>
+                ${[...reqs].sort((a, b) => (a.deadline || "").localeCompare(b.deadline || "")).map(r => `
+                  <tr>
+                    <td>${esc(r.deadline || "-")}</td>
+                    <td><strong>${esc(r.title)}</strong>${r.note ? `<div class="muted" style="font-size:11.5px">${esc(r.note)}</div>` : ""}</td>
+                    <td><span class="badge navy">${esc(r.type)}</span></td>
+                    <td>${esc(r.requester || "-")}</td>
+                    <td>${canManage ? `<button class="icon-btn" style="width:auto;height:auto;padding:0" title="Klik untuk ganti status" data-cycle-req="${r.id}">${statusBadge(r.status)}</button>` : statusBadge(r.status)}</td>
+                    ${canManage ? `<td><button class="icon-btn" title="Hapus" data-del-req="${r.id}">${ICONS.trash}</button></td>` : ""}
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : `<div class="empty-state">Belum ada request desain masuk. Klik <strong>Ajukan Request</strong> untuk minta poster, banner, atau liputan ke PDD!</div>`}
+      </section>
+    ` : ""}
+  `;
+}
+
+function openAddKontenModal() {
+  openModal("Tambah Jadwal Konten", `
+    <form id="formAddKonten">
+      <div class="form-group">
+        <label>Judul Konten</label>
+        <input class="input" name="title" placeholder="Contoh: Reels Pembukaan KKM Dusun Barisan" required />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Platform</label>
+          <select class="select" name="platform">
+            <option>Instagram Feed</option>
+            <option>Instagram Reels</option>
+            <option>Instagram Story</option>
+            <option>TikTok</option>
+            <option>YouTube</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Target Tayang</label>
+          <input class="input" type="date" name="date" value="${todayStr(0)}" required />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>PJ</label>
+          <select class="select" name="pj">
+            <option value="Maura">Maura</option>
+            <option value="Mela">Mela</option>
+            <option value="Elsa">Elsa</option>
+            <option value="Tim PDD">Tim PDD</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status Awal</label>
+          <select class="select" name="status">
+            <option>Ide</option>
+            <option>Take</option>
+            <option>Editing</option>
+            <option>Revisi</option>
+            <option>Tayang</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Link Draft / Canva / Drive (opsional)</label>
+        <input class="input" type="url" name="url" placeholder="https://..." />
+      </div>
+      <div class="form-group">
+        <label>Catatan / Caption singkat (opsional)</label>
+        <input class="input" name="note" placeholder="Konsep, audio, atau pengingat..." />
+      </div>
+      <button class="btn btn-navy" type="submit" style="width:100%">Simpan Konten</button>
+    </form>
+  `);
+  document.getElementById("formAddKonten")?.addEventListener("submit", e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    state.pddContent.push({
+      id: Date.now(),
+      title: String(fd.get("title") || "").trim(),
+      platform: String(fd.get("platform") || "Instagram Feed"),
+      date: String(fd.get("date") || todayStr(0)),
+      pj: String(fd.get("pj") || "Tim PDD"),
+      status: String(fd.get("status") || "Ide"),
+      url: String(fd.get("url") || "").trim(),
+      note: String(fd.get("note") || "").trim(),
+    });
+    saveState();
+    closeModal();
+    render();
+    toast("Jadwal konten ditambahkan!");
+  });
+}
+
+function openAddAsetModal() {
+  openModal("Tambah Link Bank Aset", `
+    <form id="formAddAset">
+      <div class="form-group">
+        <label>Nama Aset / Folder</label>
+        <input class="input" name="title" placeholder="Contoh: Dokumentasi Hari 1–7" required />
+      </div>
+      <div class="form-group">
+        <label>Kategori</label>
+        <select class="select" name="category">
+          <option>Google Drive</option>
+          <option>Canva</option>
+          <option>Sosial Media</option>
+          <option>Dokumentasi</option>
+          <option>Template</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>URL Link</label>
+        <input class="input" type="url" name="url" placeholder="https://drive.google.com/..." required />
+      </div>
+      <div class="form-group">
+        <label>Keterangan singkat (opsional)</label>
+        <input class="input" name="note" placeholder="Isi folder atau catatan penggunaan..." />
+      </div>
+      <button class="btn btn-navy" type="submit" style="width:100%">Simpan Link</button>
+    </form>
+  `);
+  document.getElementById("formAddAset")?.addEventListener("submit", e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    state.pddAssets.push({
+      id: "aset-" + Date.now(),
+      title: String(fd.get("title") || "").trim(),
+      category: String(fd.get("category") || "Google Drive"),
+      url: String(fd.get("url") || "").trim(),
+      note: String(fd.get("note") || "").trim(),
+    });
+    saveState();
+    closeModal();
+    render();
+    toast("Link aset berhasil ditambahkan!");
+  });
+}
+
+function openAddPddReqModal() {
+  openModal("Ajukan Request ke Divisi PDD", `
+    <form id="formAddPddReq">
+      <div class="form-group">
+        <label>Judul / Kebutuhan</label>
+        <input class="input" name="title" placeholder="Contoh: Poster Sosialisasi PHBS" required />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Jenis</label>
+          <select class="select" name="type">
+            <option>Poster</option>
+            <option>Feed / Story IG</option>
+            <option>Video / Reels</option>
+            <option>Banner / MMT</option>
+            <option>Sertifikat</option>
+            <option>Liputan / Foto</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Deadline</label>
+          <input class="input" type="date" name="deadline" value="${todayStr(2)}" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Detail / Teks Wajib</label>
+        <textarea class="textarea" name="note" rows="3" placeholder="Ukuran, tanggal acara, teks yang wajib muncul, referensi..."></textarea>
+      </div>
+      <button class="btn btn-navy" type="submit" style="width:100%">Kirim Request</button>
+    </form>
+  `);
+  document.getElementById("formAddPddReq")?.addEventListener("submit", e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    state.pddRequests.push({
+      id: Date.now(),
+      title: String(fd.get("title") || "").trim(),
+      type: String(fd.get("type") || "Poster"),
+      deadline: String(fd.get("deadline") || todayStr(2)),
+      requester: currentUser ? `${currentUser.name} (${currentUser.divisi})` : "Anggota",
+      note: String(fd.get("note") || "").trim(),
+      status: "Antre",
+    });
+    saveState();
+    closeModal();
+    render();
+    toast("Request desain berhasil dikirim ke PDD!");
+  });
+}
+
 function renderAmra() {
   return `
     <div class="chat-shell">
@@ -1576,6 +1916,66 @@ function bindViewEvents() {
     if (!text) return;
     inp.value = "";
     handleAmraMessage(text);
+  });
+
+  // PDD & Media
+  document.querySelectorAll("[data-pdd-tab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      pddTab = btn.dataset.pddTab;
+      render();
+    });
+  });
+  document.getElementById("btnAddKonten")?.addEventListener("click", openAddKontenModal);
+  document.getElementById("btnAddAset")?.addEventListener("click", openAddAsetModal);
+  document.getElementById("btnAddPddReq")?.addEventListener("click", openAddPddReqModal);
+  document.querySelectorAll("[data-cycle-konten]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const order = ["Ide", "Take", "Editing", "Revisi", "Tayang"];
+      const item = state.pddContent.find(k => k.id === Number(btn.dataset.cycleKonten));
+      if (!item) return;
+      item.status = order[(order.indexOf(item.status) + 1) % order.length];
+      saveState();
+      render();
+      toast(`Status konten diubah ke: ${item.status}`);
+    });
+  });
+  document.querySelectorAll("[data-del-konten]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!confirm("Hapus jadwal konten ini?")) return;
+      state.pddContent = state.pddContent.filter(k => k.id !== Number(btn.dataset.delKonten));
+      saveState();
+      render();
+      toast("Konten dihapus.");
+    });
+  });
+  document.querySelectorAll("[data-del-aset]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!confirm("Hapus link aset ini?")) return;
+      state.pddAssets = state.pddAssets.filter(a => a.id !== btn.dataset.delAset);
+      saveState();
+      render();
+      toast("Link aset dihapus.");
+    });
+  });
+  document.querySelectorAll("[data-cycle-req]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const order = ["Antre", "Dikerjakan", "Selesai"];
+      const item = state.pddRequests.find(r => r.id === Number(btn.dataset.cycleReq));
+      if (!item) return;
+      item.status = order[(order.indexOf(item.status) + 1) % order.length];
+      saveState();
+      render();
+      toast(`Status request diubah ke: ${item.status}`);
+    });
+  });
+  document.querySelectorAll("[data-del-req]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!confirm("Hapus request desain ini?")) return;
+      state.pddRequests = state.pddRequests.filter(r => r.id !== Number(btn.dataset.delReq));
+      saveState();
+      render();
+      toast("Request dihapus.");
+    });
   });
 
   // Anggota
