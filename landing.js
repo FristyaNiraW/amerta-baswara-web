@@ -41,34 +41,7 @@
       .join("");
   }
 
-  const AMRA_SVG = `
-    <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <!-- Sparkles -->
-      <path class="amra-sparkle" d="M22 24 L25 31 L32 34 L25 37 L22 44 L19 37 L12 34 L19 31 Z" fill="#e8c93a"/>
-      <path class="amra-sparkle delay" d="M100 18 L102 23 L107 25 L102 27 L100 32 L98 27 L93 25 L98 23 Z" fill="#7dd3fc"/>
-      <!-- Antenna -->
-      <line x1="60" y1="30" x2="60" y2="17" stroke="#e8c93a" stroke-width="4" stroke-linecap="round"/>
-      <circle class="amra-antenna-glow" cx="60" cy="14" r="6.5" fill="#e8c93a"/>
-      <!-- Ears -->
-      <rect x="20" y="52" width="8" height="20" rx="4" fill="#e8c93a"/>
-      <rect x="92" y="52" width="8" height="20" rx="4" fill="#e8c93a"/>
-      <!-- Head / Body -->
-      <rect x="26" y="30" width="68" height="58" rx="22" fill="#242f48" stroke="#e8c93a" stroke-width="3.5"/>
-      <!-- Visor screen -->
-      <rect x="35" y="42" width="50" height="30" rx="12" fill="#131928"/>
-      <!-- Glowing blinking eyes -->
-      <ellipse class="amra-eye" cx="49" cy="57" rx="5.5" ry="6.5" fill="#e8c93a"/>
-      <ellipse class="amra-eye" cx="71" cy="57" rx="5.5" ry="6.5" fill="#e8c93a"/>
-      <!-- Smile -->
-      <path d="M52 67 Q60 73 68 67" stroke="#7dd3fc" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-      <!-- Small body base with wave stripe -->
-      <rect x="40" y="88" width="40" height="18" rx="9" fill="#1b2336" stroke="#e8c93a" stroke-width="2.5"/>
-      <path d="M46 97 Q53 92 60 97 T74 97" stroke="#0e94b3" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-      <!-- Waving hand -->
-      <g class="amra-hand-wave">
-        <rect x="96" y="64" width="12" height="18" rx="6" fill="#e8c93a" transform="rotate(-18 96 64)"/>
-      </g>
-    </svg>`;
+  const AMRA_IMG = `<img src="assets/amra-mascot.jpg" alt="Maskot Amra KKM-39 Amerta Baswara" loading="lazy" />`;
 
   const AMRA_LINES = [
     "Halo! Aku Amra, siap catat kas!",
@@ -111,7 +84,7 @@
     if (filter === "ALL") {
       cards.push(`
         <article class="member-card bot-card" id="amraTeamCard" title="Klik buat nyapa Amra!">
-          <div class="amra-mascot">${AMRA_SVG}</div>
+          <div class="amra-mascot">${AMRA_IMG}</div>
           <div class="member-name">Amra</div>
           <div class="member-role">Asisten ke-15</div>
           <div class="member-prodi">Bot Kas, Inventaris &amp; Rekap</div>
@@ -187,7 +160,7 @@
   const amraFabBubble = document.getElementById("amraFabBubble");
   const amraFabText = document.getElementById("amraFabText");
   if (amraFabBtn) {
-    amraFabBtn.innerHTML = AMRA_SVG;
+    amraFabBtn.innerHTML = AMRA_IMG;
     let fabIdx = 0;
     amraFabBtn.addEventListener("click", () => {
       if (!amraFabBubble) return;
