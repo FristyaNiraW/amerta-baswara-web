@@ -3,226 +3,462 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KKM-39 Amerta Baswara — Portal Kas & Perlengkapan</title>
-  <meta name="description" content="Portal koordinasi BPH, Divisi, Kas, dan Perlengkapan KKM-39 Amerta Baswara — Dusun Barisan, Desa Arjowinangun, Kec. Kalipare, Kab. Malang." />
+  <title>KKM-39 Amerta Baswara | Dusun Barisan, Arjowinangun</title>
+  <meta name="description" content="Hub digital & profil pengabdian KKM-39 Amerta Baswara UIN Malang di Dusun Barisan, Desa Arjowinangun, Kec. Kalipare, Kab. Malang." />
   <meta name="theme-color" content="#1B2336" />
 
   <!-- Open Graph / WhatsApp Link Preview -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="KKM-39 Amerta Baswara" />
-  <meta property="og:title" content="KKM-39 Amerta Baswara — Portal Kas & Perlengkapan" />
-  <meta property="og:description" content="Portal koordinasi BPH, Divisi, Kas, Iuran, Notulen & Perlengkapan KKM-39 Amerta Baswara · Dusun Barisan, Arjowinangun, Kalipare." />
+  <meta property="og:title" content="KKM-39 Amerta Baswara | Dusun Barisan, Arjowinangun" />
+  <meta property="og:description" content="Portal profil, program kerja, potensi desa, peta interaktif, dan tim KKM-39 Amerta Baswara · Dusun Barisan, Arjowinangun, Kalipare." />
   <meta property="og:url" content="https://amerta-baswara-web.vercel.app/" />
-  <meta property="og:image" content="https://amerta-baswara-web.vercel.app/assets/og-preview.png" />
-  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image" content="https://amerta-baswara-web.vercel.app/assets/og-preview.jpg?v=3" />
+  <meta property="og:image:secure_url" content="https://amerta-baswara-web.vercel.app/assets/og-preview.jpg?v=3" />
+  <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Logo KKM-39 Amerta Baswara — Dusun Barisan, Arjowinangun" />
 
   <!-- Twitter / X Preview -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="KKM-39 Amerta Baswara — Portal Kas & Perlengkapan" />
-  <meta name="twitter:description" content="Portal koordinasi BPH, Divisi, Kas, Iuran, Notulen & Perlengkapan KKM-39 Amerta Baswara · Dusun Barisan, Arjowinangun, Kalipare." />
-  <meta name="twitter:image" content="https://amerta-baswara-web.vercel.app/assets/og-preview.png" />
+  <meta name="twitter:title" content="KKM-39 Amerta Baswara | Dusun Barisan, Arjowinangun" />
+  <meta name="twitter:description" content="Portal profil, program kerja, potensi desa, peta interaktif, dan tim KKM-39 Amerta Baswara · Dusun Barisan, Arjowinangun, Kalipare." />
+  <meta name="twitter:image" content="https://amerta-baswara-web.vercel.app/assets/og-preview.jpg?v=3" />
+
   <link rel="icon" type="image/png" href="assets/logo-amerta.png" />
+  <link rel="apple-touch-icon" href="assets/logo-amerta.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="landing.css" />
 </head>
 <body>
-  <!-- Login Gate -->
-  <section class="login-screen hidden" id="loginScreen">
-    <div class="login-card">
-      <div class="login-brand">
-        <div class="logo-circle lg">
+  <!-- Sticky Top Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#beranda" class="nav-brand">
+        <div class="logo-circle">
           <img src="assets/logo-amerta.png" alt="Logo KKM-39 Amerta Baswara" />
         </div>
-        <div class="login-tag">KKM REGULER 2026 · UIN MALANG</div>
-        <h1>AMERTA BASWARA</h1>
-        <p>Dusun Barisan, Arjowinangun, Kalipare · Portal Divisi &amp; BPH</p>
+        <div>
+          <div class="nav-brand-title">AMERTA BASWARA</div>
+          <div class="nav-brand-sub">KKM-39 · Dusun Barisan</div>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="#profil">Profil Wilayah</a>
+        <a href="#hub">Digital Hub</a>
+        <a href="#peta">Peta</a>
+        <a href="#tim">Tim KKM</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="portal.html" class="btn btn-gold btn-sm">
+          <span>Masuk Portal</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <button class="mobile-toggle" id="mobileMenuToggle" aria-label="Buka menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="#profil">Profil Wilayah</a>
+      <a href="#hub">Digital Hub (Proker &amp; Potensi)</a>
+      <a href="#peta">Peta Lokasi</a>
+      <a href="#tim">Tim KKM-39</a>
+      <a href="portal.html" style="color:#e8c93a;">→ Masuk Portal Internal</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero" id="beranda">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-pill">
+          <span class="hero-dot"></span>
+          <span>KKM Reguler 2026 · UIN Maulana Malik Ibrahim Malang</span>
+        </div>
+        <h1>
+          KKM-39 <span>Amerta Baswara</span><br />
+          Dusun Barisan, Arjowinangun
+        </h1>
+        <p class="hero-lead">
+          Digital Hub pengabdian masyarakat mahasiswa UIN Malang di Desa Arjowinangun, Kecamatan Kalipare, Kabupaten Malang — merangkum profil wilayah, program kerja, potensi UMKM, peta lokasi, hingga portal koordinasi tim dalam satu platform.
+        </p>
+        <div class="hero-cta">
+          <a href="#hub" class="btn btn-gold">
+            <span>Jelajahi Digital Hub</span>
+          </a>
+          <a href="portal.html" class="btn btn-ghost-light">
+            <span>Masuk Portal Tim (Login PIN)</span>
+          </a>
+        </div>
+        <div class="hero-meta">
+          <span>📍 Desa Arjowinangun, Kec. Kalipare, Kab. Malang</span>
+          <span>🎓 LP2M UIN Malang</span>
+        </div>
       </div>
 
-      <form class="login-form" id="loginForm">
-        <div class="form-group">
-          <label for="loginDivisi">Pilih Divisi / BPH</label>
-          <select class="select" id="loginDivisi" required>
-            <option value="ALL">Semua Divisi (14 Anggota)</option>
-          </select>
+      <aside class="hero-card" aria-label="Ringkasan kelompok">
+        <div class="logo-circle xl">
+          <img src="assets/logo-amerta.png" alt="Lambang KKM-39 Amerta Baswara" />
         </div>
+        <div class="hero-card-kicker">Kelompok 39 · Digital Hub</div>
+        <div class="hero-card-title">AMERTA BASWARA</div>
+        <div class="hero-card-loc">Dusun Barisan, Arjowinangun, Kalipare</div>
 
-        <div class="form-group">
-          <label for="loginMember">Pilih Nama Anggota</label>
-          <select class="select" id="loginMember" required></select>
+        <div class="hero-mini-grid">
+          <div class="hero-mini-stat">
+            <div class="hero-mini-num">14+1</div>
+            <div class="hero-mini-lbl">Anggota &amp; AI Amra</div>
+          </div>
+          <div class="hero-mini-stat">
+            <div class="hero-mini-num">9</div>
+            <div class="hero-mini-lbl">Posisi BPH &amp; Divisi</div>
+          </div>
         </div>
-
-        <div class="form-group">
-          <label for="loginPin">PIN Akses (4 digit)</label>
-          <input class="input pin-input" id="loginPin" type="password" inputmode="numeric" maxlength="6" placeholder="••••" required autocomplete="current-password" />
-        </div>
-
-        <div class="login-error hidden" id="loginError"></div>
-
-        <button class="btn btn-gold login-submit" type="submit">
-          Masuk ke Dashboard Divisi
-        </button>
-
-        <div class="login-hint">
-          PIN default semua anggota: <code>1234</code> — bisa diganti masing-masing setelah login di menu <strong>Pengaturan</strong>.
-        </div>
-      </form>
+      </aside>
     </div>
   </section>
 
-  <!-- Main App Shell -->
-  <div class="app-shell hidden" id="appShell">
-    <!-- Desktop Sidebar -->
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="logo-circle">
-          <img src="assets/logo-amerta.png" alt="Logo Amerta Baswara" />
-        </div>
-        <div class="brand-text">
-          <div class="brand-title">AMERTA BASWARA</div>
-          <div class="brand-sub">KKM-39 · Dusun Barisan</div>
+  <!-- Floating Stats Strip -->
+  <div class="container stats-strip-wrap">
+    <div class="stats-strip">
+      <div class="stat-item">
+        <div class="stat-icon">👥</div>
+        <div>
+          <div class="stat-value">14 Orang</div>
+          <div class="stat-label">Mahasiswa Lintas Prodi '24</div>
         </div>
       </div>
-
-      <!-- Current logged-in user card -->
-      <div class="user-card" id="sidebarUserCard"></div>
-
-      <nav class="nav-list" aria-label="Menu utama">
-        <button class="nav-item active" data-view="dashboard">
-          <span class="nav-icon" data-icon="home"></span>
-          <span>Ringkasan</span>
-        </button>
-        <button class="nav-item" data-view="kas">
-          <span class="nav-icon" data-icon="wallet"></span>
-          <span>Kas &amp; Transaksi</span>
-        </button>
-        <button class="nav-item" data-view="iuran">
-          <span class="nav-icon" data-icon="check"></span>
-          <span>Iuran Anggota</span>
-        </button>
-        <button class="nav-item" data-view="perlengkapan">
-          <span class="nav-icon" data-icon="box"></span>
-          <span>Perlengkapan</span>
-        </button>
-        <button class="nav-item" data-view="notulen">
-          <span class="nav-icon" data-icon="file"></span>
-          <span>Notulen &amp; Absen</span>
-        </button>
-        <button class="nav-item" data-view="amra">
-          <span class="nav-icon" data-icon="sparkles"></span>
-          <span>Asisten Amra</span>
-          <span class="nav-pill">15</span>
-        </button>
-        <button class="nav-item" data-view="anggota">
-          <span class="nav-icon" data-icon="users"></span>
-          <span>Anggota (14+1)</span>
-        </button>
-      </nav>
-
-      <div class="sidebar-footer">
-        <button class="nav-item" data-view="settings">
-          <span class="nav-icon" data-icon="settings"></span>
-          <span>Akun &amp; Sync</span>
-        </button>
-        <button class="nav-item logout-btn" id="btnLogout">
-          <span class="nav-icon" data-icon="logout"></span>
-          <span>Ganti Akun / Keluar</span>
-        </button>
-        <div class="sync-indicator" id="sidebarSyncStatus">
-          <span class="sync-dot offline"></span>
-          <span>Mode Lokal (Siap Sync)</span>
-        </div>
-        <div class="sidebar-meta">
-          Desa Arjowinangun, Kec. Kalipare<br />Kab. Malang · UIN Malang
+      <div class="stat-item">
+        <div class="stat-icon">🗂️</div>
+        <div>
+          <div class="stat-value">4 Pilar</div>
+          <div class="stat-label">Proker, UMKM, Budaya, Peta</div>
         </div>
       </div>
-    </aside>
+      <div class="stat-item">
+        <div class="stat-icon">📍</div>
+        <div>
+          <div class="stat-value">Dusun Barisan</div>
+          <div class="stat-label">Arjowinangun, Kalipare</div>
+        </div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon">⚡</div>
+        <div>
+          <div class="stat-value">Portal 24/7</div>
+          <div class="stat-label">Kas, Iuran, Absen &amp; Inventaris</div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-    <!-- Main Content -->
-    <div class="main-wrap">
-      <header class="topbar">
-        <div class="topbar-left">
-          <div class="mobile-brand">
-            <div class="logo-circle sm">
-              <img src="assets/logo-amerta.png" alt="Logo" />
+  <!-- Profil Wilayah -->
+  <section class="section" id="profil">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-kicker">Profil Wilayah</span>
+        <h2>Mengenal Dusun Barisan, Arjowinangun</h2>
+        <p>
+          Ruang pengabdian KKM-39 Amerta Baswara di Kecamatan Kalipare, Kabupaten Malang — berkolaborasi bersama warga untuk membangun dampak berkelanjutan.
+        </p>
+      </div>
+
+      <div class="profile-grid">
+        <div class="card">
+          <h3>Tentang Pengabdian Kami</h3>
+          <p>
+            <strong>Amerta Baswara</strong> hadir di Dusun Barisan sebagai wujud pengabdian Tri Dharma Perguruan Tinggi mahasiswa UIN Maulana Malik Ibrahim Malang. Melalui sinergi lintas program studi, kami berfokus pada penguatan pendidikan, kesehatan masyarakat, pemberdayaan ekonomi/UMKM, serta dokumentasi potensi lokal berbasis digital.
+          </p>
+          <div class="highlight-cards">
+            <div class="mini-card">
+              <div class="mini-card-icon">📚</div>
+              <h4>Edukasi</h4>
+              <p>Pendampingan belajar anak &amp; literasi digital bagi pemuda dan warga.</p>
+            </div>
+            <div class="mini-card">
+              <div class="mini-card-icon">🌱</div>
+              <h4>Lingkungan</h4>
+              <p>Kerja bakti dusun, edukasi kebersihan, &amp; penataan fasilitas umum.</p>
+            </div>
+            <div class="mini-card">
+              <div class="mini-card-icon">🤝</div>
+              <h4>Kolaborasi</h4>
+              <p>Bersinergi bersama perangkat desa, tokoh masyarakat, &amp; karang taruna.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card dark">
+          <h3>Identitas Lokasi &amp; Kelompok</h3>
+          <p>Informasi resmi titik pelaksanaan KKM Reguler 2026 kelompok 39.</p>
+          <div class="info-list">
+            <div class="info-row">
+              <span>Nama Kelompok</span>
+              <strong>KKM-39 Amerta Baswara</strong>
+            </div>
+            <div class="info-row">
+              <span>Dusun</span>
+              <strong>Dusun Barisan</strong>
+            </div>
+            <div class="info-row">
+              <span>Desa</span>
+              <strong>Arjowinangun</strong>
+            </div>
+            <div class="info-row">
+              <span>Kecamatan / Kab.</span>
+              <strong>Kalipare, Kab. Malang</strong>
+            </div>
+            <div class="info-row">
+              <span>Instansi</span>
+              <strong>LP2M UIN Malang</strong>
+            </div>
+            <div class="info-row">
+              <span>Email Resmi</span>
+              <strong>Kkm39.amertabaswara@gmail.com</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Digital Hub (Interactive Tabs inspired by Alor Carita) -->
+  <section class="section alt" id="hub">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-kicker">Digital Hub</span>
+        <h2>Eksplorasi Program, Potensi &amp; Cerita</h2>
+        <p>
+          Pilih kategori di bawah untuk melihat pilar pengabdian, katalog potensi lokal, serta dokumentasi cerita Dusun Barisan.
+        </p>
+      </div>
+
+      <div class="hub-tabs" role="tablist" aria-label="Kategori Digital Hub">
+        <button class="hub-tab active" data-tab="proker" role="tab">Program Kerja</button>
+        <button class="hub-tab" data-tab="umkm" role="tab">Potensi &amp; UMKM</button>
+        <button class="hub-tab" data-tab="cerita" role="tab">Cerita &amp; Dokumentasi</button>
+      </div>
+
+      <!-- Tab: Program Kerja -->
+      <div class="hub-panel active" id="panel-proker">
+        <div class="cards-grid">
+          <article class="hub-card">
+            <div class="hub-card-emoji">📖</div>
+            <span class="hub-badge">Pendidikan</span>
+            <h3>Bimbingan Belajar &amp; Literasi</h3>
+            <p>Kelas pendampingan belajar sore, penguatan karakter, dan aktivitas edukatif kreatif untuk anak-anak Dusun Barisan.</p>
+          </article>
+          <article class="hub-card">
+            <div class="hub-card-emoji">🩺</div>
+            <span class="hub-badge">Kesehatan</span>
+            <h3>Edukasi PHBS &amp; Gizi</h3>
+            <p>Sosialisasi pola hidup bersih dan sehat bersama kader setempat serta dukungan kegiatan posyandu dusun.</p>
+          </article>
+          <article class="hub-card">
+            <div class="hub-card-emoji">🛍️</div>
+            <span class="hub-badge">Ekonomi / UMKM</span>
+            <h3>Digitalisasi Usaha Warga</h3>
+            <p>Pendampingan branding sederhana, foto produk, dan pemetaan titik usaha warga agar lebih mudah dijangkau.</p>
+          </article>
+          <article class="hub-card">
+            <div class="hub-card-emoji">🌿</div>
+            <span class="hub-badge">Sosial &amp; Keagamaan</span>
+            <h3>Kegiatan Warga &amp; Masjid</h3>
+            <p>Sinergi kerja bakti lingkungan, kegiatan keagamaan dusun, serta penguatan silaturahmi bersama masyarakat.</p>
+          </article>
+        </div>
+        <p class="hub-note">Daftar program kerja bisa disesuaikan kapan saja sesuai jadwal &amp; realisasi lapangan bersama tim.</p>
+      </div>
+
+      <!-- Tab: Potensi & UMKM -->
+      <div class="hub-panel" id="panel-umkm">
+        <div class="cards-grid three">
+          <article class="hub-card">
+            <div class="hub-card-emoji">🌾</div>
+            <span class="hub-badge">Pertanian &amp; Hasil Bumi</span>
+            <h3>Potensi Komoditas Lokal</h3>
+            <p>Area untuk menampilkan hasil tani, kebun, dan komoditas unggulan warga Desa Arjowinangun yang berhasil didata.</p>
+          </article>
+          <article class="hub-card">
+            <div class="hub-card-emoji">🍱</div>
+            <span class="hub-badge">Kuliner &amp; Olahan</span>
+            <h3>Katalog UMKM Rumahan</h3>
+            <p>Direktori produk makanan, minuman, atau kerajinan warga lengkap dengan foto &amp; kontak WhatsApp pemilik usaha.</p>
+          </article>
+          <article class="hub-card">
+            <div class="hub-card-emoji">🏡</div>
+            <span class="hub-badge">Fasilitas &amp; Titik Penting</span>
+            <h3>Fasilitas Umum Dusun</h3>
+            <p>Informasi masjid, posko KKM, balai dusun, sekolah, dan layanan kesehatan terdekat di sekitar Dusun Barisan.</p>
+          </article>
+        </div>
+        <p class="hub-note">Siap diisi data riil UMKM &amp; potensi hasil survei tim PDD / Humas di lapangan.</p>
+      </div>
+
+      <!-- Tab: Cerita & Dokumentasi -->
+      <div class="hub-panel" id="panel-cerita">
+        <div class="cards-grid three">
+          <article class="hub-card">
+            <div class="hub-card-emoji">📸</div>
+            <span class="hub-badge">Instagram</span>
+            <h3>@kkm.amertabaswara39</h3>
+            <p>Ikuti keseharian pengabdian, dokumentasi program kerja, dan update kegiatan terbaru kami di Instagram.</p>
+            <a href="https://instagram.com/kkm.amertabaswara39" target="_blank" rel="noopener" class="btn btn-navy btn-sm">Buka Instagram →</a>
+          </article>
+          <article class="hub-card">
+            <div class="hub-card-emoji">🎬</div>
+            <span class="hub-badge">TikTok</span>
+            <h3>@kkm_amra39</h3>
+            <p>Cuplikan singkat, vlog keseharian di posko, dan cerita ringan tim KKM-39 selama di Dusun Barisan.</p>
+            <a href="https://www.tiktok.com/@kkm_amra39" target="_blank" rel="noopener" class="btn btn-navy btn-sm">Buka TikTok →</a>
+          </article>
+          <article class="hub-card">
+            <div class="hub-card-emoji">🪪</div>
+            <span class="hub-badge">Arsip Resmi</span>
+            <h3>ID Card &amp; Dokumentasi</h3>
+            <p>Akses folder Google Drive resmi untuk aset ID card dan identitas anggota KKM-39 Amerta Baswara.</p>
+            <a id="driveIdCardLink" href="https://drive.google.com/drive/folders/1ARen449vRzFia2YKjStDRHW0ZhIjfv-" target="_blank" rel="noopener" class="btn btn-navy btn-sm">Buka Google Drive →</a>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Peta Lokasi -->
+  <section class="section" id="peta">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-kicker">Peta Wilayah</span>
+        <h2>Lokasi Pengabdian — Dusun Barisan</h2>
+        <p>Desa Arjowinangun, Kecamatan Kalipare, Kabupaten Malang, Jawa Timur.</p>
+      </div>
+
+      <div class="map-wrap">
+        <iframe
+          class="map-frame"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Peta Arjowinangun Kalipare Malang"
+          src="https://maps.google.com/maps?q=Arjowinangun,+Kalipare,+Malang+Regency,+East+Java&t=&z=13&ie=UTF8&iwloc=&output=embed">
+        </iframe>
+        <div class="map-footer">
+          <p><strong>📍 Arjowinangun, Kec. Kalipare, Kab. Malang</strong> — Jawa Timur</p>
+          <a href="https://maps.google.com/?q=Arjowinangun,+Kalipare,+Malang+Regency,+East+Java" target="_blank" rel="noopener" class="btn btn-gold btn-sm">
+            Buka di Google Maps →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tim KKM-39 -->
+  <section class="section alt" id="tim">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-kicker">Struktur Tim</span>
+        <h2>14 Anggota + Asisten Amra</h2>
+        <p>Filter berdasarkan BPH atau divisi untuk melihat susunan tim KKM-39 Amerta Baswara.</p>
+      </div>
+
+      <div class="team-filters" role="group" aria-label="Filter divisi">
+        <button class="filter-chip active" data-filter="ALL">Semua (14+1)</button>
+        <button class="filter-chip" data-filter="BPH">BPH</button>
+        <button class="filter-chip" data-filter="PDD">PDD</button>
+        <button class="filter-chip" data-filter="Perlengkapan">Perlengkapan</button>
+        <button class="filter-chip" data-filter="Humas">Humas</button>
+        <button class="filter-chip" data-filter="Acara">Acara</button>
+      </div>
+
+      <div class="team-grid" id="teamGrid">
+        <!-- Rendered from data.js by landing.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Portal Internal -->
+  <section class="section" style="padding-bottom:0;">
+    <div class="container">
+      <div class="portal-cta">
+        <div>
+          <span class="section-kicker" style="background:rgba(232,201,58,0.16);color:#e8c93a;">Khusus Anggota</span>
+          <h2>Portal Koordinasi Internal Tim</h2>
+          <p>
+            Kelola arus kas, checklist iuran 14 anggota, inventaris barang posko &amp; pinjaman, notulen rapat, absensi harian, dan input cepat lewat Asisten Amra — tetap aman dengan login PIN per anggota.
+          </p>
+          <div class="portal-features">
+            <span class="portal-pill">💰 Kas &amp; Iuran</span>
+            <span class="portal-pill">📦 Perlengkapan</span>
+            <span class="portal-pill">📝 Notulen &amp; Absen</span>
+            <span class="portal-pill">✨ Asisten Amra</span>
+            <span class="portal-pill">☁️ Sync Google Sheets</span>
+          </div>
+        </div>
+        <div class="portal-cta-action">
+          <a href="portal.html" class="btn btn-gold">
+            <span>Masuk ke Portal Tim</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <div class="portal-cta-note">Akses khusus BPH &amp; Divisi KKM-39</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="nav-brand" style="margin-bottom:14px;">
+            <div class="logo-circle">
+              <img src="assets/logo-amerta.png" alt="Logo KKM-39 Amerta Baswara" />
             </div>
             <div>
-              <div class="topbar-title" id="pageTitle">Ringkasan</div>
-              <div class="topbar-sub" id="pageSub">KKM-39 Amerta Baswara</div>
+              <div class="nav-brand-title">KKM-39 AMERTA BASWARA</div>
+              <div class="nav-brand-sub">Dusun Barisan, Arjowinangun</div>
             </div>
           </div>
-          <div class="desktop-header-title">
-            <h1 id="desktopPageTitle">Ringkasan</h1>
-            <p id="desktopPageSub">Pantau kas, iuran 14 anggota, dan inventaris perlengkapan dalam satu tempat.</p>
+          <p style="font-size:13.5px;max-width:380px;">
+            Digital Hub pengabdian masyarakat mahasiswa KKM Reguler 2026 LP2M UIN Maulana Malik Ibrahim Malang di Desa Arjowinangun, Kec. Kalipare, Kab. Malang.
+          </p>
+        </div>
+
+        <div>
+          <h4>Navigasi</h4>
+          <div class="footer-links">
+            <a href="#profil">Profil Wilayah</a>
+            <a href="#hub">Digital Hub</a>
+            <a href="#peta">Peta Lokasi</a>
+            <a href="#tim">Tim KKM-39</a>
+            <a href="portal.html" style="color:#e8c93a;font-weight:700;">Portal Internal →</a>
           </div>
         </div>
-        <div class="topbar-actions">
-          <button class="btn btn-outline btn-sm show-mobile-only" id="btnMobileLogout" title="Ganti Akun / Keluar">
-            <span data-icon="logout"></span>
-          </button>
-          <button class="btn btn-gold btn-sm" id="btnQuickRekap" title="Salin Rekap WA Jam 21:00">
-            <span data-icon="copy"></span>
-            <span class="hide-xs">Rekap WA</span>
-          </button>
-          <button class="btn btn-navy btn-sm" id="btnQuickAdd">
-            <span data-icon="plus"></span>
-            <span>Catat</span>
-          </button>
+
+        <div>
+          <h4>Kontak &amp; Media Sosial</h4>
+          <div class="footer-links">
+            <a href="mailto:Kkm39.amertabaswara@gmail.com">Kkm39.amertabaswara@gmail.com</a>
+            <a href="https://instagram.com/kkm.amertabaswara39" target="_blank" rel="noopener">Instagram: @kkm.amertabaswara39</a>
+            <a href="https://www.tiktok.com/@kkm_amra39" target="_blank" rel="noopener">TikTok: @kkm_amra39</a>
+          </div>
         </div>
-      </header>
-
-      <main class="content" id="viewContainer">
-        <!-- Rendered by app.js -->
-      </main>
-    </div>
-
-    <!-- Mobile Bottom Navigation -->
-    <nav class="bottom-nav" aria-label="Menu bawah">
-      <button class="bottom-nav-item active" data-view="dashboard">
-        <span data-icon="home"></span>
-        <span>Beranda</span>
-      </button>
-      <button class="bottom-nav-item" data-view="kas">
-        <span data-icon="wallet"></span>
-        <span>Kas</span>
-      </button>
-      <button class="bottom-nav-item fab-item" data-view="amra">
-        <div class="fab-circle"><span data-icon="sparkles"></span></div>
-        <span>Amra</span>
-      </button>
-      <button class="bottom-nav-item" data-view="notulen">
-        <span data-icon="file"></span>
-        <span>Absen</span>
-      </button>
-      <button class="bottom-nav-item" data-view="perlengkapan">
-        <span data-icon="box"></span>
-        <span>Barang</span>
-      </button>
-      <button class="bottom-nav-item" data-view="settings">
-        <span data-icon="settings"></span>
-        <span>Akun</span>
-      </button>
-    </nav>
-  </div>
-
-  <!-- Modal Container -->
-  <div class="modal-backdrop hidden" id="modalBackdrop">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="modal-header">
-        <h2 id="modalTitle">Tambah Data</h2>
-        <button class="icon-btn" id="modalClose" aria-label="Tutup">&times;</button>
       </div>
-      <div class="modal-body" id="modalBody"></div>
-    </div>
-  </div>
 
-  <!-- Toast -->
-  <div class="toast-container" id="toastContainer"></div>
+      <div class="footer-bottom">
+        <span>© 2026 KKM-39 Amerta Baswara — UIN Maulana Malik Ibrahim Malang</span>
+        <span>Dusun Barisan, Arjowinangun, Kalipare</span>
+      </div>
+    </div>
+  </footer>
 
   <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="landing.js"></script>
 </body>
 </html>

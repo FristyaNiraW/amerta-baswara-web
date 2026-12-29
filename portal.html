@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KKM-39 Amerta Baswara | Dusun Barisan, Arjowinangun</title>
+  <meta name="description" content="Portal koordinasi BPH, Divisi, Kas, dan Perlengkapan KKM-39 Amerta Baswara — Dusun Barisan, Desa Arjowinangun, Kec. Kalipare, Kab. Malang." />
+  <meta name="theme-color" content="#1B2336" />
+
+  <!-- Open Graph / WhatsApp Link Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="KKM-39 Amerta Baswara" />
+  <meta property="og:title" content="KKM-39 Amerta Baswara | Dusun Barisan, Arjowinangun" />
+  <meta property="og:description" content="Portal koordinasi BPH, Divisi, Kas, Iuran, Notulen & Perlengkapan KKM-39 Amerta Baswara · Dusun Barisan, Arjowinangun, Kalipare." />
+  <meta property="og:url" content="https://amerta-baswara-web.vercel.app/" />
+  <meta property="og:image" content="https://amerta-baswara-web.vercel.app/assets/og-preview.jpg?v=3" />
+  <meta property="og:image:secure_url" content="https://amerta-baswara-web.vercel.app/assets/og-preview.jpg?v=3" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Logo KKM-39 Amerta Baswara — Dusun Barisan, Arjowinangun" />
+
+  <!-- Twitter / X Preview -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="KKM-39 Amerta Baswara | Dusun Barisan, Arjowinangun" />
+  <meta name="twitter:description" content="Portal koordinasi BPH, Divisi, Kas, Iuran, Notulen & Perlengkapan KKM-39 Amerta Baswara · Dusun Barisan, Arjowinangun, Kalipare." />
+  <meta name="twitter:image" content="https://amerta-baswara-web.vercel.app/assets/og-preview.jpg?v=3" />
+  <link rel="icon" type="image/png" href="assets/logo-amerta.png" />
+  <link rel="apple-touch-icon" href="assets/logo-amerta.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Login Gate -->
+  <section class="login-screen hidden" id="loginScreen">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="logo-circle lg">
+          <img src="assets/logo-amerta.png" alt="Logo KKM-39 Amerta Baswara" />
+        </div>
+        <div class="login-tag">KKM REGULER 2026 · UIN MALANG</div>
+        <h1>AMERTA BASWARA</h1>
+        <p>Dusun Barisan, Arjowinangun, Kalipare · Portal Divisi &amp; BPH</p>
+      </div>
+
+      <form class="login-form" id="loginForm">
+        <div class="form-group">
+          <label for="loginDivisi">Pilih Divisi / BPH</label>
+          <select class="select" id="loginDivisi" required>
+            <option value="ALL">Semua Divisi (14 Anggota)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="loginMember">Pilih Nama Anggota</label>
+          <select class="select" id="loginMember" required></select>
+        </div>
+
+        <div class="form-group">
+          <label for="loginPin">PIN Akses (4 digit)</label>
+          <input class="input pin-input" id="loginPin" type="password" inputmode="numeric" maxlength="6" placeholder="••••" required autocomplete="current-password" />
+        </div>
+
+        <div class="login-error hidden" id="loginError"></div>
+
+        <button class="btn btn-gold login-submit" type="submit">
+          Masuk ke Dashboard Divisi
+        </button>
+
+        <div class="login-hint">
+          PIN default semua anggota: <code>1234</code> — bisa diganti masing-masing setelah login di menu <strong>Pengaturan</strong>.
+        </div>
+        <a href="index.html" style="margin-top:12px;text-align:center;font-size:13px;font-weight:600;color:#5d6a82;text-decoration:none;">← Kembali ke Halaman Profil Publik</a>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main App Shell -->
+  <div class="app-shell hidden" id="appShell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo-circle">
+          <img src="assets/logo-amerta.png" alt="Logo Amerta Baswara" />
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">AMERTA BASWARA</div>
+          <div class="brand-sub">KKM-39 · Dusun Barisan</div>
+        </div>
+      </div>
+
+      <!-- Current logged-in user card -->
+      <div class="user-card" id="sidebarUserCard"></div>
+
+      <nav class="nav-list" aria-label="Menu utama">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon" data-icon="home"></span>
+          <span>Ringkasan</span>
+        </button>
+        <button class="nav-item" data-view="kas">
+          <span class="nav-icon" data-icon="wallet"></span>
+          <span>Kas &amp; Transaksi</span>
+        </button>
+        <button class="nav-item" data-view="iuran">
+          <span class="nav-icon" data-icon="check"></span>
+          <span>Iuran Anggota</span>
+        </button>
+        <button class="nav-item" data-view="perlengkapan">
+          <span class="nav-icon" data-icon="box"></span>
+          <span>Perlengkapan</span>
+        </button>
+        <button class="nav-item" data-view="notulen">
+          <span class="nav-icon" data-icon="file"></span>
+          <span>Notulen &amp; Absen</span>
+        </button>
+        <button class="nav-item" data-view="amra">
+          <span class="nav-icon" data-icon="sparkles"></span>
+          <span>Asisten Amra</span>
+          <span class="nav-pill">15</span>
+        </button>
+        <button class="nav-item" data-view="anggota">
+          <span class="nav-icon" data-icon="users"></span>
+          <span>Anggota (14+1)</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a class="nav-item" href="index.html" style="text-decoration:none;">
+          <span class="nav-icon" data-icon="home"></span>
+          <span>Profil Publik</span>
+        </a>
+        <button class="nav-item" data-view="settings">
+          <span class="nav-icon" data-icon="settings"></span>
+          <span>Akun &amp; Sync</span>
+        </button>
+        <button class="nav-item logout-btn" id="btnLogout">
+          <span class="nav-icon" data-icon="logout"></span>
+          <span>Ganti Akun / Keluar</span>
+        </button>
+        <div class="sync-indicator" id="sidebarSyncStatus">
+          <span class="sync-dot offline"></span>
+          <span>Mode Lokal (Siap Sync)</span>
+        </div>
+        <div class="sidebar-meta">
+          Desa Arjowinangun, Kec. Kalipare<br />Kab. Malang · UIN Malang
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="mobile-brand">
+            <div class="logo-circle sm">
+              <img src="assets/logo-amerta.png" alt="Logo" />
+            </div>
+            <div>
+              <div class="topbar-title" id="pageTitle">Ringkasan</div>
+              <div class="topbar-sub" id="pageSub">KKM-39 Amerta Baswara</div>
+            </div>
+          </div>
+          <div class="desktop-header-title">
+            <h1 id="desktopPageTitle">Ringkasan</h1>
+            <p id="desktopPageSub">Pantau kas, iuran 14 anggota, dan inventaris perlengkapan dalam satu tempat.</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-outline btn-sm show-mobile-only" id="btnMobileLogout" title="Ganti Akun / Keluar">
+            <span data-icon="logout"></span>
+          </button>
+          <button class="btn btn-gold btn-sm" id="btnQuickRekap" title="Salin Rekap WA Jam 21:00">
+            <span data-icon="copy"></span>
+            <span class="hide-xs">Rekap WA</span>
+          </button>
+          <button class="btn btn-navy btn-sm" id="btnQuickAdd">
+            <span data-icon="plus"></span>
+            <span>Catat</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content" id="viewContainer">
+        <!-- Rendered by app.js -->
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Menu bawah">
+      <button class="bottom-nav-item active" data-view="dashboard">
+        <span data-icon="home"></span>
+        <span>Beranda</span>
+      </button>
+      <button class="bottom-nav-item" data-view="kas">
+        <span data-icon="wallet"></span>
+        <span>Kas</span>
+      </button>
+      <button class="bottom-nav-item fab-item" data-view="amra">
+        <div class="fab-circle"><span data-icon="sparkles"></span></div>
+        <span>Amra</span>
+      </button>
+      <button class="bottom-nav-item" data-view="notulen">
+        <span data-icon="file"></span>
+        <span>Absen</span>
+      </button>
+      <button class="bottom-nav-item" data-view="perlengkapan">
+        <span data-icon="box"></span>
+        <span>Barang</span>
+      </button>
+      <button class="bottom-nav-item" data-view="settings">
+        <span data-icon="settings"></span>
+        <span>Akun</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal Container -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Tambah Data</h2>
+        <button class="icon-btn" id="modalClose" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
