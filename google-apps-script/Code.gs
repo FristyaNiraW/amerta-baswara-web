@@ -226,28 +226,34 @@ function writeReadableSheets(data) {
   // 7. Sheet: Absensi (Dikelompokkan rapi per sesi / kegiatan)
   // -------------------------------------------------------------------------
   const absObj = data.absensi || {};
-  const dates = Object.keys(absObj).sort();
+  const sessionKeys = Object.keys(absObj).sort((a, b) => {
+    const da = getAbsenDateOf(a, absObj[a]);
+    const db = getAbsenDateOf(b, absObj[b]);
+    if (da !== db) return da.localeCompare(db);
+    return a.localeCompare(b);
+  });
   buildAbsensiPerSessionSheet(ss, {
     name: "Absensi",
     title: "ABSENSI KEGIATAN — KKM-39 AMERTA BASWARA",
-    subtitle: `Terakhir disinkronkan: ${stamp}  ·  ${dates.length} sesi tersimpan  ·  ${members.length} anggota`,
+    subtitle: `Terakhir disinkronkan: ${stamp}  ·  ${sessionKeys.length} sesi tersimpan  ·  ${members.length} anggota`,
     absObj,
-    dates: dates.slice().reverse(), // Sesi terbaru tampil paling atas
+    dates: sessionKeys.slice().reverse(), // Sesi terbaru tampil paling atas
     members,
   });
 
   // -------------------------------------------------------------------------
   // 8. Sheet: Rekap Absensi (Matriks per anggota)
   // -------------------------------------------------------------------------
-  const dateHeaders = dates.map(date => {
-    const t = (absObj[date] && absObj[date].title) ? String(absObj[date].title).trim() : "";
-    return t ? `${date}\n${t}` : date;
+  const dateHeaders = sessionKeys.map(key => {
+    const dStr = getAbsenDateOf(key, absObj[key]);
+    const t = (absObj[key] && absObj[key].title) ? String(absObj[key].title).trim() : "";
+    return t ? `${dStr}\n${t}` : dStr;
   });
   const rekHeaders = ["No", "Nama", "Divisi", "Prodi", ...dateHeaders, "Hadir", "Izin", "Sakit", "Alpha", "% Hadir"];
   const rekRows = members.map((m, idx) => {
     let h = 0, iz = 0, sk = 0, al = 0;
-    const cols = dates.map(date => {
-      const entry = (absObj[date] && absObj[date].records && absObj[date].records[String(m.id)]) || null;
+    const cols = sessionKeys.map(key => {
+      const entry = (absObj[key] && absObj[key].records && absObj[key].records[String(m.id)]) || null;
       const st = entry ? (entry.status || "-") : "-";
       if (st === "Hadir") h++;
       else if (st === "Izin") iz++;
@@ -262,28 +268,28 @@ function writeReadableSheets(data) {
 
   const rekWidths = [
     50, 130, 125, 165,
-    ...dates.map(() => 125),
+    ...sessionKeys.map(() => 125),
     70, 65, 65, 70, 90,
   ];
   const rekAligns = [
     "center", "left", "center", "left",
-    ...dates.map(() => "center"),
+    ...sessionKeys.map(() => "center"),
     "center", "center", "center", "center", "center",
   ];
-  const rekStatusCols = dates.map((_, i) => 5 + i);
+  const rekStatusCols = sessionKeys.map((_, i) => 5 + i);
   const pctCol = rekHeaders.length;
 
   buildStyledSheet(ss, {
     name: "Rekap Absensi",
     title: "REKAPITULASI KEHADIRAN — KKM-39 AMERTA BASWARA",
-    subtitle: `Terakhir disinkronkan: ${stamp}  ·  ${dates.length} sesi tercatat  ·  ${members.length} anggota`,
+    subtitle: `Terakhir disinkronkan: ${stamp}  ·  ${sessionKeys.length} sesi tercatat  ·  ${members.length} anggota`,
     headers: rekHeaders,
     rows: rekRows,
     colWidths: rekWidths,
     aligns: rekAligns,
     statusCols: rekStatusCols,
     percentCols: [pctCol],
-    headerHeight: dates.length > 0 ? 44 : 30,
+    headerHeight: sessionKeys.length > 0 ? 44 : 30,
   });
 }
 
@@ -476,6 +482,12 @@ function buildStyledSheet(ss, cfg) {
   if (tabColors[cfg.name]) sheet.setTabColor(tabColors[cfg.name]);
 }
 
+function getAbsenDateOf(sessionKey, obj) {
+  if (obj && obj.date) return obj.date;
+  const m = String(sessionKey || "").match(/^(\d{4}-\d{2}-\d{2})/);
+  return m ? m[1] : "";
+}
+
 function buildAbsensiPerSessionSheet(ss, cfg) {
   const sheet = getOrCreateSheet(ss, cfg.name);
   const numCols = 6; // No, Nama, Divisi, Prodi, Status, Keterangan
@@ -534,8 +546,9 @@ function buildAbsensiPerSessionSheet(ss, cfg) {
   }
 
   let row = 4;
-  cfg.dates.forEach(date => {
-    const dayObj = cfg.absObj[date] || {};
+  cfg.dates.forEach(sessionKey => {
+    const dayObj = cfg.absObj[sessionKey] || {};
+    const dateDisplay = getAbsenDateOf(sessionKey, dayObj) || sessionKey;
     const title = (dayObj.title || "").trim() || "Absensi Harian";
     const rec = dayObj.records || {};
 
@@ -555,7 +568,7 @@ function buildAbsensiPerSessionSheet(ss, cfg) {
 
     // Banner sesi kegiatan
     sheet.getRange(row, 1, 1, 4).merge()
-      .setValue(`📅 ${date} — ${title}`)
+      .setValue(`📅 ${dateDisplay} — ${title}`)
       .setBackground("#0F4C5C")
       .setFontColor(THEME.white)
       .setFontFamily(THEME.font)
