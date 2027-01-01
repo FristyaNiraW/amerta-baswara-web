@@ -1551,7 +1551,7 @@ function renderAnggota() {
       </div>
     </section>
 
-    <section class="roster-grid">
+    <section class="roster-grid roster-scroll">
       ${state.members.map(m => `
         <article class="member-card">
           <div class="member-card-top">

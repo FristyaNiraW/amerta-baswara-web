@@ -1193,6 +1193,35 @@ tr:last-child td { border-bottom: none; }
   gap: 14px;
 }
 
+.roster-grid.roster-scroll {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 2px 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold) rgba(14, 42, 71, 0.08);
+}
+
+.roster-grid.roster-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+
+.roster-grid.roster-scroll::-webkit-scrollbar-track {
+  background: rgba(14, 42, 71, 0.08);
+  border-radius: 999px;
+}
+
+.roster-grid.roster-scroll::-webkit-scrollbar-thumb {
+  background: var(--gold);
+  border-radius: 999px;
+}
+
+.roster-grid.roster-scroll .member-card {
+  flex: 0 0 212px;
+  scroll-snap-align: start;
+}
+
 .member-card {
   border-radius: 16px;
   overflow: hidden;

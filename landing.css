@@ -684,9 +684,29 @@ button {
   border-color: var(--navy);
 }
 .team-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 14px;
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px 4px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold-dark) rgba(14, 42, 71, 0.08);
+}
+.team-grid::-webkit-scrollbar {
+  height: 8px;
+}
+.team-grid::-webkit-scrollbar-track {
+  background: rgba(14, 42, 71, 0.08);
+  border-radius: 999px;
+}
+.team-grid::-webkit-scrollbar-thumb {
+  background: var(--gold-dark);
+  border-radius: 999px;
+}
+.team-grid .member-card {
+  flex: 0 0 218px;
+  scroll-snap-align: start;
 }
 .member-card {
   background: var(--surface-alt);
@@ -1219,8 +1239,8 @@ button {
   .cards-grid.three {
     grid-template-columns: repeat(2, 1fr);
   }
-  .team-grid {
-    grid-template-columns: repeat(3, 1fr);
+  .team-grid .member-card {
+    flex: 0 0 205px;
   }
   .portal-cta-action {
     align-items: flex-start;
@@ -1257,8 +1277,8 @@ button {
   .highlight-cards {
     grid-template-columns: 1fr;
   }
-  .team-grid {
-    grid-template-columns: repeat(2, 1fr);
+  .team-grid .member-card {
+    flex: 0 0 182px;
   }
   .portal-cta {
     padding: 32px 24px;
