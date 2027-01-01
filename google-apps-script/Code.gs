@@ -88,6 +88,27 @@ function formatSekarang() {
   Logger.log("Semua sheet berhasil dirapikan!");
 }
 
+/**
+ * Jalankan fungsi ini dari menu Apps Script ("Jalankan") untuk RESET SEMUA DATA
+ * di Spreadsheet & cloud database kembali ke 0 (kosong).
+ */
+function resetSemuaData() {
+  const emptyData = {
+    transactions: [],
+    iuranPools: [],
+    inventory: [],
+    loans: [],
+    talangan: [],
+    notulen: [],
+    agenda: [],
+    absensi: {},
+    members: [],
+  };
+  PropertiesService.getScriptProperties().setProperty(PROP_KEY, JSON.stringify(emptyData));
+  writeReadableSheets(emptyData);
+  Logger.log("Semua data & sheet berhasil di-reset ke 0!");
+}
+
 function writeReadableSheets(data) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const stamp = Utilities.formatDate(new Date(), "Asia/Jakarta", "dd MMM yyyy, HH:mm") + " WIB";
