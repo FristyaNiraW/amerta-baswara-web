@@ -51,7 +51,12 @@ function loadState() {
     const raw = localStorage.getItem(AMERTA_CONFIG.storageKey);
     if (raw) {
       const parsed = JSON.parse(raw);
-      const merged = { ...getDefaultState(), ...parsed };
+      const defaults = getDefaultState();
+      const merged = { ...defaults, ...parsed };
+      merged.settings = { ...defaults.settings, ...(parsed.settings || {}) };
+      if (!merged.settings.sheetsUrl && AMERTA_CONFIG.defaultSheetsUrl) {
+        merged.settings.sheetsUrl = AMERTA_CONFIG.defaultSheetsUrl;
+      }
       merged.members = (merged.members || DEFAULT_MEMBERS).map(m => ({ ...m, pin: m.pin || "1234" }));
       if (!Array.isArray(merged.notulen)) merged.notulen = [];
       if (!Array.isArray(merged.agenda)) merged.agenda = [];

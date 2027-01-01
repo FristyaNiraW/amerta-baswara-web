@@ -7,6 +7,7 @@ const AMERTA_CONFIG = {
   tiktok: "kkm_amra39",
   email: "Kkm39.amertabaswara@gmail.com",
   driveIdCardUrl: "https://drive.google.com/drive/folders/1ARen449vRzFia2YK6jStDRHW0ZhIjfv-",
+  defaultSheetsUrl: "https://script.google.com/macros/s/AKfycbxsLDaFnDBcQnzf-xaA6I2x5f4fRfmWgefR_hG7lM0vbbOioZQvX_StvIJ2uLDovnqI/exec",
   storageKey: "amerta_baswara_kkm39_state_v4",
   sessionKey: "amerta_baswara_kkm39_session_v4",
 };
@@ -115,7 +116,7 @@ function todayStr(offsetDays = 0) {
 function getDefaultState() {
   return {
     settings: {
-      sheetsUrl: "",
+      sheetsUrl: AMERTA_CONFIG.defaultSheetsUrl,
       lastSync: null,
       botName: "Amra",
     },
