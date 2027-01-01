@@ -473,7 +473,7 @@ function getAbsenDateOf(sessionKey, obj) {
 
 function buildAbsensiPerSessionSheet(ss, cfg) {
   const sheet = getOrCreateSheet(ss, cfg.name);
-  const headers = ["Tanggal", "Kegiatan / Judul", "Nama", "Divisi", "Prodi", "Status", "Keterangan"];
+  const headers = ["Tanggal", "Jenis", "Kegiatan / Judul", "Nama", "Divisi", "Prodi", "Status", "Keterangan"];
   const numCols = headers.length;
   const existingFilter = sheet.getFilter();
   if (existingFilter) existingFilter.remove();
@@ -499,7 +499,7 @@ function buildAbsensiPerSessionSheet(ss, cfg) {
   sheet.setFrozenRows(1);
   sheet.setTabColor("#0D9488");
 
-  const colWidths = [115, 200, 130, 125, 185, 125, 220];
+  const colWidths = [110, 145, 200, 130, 125, 185, 125, 220];
   colWidths.forEach((w, idx) => sheet.setColumnWidth(idx + 1, w));
 
   if (!cfg.dates || cfg.dates.length === 0) {
@@ -522,24 +522,37 @@ function buildAbsensiPerSessionSheet(ss, cfg) {
   cfg.dates.forEach((sessionKey, sIdx) => {
     const dayObj = cfg.absObj[sessionKey] || {};
     const dateDisplay = getAbsenDateOf(sessionKey, dayObj) || sessionKey;
-    const title = (dayObj.title || "").trim() || "Absensi Harian";
+    const isSholat = dayObj.category === "sholat_mengaji";
+    const jenisLabel = isSholat ? "Sholat & Mengaji" : "Kegiatan";
+    const title = (dayObj.title || "").trim() || jenisLabel;
     const rec = dayObj.records || {};
 
     cfg.members.forEach((m, rIdx) => {
       const entry = rec[String(m.id)] || { status: "Belum Diabsen", note: "" };
       const st = entry.status || "Belum Diabsen";
-      allRows.push([dateDisplay, title, m.name || "", m.divisi || "", m.prodi || "", st, entry.note || ""]);
+      allRows.push([dateDisplay, jenisLabel, title, m.name || "", m.divisi || "", m.prodi || "", st, entry.note || ""]);
 
       const rowBg = rIdx % 2 === 1 ? THEME.zebra : THEME.white;
       const bgs = new Array(numCols).fill(rowBg);
       const fgs = new Array(numCols).fill(THEME.text);
       const wts = new Array(numCols).fill("normal");
 
+      // Badge warna ringan untuk kolom Jenis
+      if (isSholat) {
+        bgs[1] = "#ECFDF5";
+        fgs[1] = "#065F46";
+        wts[1] = "bold";
+      } else {
+        bgs[1] = "#EFF6FF";
+        fgs[1] = "#1E40AF";
+        wts[1] = "bold";
+      }
+
       const stStyle = THEME.statusColors[String(st).trim()];
       if (stStyle) {
-        bgs[5] = stStyle.bg;
-        fgs[5] = stStyle.fg;
-        wts[5] = "bold";
+        bgs[6] = stStyle.bg;
+        fgs[6] = stStyle.fg;
+        wts[6] = "bold";
       }
       bgGrid.push(bgs);
       fgGrid.push(fgs);
@@ -548,7 +561,7 @@ function buildAbsensiPerSessionSheet(ss, cfg) {
 
     // Jarak 1 baris kosong antar sesi absen
     if (sIdx < cfg.dates.length - 1) {
-      allRows.push(["", "", "", "", "", "", ""]);
+      allRows.push(["", "", "", "", "", "", "", ""]);
       bgGrid.push(new Array(numCols).fill(THEME.white));
       fgGrid.push(new Array(numCols).fill(THEME.text));
       wtGrid.push(new Array(numCols).fill("normal"));
@@ -569,7 +582,7 @@ function buildAbsensiPerSessionSheet(ss, cfg) {
       .setBorder(true, true, true, true, true, true, THEME.border, SpreadsheetApp.BorderStyle.SOLID);
 
     // Keterangan rata kiri agar rapi dibaca
-    sheet.getRange(2, 7, allRows.length, 1).setHorizontalAlignment("left");
+    sheet.getRange(2, 8, allRows.length, 1).setHorizontalAlignment("left");
     sheet.setRowHeights(2, allRows.length, 24);
   }
 }
