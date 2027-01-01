@@ -4,6 +4,26 @@
    ========================================================================= */
 
 (function () {
+  // Splash Intro Animasi Logo (muncul sekali per sesi browser)
+  const splash = document.getElementById("splashOverlay");
+  const splashSkip = document.getElementById("splashSkip");
+  if (splash) {
+    const key = "amerta_splash_seen_v1";
+    const closeSplash = () => {
+      splash.classList.add("done");
+      try { sessionStorage.setItem(key, "1"); } catch {}
+    };
+    if (sessionStorage.getItem(key) === "1") {
+      splash.style.display = "none";
+    } else {
+      const timer = setTimeout(closeSplash, 2600);
+      splashSkip?.addEventListener("click", () => {
+        clearTimeout(timer);
+        closeSplash();
+      });
+    }
+  }
+
   // Mobile Menu Toggle
   const toggleBtn = document.getElementById("mobileMenuToggle");
   const mobileMenu = document.getElementById("mobileMenu");
