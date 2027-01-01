@@ -290,8 +290,7 @@ function buildStyledSheet(ss, cfg) {
   if (maxCols < numCols) sheet.insertColumnsAfter(maxCols, numCols - maxCols);
 
   // Row 1: Title Banner
-  sheet.getRange(1, 1, 1, numCols).merge()
-    .setValue(cfg.title)
+  safeMerge(sheet.getRange(1, 1, 1, numCols))
     .setBackground(THEME.navy)
     .setFontColor(THEME.white)
     .setFontFamily(THEME.font)
@@ -299,11 +298,11 @@ function buildStyledSheet(ss, cfg) {
     .setFontWeight("bold")
     .setHorizontalAlignment("left")
     .setVerticalAlignment("middle");
+  sheet.getRange(1, 1).setValue(cfg.title);
   sheet.setRowHeight(1, 36);
 
   // Row 2: Subtitle / Sync Metadata
-  sheet.getRange(2, 1, 1, numCols).merge()
-    .setValue(cfg.subtitle)
+  safeMerge(sheet.getRange(2, 1, 1, numCols))
     .setBackground(THEME.subBg)
     .setFontColor(THEME.subText)
     .setFontFamily(THEME.font)
@@ -312,6 +311,7 @@ function buildStyledSheet(ss, cfg) {
     .setHorizontalAlignment("left")
     .setVerticalAlignment("middle")
     .setBorder(null, null, true, null, null, null, THEME.gold, SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
+  sheet.getRange(2, 1).setValue(cfg.subtitle);
   sheet.setRowHeight(2, 24);
 
   // Row 3: Table Header
@@ -399,9 +399,8 @@ function buildStyledSheet(ss, cfg) {
     // Aktifkan filter pada tabel
     sheet.getRange(3, 1, rows.length + 1, numCols).createFilter();
   } else {
-    const emptyRange = sheet.getRange(4, 1, 1, numCols).merge();
+    const emptyRange = safeMerge(sheet.getRange(4, 1, 1, numCols));
     emptyRange
-      .setValue("Belum ada data — otomatis terisi saat ada input dari web KKM-39 Amerta Baswara.")
       .setBackground(THEME.zebra)
       .setFontColor("#64748B")
       .setFontFamily(THEME.font)
@@ -410,6 +409,7 @@ function buildStyledSheet(ss, cfg) {
       .setHorizontalAlignment("center")
       .setVerticalAlignment("middle")
       .setBorder(true, true, true, true, false, false, THEME.border, SpreadsheetApp.BorderStyle.SOLID);
+    sheet.getRange(4, 1).setValue("Belum ada data — otomatis terisi saat ada input dari web KKM-39 Amerta Baswara.");
     sheet.setRowHeight(4, 34);
   }
 
@@ -498,12 +498,12 @@ function buildAbsensiPerSessionSheet(ss, cfg) {
   colWidths.forEach((w, idx) => sheet.setColumnWidth(idx + 1, w));
 
   if (!cfg.dates || cfg.dates.length === 0) {
-    sheet.getRange(2, 1, 1, numCols).merge()
-      .setValue("Belum ada data absensi.")
+    safeMerge(sheet.getRange(2, 1, 1, numCols))
       .setFontColor("#64748B")
       .setFontStyle("italic")
       .setHorizontalAlignment("center")
       .setVerticalAlignment("middle");
+    sheet.getRange(2, 1).setValue("Belum ada data absensi.");
     return;
   }
 
@@ -565,6 +565,15 @@ function buildAbsensiPerSessionSheet(ss, cfg) {
     // Keterangan rata kiri agar rapi dibaca
     sheet.getRange(2, 7, allRows.length, 1).setHorizontalAlignment("left");
     sheet.setRowHeights(2, allRows.length, 24);
+  }
+}
+
+function safeMerge(range) {
+  try {
+    return range.merge();
+  } catch (e) {
+    // Jika sheet menggunakan fitur "Tabel" Google Sheets, sel tidak boleh di-merge
+    return range;
   }
 }
 
