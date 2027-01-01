@@ -289,20 +289,21 @@ function buildStyledSheet(ss, cfg) {
   const maxCols = sheet.getMaxColumns();
   if (maxCols < numCols) sheet.insertColumnsAfter(maxCols, numCols - maxCols);
 
-  // Row 1: Title Banner
-  safeMerge(sheet.getRange(1, 1, 1, numCols))
+  // Row 1: Title Banner (tanpa merge agar aman jika sheet berbentuk Tabel)
+  sheet.getRange(1, 1, 1, numCols)
     .setBackground(THEME.navy)
     .setFontColor(THEME.white)
     .setFontFamily(THEME.font)
     .setFontSize(12)
     .setFontWeight("bold")
     .setHorizontalAlignment("left")
-    .setVerticalAlignment("middle");
+    .setVerticalAlignment("middle")
+    .setWrap(false);
   sheet.getRange(1, 1).setValue(cfg.title);
   sheet.setRowHeight(1, 36);
 
-  // Row 2: Subtitle / Sync Metadata
-  safeMerge(sheet.getRange(2, 1, 1, numCols))
+  // Row 2: Subtitle / Sync Metadata (tanpa merge)
+  sheet.getRange(2, 1, 1, numCols)
     .setBackground(THEME.subBg)
     .setFontColor(THEME.subText)
     .setFontFamily(THEME.font)
@@ -310,6 +311,7 @@ function buildStyledSheet(ss, cfg) {
     .setFontStyle("italic")
     .setHorizontalAlignment("left")
     .setVerticalAlignment("middle")
+    .setWrap(false)
     .setBorder(null, null, true, null, null, null, THEME.gold, SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
   sheet.getRange(2, 1).setValue(cfg.subtitle);
   sheet.setRowHeight(2, 24);
@@ -399,15 +401,16 @@ function buildStyledSheet(ss, cfg) {
     // Aktifkan filter pada tabel
     sheet.getRange(3, 1, rows.length + 1, numCols).createFilter();
   } else {
-    const emptyRange = safeMerge(sheet.getRange(4, 1, 1, numCols));
+    const emptyRange = sheet.getRange(4, 1, 1, numCols);
     emptyRange
       .setBackground(THEME.zebra)
       .setFontColor("#64748B")
       .setFontFamily(THEME.font)
       .setFontSize(9.5)
       .setFontStyle("italic")
-      .setHorizontalAlignment("center")
+      .setHorizontalAlignment("left")
       .setVerticalAlignment("middle")
+      .setWrap(false)
       .setBorder(true, true, true, true, false, false, THEME.border, SpreadsheetApp.BorderStyle.SOLID);
     sheet.getRange(4, 1).setValue("Belum ada data — otomatis terisi saat ada input dari web KKM-39 Amerta Baswara.");
     sheet.setRowHeight(4, 34);
@@ -498,11 +501,12 @@ function buildAbsensiPerSessionSheet(ss, cfg) {
   colWidths.forEach((w, idx) => sheet.setColumnWidth(idx + 1, w));
 
   if (!cfg.dates || cfg.dates.length === 0) {
-    safeMerge(sheet.getRange(2, 1, 1, numCols))
+    sheet.getRange(2, 1, 1, numCols)
       .setFontColor("#64748B")
       .setFontStyle("italic")
-      .setHorizontalAlignment("center")
-      .setVerticalAlignment("middle");
+      .setHorizontalAlignment("left")
+      .setVerticalAlignment("middle")
+      .setWrap(false);
     sheet.getRange(2, 1).setValue("Belum ada data absensi.");
     return;
   }
@@ -565,15 +569,6 @@ function buildAbsensiPerSessionSheet(ss, cfg) {
     // Keterangan rata kiri agar rapi dibaca
     sheet.getRange(2, 7, allRows.length, 1).setHorizontalAlignment("left");
     sheet.setRowHeights(2, allRows.length, 24);
-  }
-}
-
-function safeMerge(range) {
-  try {
-    return range.merge();
-  } catch (e) {
-    // Jika sheet menggunakan fitur "Tabel" Google Sheets, sel tidak boleh di-merge
-    return range;
   }
 }
 
