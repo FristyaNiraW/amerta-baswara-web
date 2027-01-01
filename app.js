@@ -877,11 +877,30 @@ function getAbsenDates() {
     });
 }
 
-function getAbsenRecap() {
-  const dates = getAbsenDates();
+function getAbsenRecap(filterType = "all") {
+  const allKeys = getAbsenDates();
+  const dates = filterType === "all"
+    ? allKeys
+    : allKeys.filter(k => getAbsenCategoryOf(state.absensi[k]) === filterType);
+
   const rows = state.members.map(m => {
     let hadir = 0, izin = 0, sakit = 0, alpha = 0;
     const perDate = {};
+    const byType = {
+      harian: { h: 0, i: 0, s: 0, a: 0 },
+      sholat_mengaji: { h: 0, i: 0, s: 0, a: 0 },
+      kegiatan: { h: 0, i: 0, s: 0, a: 0 },
+    };
+
+    allKeys.forEach(d => {
+      const cat = getAbsenCategoryOf(state.absensi[d]);
+      const st = state.absensi[d]?.records?.[String(m.id)]?.status || "-";
+      if (st === "Hadir") byType[cat].h++;
+      else if (st === "Izin") byType[cat].i++;
+      else if (st === "Sakit") byType[cat].s++;
+      else if (st === "Tidak Hadir") byType[cat].a++;
+    });
+
     dates.forEach(d => {
       const st = state.absensi[d]?.records?.[String(m.id)]?.status || "-";
       perDate[d] = st;
@@ -892,9 +911,20 @@ function getAbsenRecap() {
     });
     const total = hadir + izin + sakit + alpha;
     const pct = total ? Math.round((hadir / total) * 100) : 0;
-    return { member: m, hadir, izin, sakit, alpha, total, pct, perDate };
+    return { member: m, hadir, izin, sakit, alpha, total, pct, perDate, byType };
   });
   return { dates, rows };
+}
+
+function renderMiniStatusPills(stat) {
+  return `
+    <div style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center">
+      <span class="badge badge-green" title="Hadir">H:${stat.h}</span>
+      <span class="badge badge-blue" title="Izin">I:${stat.i}</span>
+      <span class="badge badge-amber" title="Sakit">S:${stat.s}</span>
+      <span class="badge badge-red" title="Tidak Hadir">A:${stat.a}</span>
+    </div>
+  `;
 }
 
 function exportAbsensiHarianCSV(sessionKey) {
@@ -992,7 +1022,10 @@ function renderNotulen() {
     else { statusCounts.Belum++; }
   });
 
-  const recap = getAbsenRecap();
+  const recap = getAbsenRecap(absenFilterType);
+  const recapTitle = absenFilterType === "all"
+    ? `Rekapitulasi Per Anggota — 3 Jenis Absen (${recap.dates.length} sesi)`
+    : `Rekapitulasi ${getAbsenCategoryLabel(absenFilterType)} (${recap.dates.length} sesi)`;
   const statusStyles = {
     "Hadir": "badge-green",
     "Izin": "badge-blue",
@@ -1125,11 +1158,46 @@ function renderNotulen() {
         <div style="border-top:1px solid var(--border);padding-top:16px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
             <div>
-              <h3 style="font-size:14.5px;font-weight:800;color:var(--navy)">Rekap Kehadiran Keseluruhan (${recap.dates.length} sesi tercatat)</h3>
-              <p style="font-size:12px;color:var(--muted)">Total akumulasi kehadiran per anggota dari seluruh kegiatan.</p>
+              <h3 style="font-size:14.5px;font-weight:800;color:var(--navy)">${esc(recapTitle)}</h3>
+              <p style="font-size:12px;color:var(--muted)">
+                ${absenFilterType === "all"
+                  ? "Ringkasan jumlah Hadir (H), Izin (I), Sakit (S), dan Alpha (A) tiap anggota untuk ketiga jenis absen."
+                  : `Total kehadiran tiap anggota khusus kategori ${esc(getAbsenCategoryLabel(absenFilterType))}.`}
+              </p>
             </div>
           </div>
-          ${recap.dates.length ? `
+          ${recap.dates.length ? (absenFilterType === "all" ? `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Nama</th>
+                    <th>Divisi</th>
+                    <th style="text-align:center">Absen Harian</th>
+                    <th style="text-align:center">Sholat &amp; Mengaji</th>
+                    <th style="text-align:center">Kegiatan</th>
+                    <th style="text-align:center">Total H</th>
+                    <th style="text-align:center">% Hadir</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${recap.rows.map((r, i) => `
+                    <tr>
+                      <td>${i + 1}</td>
+                      <td><strong>${esc(r.member.name)}</strong></td>
+                      <td>${esc(r.member.divisi)}</td>
+                      <td style="text-align:center">${renderMiniStatusPills(r.byType.harian)}</td>
+                      <td style="text-align:center">${renderMiniStatusPills(r.byType.sholat_mengaji)}</td>
+                      <td style="text-align:center">${renderMiniStatusPills(r.byType.kegiatan)}</td>
+                      <td style="text-align:center"><strong>${r.hadir}</strong></td>
+                      <td style="text-align:center"><strong>${r.pct}%</strong></td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          ` : `
             <div class="table-wrap">
               <table>
                 <thead>
@@ -1151,7 +1219,7 @@ function renderNotulen() {
                 </tbody>
               </table>
             </div>
-          ` : `<div class="empty-state">Belum ada riwayat absensi. Rekap otomatis muncul setelah kegiatan pertama dicatat.</div>`}
+          `) : `<div class="empty-state">Belum ada riwayat absensi untuk kategori ini.</div>`}
         </div>
       ` : `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">

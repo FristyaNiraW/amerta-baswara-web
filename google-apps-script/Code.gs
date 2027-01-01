@@ -263,9 +263,19 @@ function writeReadableSheets(data) {
   });
 
   // -------------------------------------------------------------------------
-  // 8. Hapus sheet bawaan kosong ("Sheet1") & "Rekap Absensi" sementara jika ada
+  // 8. Sheet: Rekap Absensi (Per Orang untuk 3 Jenis Absen)
   // -------------------------------------------------------------------------
-  ["Sheet1", "Sheet 1", "Lembar1", "Rekap Absensi"].forEach(name => {
+  buildRekapAbsensiSheet(ss, {
+    name: "Rekap Absensi",
+    absObj,
+    sessionKeys,
+    members,
+  });
+
+  // -------------------------------------------------------------------------
+  // 9. Hapus sheet bawaan kosong ("Sheet1") jika ada
+  // -------------------------------------------------------------------------
+  ["Sheet1", "Sheet 1", "Lembar1"].forEach(name => {
     const s = ss.getSheetByName(name);
     if (s && ss.getSheets().length > 1) {
       ss.deleteSheet(s);
@@ -590,6 +600,111 @@ function buildAbsensiPerSessionSheet(ss, cfg) {
     sheet.getRange(2, 8, allRows.length, 1).setHorizontalAlignment("left");
     sheet.setRowHeights(2, allRows.length, 24);
   }
+}
+
+function buildRekapAbsensiSheet(ss, cfg) {
+  const sheet = getOrCreateSheet(ss, cfg.name);
+  const headers = [
+    "No", "Nama", "Divisi",
+    "Harian (H)", "Harian (I)", "Harian (S)", "Harian (A)",
+    "Sholat (H)", "Sholat (I)", "Sholat (S)", "Sholat (A)",
+    "Keg. (H)", "Keg. (I)", "Keg. (S)", "Keg. (A)",
+    "Total H", "Total I", "Total S", "Total A", "% Hadir",
+  ];
+  const numCols = headers.length;
+  const existingFilter = sheet.getFilter();
+  if (existingFilter) existingFilter.remove();
+  sheet.clear();
+  sheet.clearFormats();
+  sheet.setHiddenGridlines(false);
+
+  const maxCols = sheet.getMaxColumns();
+  if (maxCols < numCols) sheet.insertColumnsAfter(maxCols, numCols - maxCols);
+
+  sheet.getRange(1, 1, 1, numCols)
+    .setValues([headers])
+    .setBackground(THEME.headerBg)
+    .setFontColor(THEME.white)
+    .setFontFamily(THEME.font)
+    .setFontSize(9.5)
+    .setFontWeight("bold")
+    .setHorizontalAlignment("center")
+    .setVerticalAlignment("middle")
+    .setWrap(true)
+    .setBorder(true, true, true, true, true, true, "#0E2A47", SpreadsheetApp.BorderStyle.SOLID);
+  sheet.setRowHeight(1, 34);
+  sheet.setFrozenRows(1);
+  sheet.setTabColor("#D4A72C");
+
+  const widths = [
+    44, 125, 118,
+    72, 72, 72, 72,
+    72, 72, 72, 72,
+    70, 70, 70, 70,
+    72, 72, 72, 72, 82,
+  ];
+  widths.forEach((w, idx) => sheet.setColumnWidth(idx + 1, w));
+
+  if (!cfg.members || cfg.members.length === 0) {
+    sheet.getRange(2, 1).setValue("Belum ada data rekap absensi.");
+    return;
+  }
+
+  const rows = cfg.members.map((m, idx) => {
+    const stat = {
+      harian: { h: 0, i: 0, s: 0, a: 0 },
+      sholat_mengaji: { h: 0, i: 0, s: 0, a: 0 },
+      kegiatan: { h: 0, i: 0, s: 0, a: 0 },
+    };
+    cfg.sessionKeys.forEach(k => {
+      const obj = cfg.absObj[k] || {};
+      const cat = obj.category === "sholat_mengaji" ? "sholat_mengaji" : (obj.category === "harian" ? "harian" : "kegiatan");
+      const st = obj.records && obj.records[String(m.id)] ? obj.records[String(m.id)].status : "";
+      if (st === "Hadir") stat[cat].h++;
+      else if (st === "Izin") stat[cat].i++;
+      else if (st === "Sakit") stat[cat].s++;
+      else if (st === "Tidak Hadir") stat[cat].a++;
+    });
+    const totH = stat.harian.h + stat.sholat_mengaji.h + stat.kegiatan.h;
+    const totI = stat.harian.i + stat.sholat_mengaji.i + stat.kegiatan.i;
+    const totS = stat.harian.s + stat.sholat_mengaji.s + stat.kegiatan.s;
+    const totA = stat.harian.a + stat.sholat_mengaji.a + stat.kegiatan.a;
+    const totAll = totH + totI + totS + totA;
+    const pct = totAll ? totH / totAll : 0;
+
+    return [
+      idx + 1, m.name || "", m.divisi || "",
+      stat.harian.h, stat.harian.i, stat.harian.s, stat.harian.a,
+      stat.sholat_mengaji.h, stat.sholat_mengaji.i, stat.sholat_mengaji.s, stat.sholat_mengaji.a,
+      stat.kegiatan.h, stat.kegiatan.i, stat.kegiatan.s, stat.kegiatan.a,
+      totH, totI, totS, totA, pct,
+    ];
+  });
+
+  const dataRange = sheet.getRange(2, 1, rows.length, numCols);
+  dataRange
+    .setValues(rows)
+    .setFontFamily(THEME.font)
+    .setFontSize(9.5)
+    .setVerticalAlignment("middle")
+    .setHorizontalAlignment("center")
+    .setBorder(true, true, true, true, true, true, THEME.border, SpreadsheetApp.BorderStyle.SOLID);
+
+  const bgGrid = rows.map((_, rIdx) => {
+    const base = rIdx % 2 === 1 ? THEME.zebra : THEME.white;
+    const arr = new Array(numCols).fill(base);
+    // Tint lembut per kelompok kolom agar mudah dibaca
+    for (let c = 3; c <= 6; c++) arr[c] = "#FFFBEB";   // Absen Harian
+    for (let c = 7; c <= 10; c++) arr[c] = "#ECFDF5";  // Sholat & Mengaji
+    for (let c = 11; c <= 14; c++) arr[c] = "#EFF6FF"; // Kegiatan
+    for (let c = 15; c <= 19; c++) arr[c] = "#F1F5F9"; // Total
+    return arr;
+  });
+  dataRange.setBackgrounds(bgGrid);
+  sheet.getRange(2, 2, rows.length, 1).setHorizontalAlignment("left").setFontWeight("bold");
+  sheet.getRange(2, 16, rows.length, 5).setFontWeight("bold");
+  sheet.getRange(2, 20, rows.length, 1).setNumberFormat("0%");
+  sheet.setRowHeights(2, rows.length, 24);
 }
 
 function getOrCreateSheet(ss, name) {
