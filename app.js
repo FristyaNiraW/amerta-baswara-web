@@ -479,7 +479,7 @@ function renderDashboard() {
             <div class="card-title">Burn Rate (7 Hari Terakhir)</div>
             <div class="card-sub">Grafik pengeluaran harian kas posko</div>
           </div>
-          <button class="btn btn-outline btn-sm" data-goto="kas">Lihat Kas</button>
+          ${canPerm("manageKas") ? `<button class="btn btn-outline btn-sm" data-goto="kas">Lihat Kas</button>` : ""}
         </div>
         <div class="bar-chart">
           ${days.map(d => {
@@ -513,7 +513,7 @@ function renderDashboard() {
                 </div>
                 <div class="tx-right">
                   <div class="tx-amount out">${formatRp(t.amount)}</div>
-                  <button class="btn btn-success btn-sm" data-reimburse="${t.id}">Ganti</button>
+                  ${canPerm("manageKas") ? `<button class="btn btn-success btn-sm" data-reimburse="${t.id}">Ganti</button>` : ""}
                 </div>
               </div>
             `).join("")}
@@ -530,7 +530,7 @@ function renderDashboard() {
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn btn-gold btn-sm" data-goto="amra">Chat Amra</button>
-          <button class="btn btn-navy btn-sm" id="dashAddTx">+ Tambah</button>
+          ${canPerm("manageKas") ? `<button class="btn btn-navy btn-sm" id="dashAddTx">+ Tambah</button>` : ""}
         </div>
       </div>
       ${recentTx.length ? `<div class="tx-list">${recentTx.map(renderTxRow).join("")}</div>` : `<div class="empty-state">Belum ada transaksi.</div>`}
