@@ -242,55 +242,12 @@ function writeReadableSheets(data) {
   });
 
   // -------------------------------------------------------------------------
-  // 8. Sheet: Rekap Absensi (Matriks per anggota)
+  // 8. Hapus sheet "Rekap Absensi" sementara jika ada
   // -------------------------------------------------------------------------
-  const dateHeaders = sessionKeys.map(key => {
-    const dStr = getAbsenDateOf(key, absObj[key]);
-    const t = (absObj[key] && absObj[key].title) ? String(absObj[key].title).trim() : "";
-    return t ? `${dStr}\n${t}` : dStr;
-  });
-  const rekHeaders = ["No", "Nama", "Divisi", "Prodi", ...dateHeaders, "Hadir", "Izin", "Sakit", "Alpha", "% Hadir"];
-  const rekRows = members.map((m, idx) => {
-    let h = 0, iz = 0, sk = 0, al = 0;
-    const cols = sessionKeys.map(key => {
-      const entry = (absObj[key] && absObj[key].records && absObj[key].records[String(m.id)]) || null;
-      const st = entry ? (entry.status || "-") : "-";
-      if (st === "Hadir") h++;
-      else if (st === "Izin") iz++;
-      else if (st === "Sakit") sk++;
-      else if (st === "Tidak Hadir") al++;
-      return st;
-    });
-    const total = h + iz + sk + al;
-    const pct = total ? h / total : 0;
-    return [idx + 1, m.name || "", m.divisi || "", m.prodi || "", ...cols, h, iz, sk, al, pct];
-  });
-
-  const rekWidths = [
-    50, 130, 125, 165,
-    ...sessionKeys.map(() => 125),
-    70, 65, 65, 70, 90,
-  ];
-  const rekAligns = [
-    "center", "left", "center", "left",
-    ...sessionKeys.map(() => "center"),
-    "center", "center", "center", "center", "center",
-  ];
-  const rekStatusCols = sessionKeys.map((_, i) => 5 + i);
-  const pctCol = rekHeaders.length;
-
-  buildStyledSheet(ss, {
-    name: "Rekap Absensi",
-    title: "REKAPITULASI KEHADIRAN — KKM-39 AMERTA BASWARA",
-    subtitle: `Terakhir disinkronkan: ${stamp}  ·  ${sessionKeys.length} sesi tercatat  ·  ${members.length} anggota`,
-    headers: rekHeaders,
-    rows: rekRows,
-    colWidths: rekWidths,
-    aligns: rekAligns,
-    statusCols: rekStatusCols,
-    percentCols: [pctCol],
-    headerHeight: sessionKeys.length > 0 ? 44 : 30,
-  });
+  const oldRekap = ss.getSheetByName("Rekap Absensi");
+  if (oldRekap && ss.getSheets().length > 1) {
+    ss.deleteSheet(oldRekap);
+  }
 }
 
 function buildStyledSheet(ss, cfg) {
