@@ -305,7 +305,7 @@ function buildStyledSheet(ss, cfg) {
   if (existingFilter) existingFilter.remove();
   sheet.clear();
   sheet.clearFormats();
-  sheet.setHiddenGridlines(true);
+  sheet.setHiddenGridlines(false);
 
   // Pastikan jumlah kolom mencukupi
   const maxCols = sheet.getMaxColumns();
@@ -490,166 +490,104 @@ function getAbsenDateOf(sessionKey, obj) {
 
 function buildAbsensiPerSessionSheet(ss, cfg) {
   const sheet = getOrCreateSheet(ss, cfg.name);
-  const blockCols = 6; // No, Nama, Divisi, Prodi, Status, Keterangan
-  const gapCols = 1;   // Jarak 1 kolom kosong antar sesi absen
-  const sessionCount = (cfg.dates || []).length;
-  const totalCols = sessionCount > 0
-    ? sessionCount * blockCols + (sessionCount - 1) * gapCols
-    : blockCols;
-
+  const headers = ["Tanggal", "Kegiatan / Judul", "Nama", "Divisi", "Prodi", "Status", "Keterangan"];
+  const numCols = headers.length;
   const existingFilter = sheet.getFilter();
   if (existingFilter) existingFilter.remove();
   sheet.clear();
   sheet.clearFormats();
-  sheet.setHiddenGridlines(true);
+  sheet.setHiddenGridlines(false); // Garis grid tetap ditampilkan
 
   const maxCols = sheet.getMaxColumns();
-  if (maxCols < totalCols) sheet.insertColumnsAfter(maxCols, totalCols - maxCols);
+  if (maxCols < numCols) sheet.insertColumnsAfter(maxCols, numCols - maxCols);
 
-  // Row 1: Title Banner
-  sheet.getRange(1, 1, 1, totalCols).merge()
-    .setValue(cfg.title)
-    .setBackground(THEME.navy)
+  // Row 1: Header kolom (BOLD, rapi, dengan garis border)
+  sheet.getRange(1, 1, 1, numCols)
+    .setValues([headers])
+    .setBackground(THEME.headerBg)
     .setFontColor(THEME.white)
     .setFontFamily(THEME.font)
-    .setFontSize(12)
+    .setFontSize(10)
     .setFontWeight("bold")
-    .setHorizontalAlignment("left")
-    .setVerticalAlignment("middle");
-  sheet.setRowHeight(1, 36);
-
-  // Row 2: Subtitle / Sync Metadata
-  sheet.getRange(2, 1, 1, totalCols).merge()
-    .setValue(cfg.subtitle)
-    .setBackground(THEME.subBg)
-    .setFontColor(THEME.subText)
-    .setFontFamily(THEME.font)
-    .setFontSize(9)
-    .setFontStyle("italic")
-    .setHorizontalAlignment("left")
+    .setHorizontalAlignment("center")
     .setVerticalAlignment("middle")
-    .setBorder(null, null, true, null, null, null, THEME.gold, SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
-  sheet.setRowHeight(2, 24);
-  sheet.setRowHeight(3, 12);
-  sheet.setFrozenRows(2);
+    .setBorder(true, true, true, true, true, true, "#0E2A47", SpreadsheetApp.BorderStyle.SOLID);
+  sheet.setRowHeight(1, 28);
+  sheet.setFrozenRows(1);
   sheet.setTabColor("#0D9488");
 
-  const blockWidths = [48, 130, 120, 170, 118, 210];
-  const aligns = ["center", "left", "center", "left", "center", "left"];
+  const colWidths = [115, 200, 130, 125, 185, 125, 220];
+  colWidths.forEach((w, idx) => sheet.setColumnWidth(idx + 1, w));
 
-  if (sessionCount === 0) {
-    blockWidths.forEach((w, idx) => sheet.setColumnWidth(idx + 1, w));
-    sheet.getRange(4, 1, 1, blockCols).merge()
-      .setValue("Belum ada sesi absensi — otomatis muncul per kegiatan saat ada input dari web.")
-      .setBackground(THEME.zebra)
+  if (!cfg.dates || cfg.dates.length === 0) {
+    sheet.getRange(2, 1, 1, numCols).merge()
+      .setValue("Belum ada data absensi.")
       .setFontColor("#64748B")
-      .setFontFamily(THEME.font)
-      .setFontSize(9.5)
       .setFontStyle("italic")
       .setHorizontalAlignment("center")
-      .setVerticalAlignment("middle")
-      .setBorder(true, true, true, true, false, false, THEME.border, SpreadsheetApp.BorderStyle.SOLID);
-    sheet.setRowHeight(4, 34);
+      .setVerticalAlignment("middle");
     return;
   }
 
-  // Tinggi baris untuk header blok & data anggota
-  sheet.setRowHeight(4, 30); // Banner sesi
-  sheet.setRowHeight(5, 26); // Header kolom
-  if (cfg.members.length > 0) {
-    sheet.setRowHeights(6, cfg.members.length, 23);
-  }
+  // Susun baris per sesi dengan 1 baris kosong pemisah di antaranya
+  const allRows = [];
+  const bgGrid = [];
+  const fgGrid = [];
+  const wtGrid = [];
 
   cfg.dates.forEach((sessionKey, sIdx) => {
-    const startCol = 1 + sIdx * (blockCols + gapCols);
     const dayObj = cfg.absObj[sessionKey] || {};
     const dateDisplay = getAbsenDateOf(sessionKey, dayObj) || sessionKey;
     const title = (dayObj.title || "").trim() || "Absensi Harian";
     const rec = dayObj.records || {};
 
-    let h = 0, iz = 0, sk = 0, al = 0, blm = 0;
-    const sessionRows = cfg.members.map((m, idx) => {
+    cfg.members.forEach((m, rIdx) => {
       const entry = rec[String(m.id)] || { status: "Belum Diabsen", note: "" };
       const st = entry.status || "Belum Diabsen";
-      if (st === "Hadir") h++;
-      else if (st === "Izin") iz++;
-      else if (st === "Sakit") sk++;
-      else if (st === "Tidak Hadir") al++;
-      else blm++;
-      return [idx + 1, m.name || "", m.divisi || "", m.prodi || "", st, entry.note || ""];
+      allRows.push([dateDisplay, title, m.name || "", m.divisi || "", m.prodi || "", st, entry.note || ""]);
+
+      const rowBg = rIdx % 2 === 1 ? THEME.zebra : THEME.white;
+      const bgs = new Array(numCols).fill(rowBg);
+      const fgs = new Array(numCols).fill(THEME.text);
+      const wts = new Array(numCols).fill("normal");
+
+      const stStyle = THEME.statusColors[String(st).trim()];
+      if (stStyle) {
+        bgs[5] = stStyle.bg;
+        fgs[5] = stStyle.fg;
+        wts[5] = "bold";
+      }
+      bgGrid.push(bgs);
+      fgGrid.push(fgs);
+      wtGrid.push(wts);
     });
 
-    const summaryText = `H: ${h} | I: ${iz} | S: ${sk} | A: ${al}` + (blm ? ` | Blm: ${blm}` : "");
-
-    // Banner sesi kegiatan (Row 4)
-    sheet.getRange(4, startCol, 1, 4).merge()
-      .setValue(`📅 ${dateDisplay} — ${title}`)
-      .setBackground("#0F4C5C")
-      .setFontColor(THEME.white)
-      .setFontFamily(THEME.font)
-      .setFontSize(10)
-      .setFontWeight("bold")
-      .setHorizontalAlignment("left")
-      .setVerticalAlignment("middle")
-      .setWrap(true);
-    sheet.getRange(4, startCol + 4, 1, 2).merge()
-      .setValue(summaryText)
-      .setBackground("#0F4C5C")
-      .setFontColor("#FEF3C7")
-      .setFontFamily(THEME.font)
-      .setFontSize(9)
-      .setFontWeight("bold")
-      .setHorizontalAlignment("right")
-      .setVerticalAlignment("middle");
-
-    // Header kolom per sesi (Row 5)
-    sheet.getRange(5, startCol, 1, blockCols)
-      .setValues([["No", "Nama", "Divisi", "Prodi", "Status", "Keterangan"]])
-      .setBackground(THEME.headerBg)
-      .setFontColor(THEME.white)
-      .setFontFamily(THEME.font)
-      .setFontSize(9.5)
-      .setFontWeight("bold")
-      .setHorizontalAlignment("center")
-      .setVerticalAlignment("middle")
-      .setBorder(true, true, true, true, true, true, "#2C5282", SpreadsheetApp.BorderStyle.SOLID);
-
-    // Data anggota per sesi (mulai Row 6)
-    if (sessionRows.length > 0) {
-      const dataRange = sheet.getRange(6, startCol, sessionRows.length, blockCols);
-      dataRange
-        .setValues(sessionRows)
-        .setFontFamily(THEME.font)
-        .setFontSize(9.5)
-        .setFontColor(THEME.text)
-        .setVerticalAlignment("middle")
-        .setBorder(true, true, true, true, true, true, THEME.border, SpreadsheetApp.BorderStyle.SOLID);
-
-      const bgGrid = sessionRows.map((_, rIdx) => new Array(blockCols).fill(rIdx % 2 === 1 ? THEME.zebra : THEME.white));
-      const fgGrid = sessionRows.map(() => new Array(blockCols).fill(THEME.text));
-      const wtGrid = sessionRows.map(() => new Array(blockCols).fill("normal"));
-      sessionRows.forEach((rData, rIdx) => {
-        const stStyle = THEME.statusColors[String(rData[4]).trim()];
-        if (stStyle) {
-          bgGrid[rIdx][4] = stStyle.bg;
-          fgGrid[rIdx][4] = stStyle.fg;
-          wtGrid[rIdx][4] = "bold";
-        }
-      });
-      dataRange.setBackgrounds(bgGrid).setFontColors(fgGrid).setFontWeights(wtGrid);
-
-      aligns.forEach((al, idx) => sheet.getRange(6, startCol + idx, sessionRows.length, 1).setHorizontalAlignment(al));
-    }
-
-    // Atur lebar kolom blok sesi
-    blockWidths.forEach((w, idx) => sheet.setColumnWidth(startCol + idx, w));
-
-    // Atur lebar kolom kosong pemisah (1 kolom)
-    if (sIdx < sessionCount - 1) {
-      const spacerCol = startCol + blockCols;
-      sheet.setColumnWidth(spacerCol, 30);
+    // Jarak 1 baris kosong antar sesi absen
+    if (sIdx < cfg.dates.length - 1) {
+      allRows.push(["", "", "", "", "", "", ""]);
+      bgGrid.push(new Array(numCols).fill(THEME.white));
+      fgGrid.push(new Array(numCols).fill(THEME.text));
+      wtGrid.push(new Array(numCols).fill("normal"));
     }
   });
+
+  if (allRows.length > 0) {
+    const dataRange = sheet.getRange(2, 1, allRows.length, numCols);
+    dataRange
+      .setValues(allRows)
+      .setBackgrounds(bgGrid)
+      .setFontColors(fgGrid)
+      .setFontWeights(wtGrid)
+      .setFontFamily(THEME.font)
+      .setFontSize(9.5)
+      .setVerticalAlignment("middle")
+      .setHorizontalAlignment("center")
+      .setBorder(true, true, true, true, true, true, THEME.border, SpreadsheetApp.BorderStyle.SOLID);
+
+    // Keterangan rata kiri agar rapi dibaca
+    sheet.getRange(2, 7, allRows.length, 1).setHorizontalAlignment("left");
+    sheet.setRowHeights(2, allRows.length, 24);
+  }
 }
 
 function getOrCreateSheet(ss, name) {
