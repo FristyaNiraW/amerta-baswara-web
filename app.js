@@ -17,6 +17,7 @@ const ICONS = {
   send: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`,
   external: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`,
   file: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+  calendar: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
   camera: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
   logout: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
 };
@@ -26,7 +27,8 @@ const PAGE_META = {
   kas: { title: "Kas & Transaksi", sub: "Catat pemasukan, pengeluaran, dan simpan foto struk/bukti transfer." },
   iuran: { title: "Iuran Anggota", sub: "Checklist pembayaran iuran 14 anggota KKM-39 Amerta Baswara." },
   perlengkapan: { title: "Perlengkapan", sub: "Inventaris posko, tracking barang pinjaman, dan talangan belanja." },
-  notulen: { title: "Notulen, Agenda & Absen", sub: "Catatan rapat, jadwal agenda/proker, dan absensi harian KKM-39." },
+  notulen: { title: "Notulen & Absen", sub: "Catatan rapat dan absensi harian KKM-39 (Absen Harian, Sholat & Mengaji, Kegiatan)." },
+  agenda: { title: "Agenda & Proker", sub: "Jadwal kegiatan, program kerja, dan tracking status untuk BPH, Humas & Acara." },
   pdd: { title: "PDD & Media", sub: "Kalender konten IG/TikTok, bank aset Google Drive, dan antrean request desain." },
   amra: { title: "Asisten Amra (15)", sub: "Input cepat lewat chat santai sesuai hak akses divisimu." },
   anggota: { title: "Anggota (14 + 1)", sub: "Roster lengkap KKM-39 Amerta Baswara + AI Assistant Amra." },
@@ -39,7 +41,7 @@ let currentView = "dashboard";
 let txFilter = "all";
 let txSearch = "";
 let perlengkapanTab = "inventaris"; // inventaris | pinjaman | talangan
-let notulenTab = "notulen"; // notulen | agenda | absensi
+let notulenTab = "notulen"; // notulen | absensi
 let pddTab = "konten"; // konten | aset | request
 let absenDate = todayStr(0);
 let absenViewMode = "list"; // list | detail
@@ -422,6 +424,7 @@ function render() {
     case "iuran": container.innerHTML = renderIuran(); break;
     case "perlengkapan": container.innerHTML = renderPerlengkapan(); break;
     case "notulen": container.innerHTML = renderNotulen(); break;
+    case "agenda": container.innerHTML = renderAgenda(); break;
     case "pdd": container.innerHTML = renderPdd(); break;
     case "amra":
       container.innerHTML = renderAmra();
@@ -997,8 +1000,8 @@ function generateAbsensiWA(sessionKey) {
 
 function renderNotulen() {
   const notulenList = state.notulen || [];
-  const agendaList = state.agenda || [];
   const absenDates = getAbsenDates();
+  if (notulenTab !== "notulen" && notulenTab !== "absensi") notulenTab = "notulen";
   const harianCount = absenDates.filter(k => getAbsenCategoryOf(state.absensi[k]) === "harian").length;
   const sholatCount = absenDates.filter(k => getAbsenCategoryOf(state.absensi[k]) === "sholat_mengaji").length;
   const kegiatanCount = absenDates.filter(k => getAbsenCategoryOf(state.absensi[k]) === "kegiatan").length;
@@ -1038,14 +1041,11 @@ function renderNotulen() {
       <div class="toolbar">
         <div class="filter-group">
           <button class="chip ${notulenTab === "notulen" ? "active" : ""}" data-ntab="notulen">Notulen Rapat (${notulenList.length})</button>
-          <button class="chip ${notulenTab === "agenda" ? "active" : ""}" data-ntab="agenda">Agenda &amp; Proker (${agendaList.length})</button>
           <button class="chip ${notulenTab === "absensi" ? "active" : ""}" data-ntab="absensi">Absensi Harian (${absenDates.length} sesi)</button>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           ${notulenTab === "notulen"
             ? `<button class="btn btn-navy btn-sm" id="btnAddNotulen">${ICONS.plus} Tambah Notulen</button>`
-            : notulenTab === "agenda"
-            ? `<button class="btn btn-navy btn-sm" id="btnAddAgenda">${ICONS.plus} Tambah Agenda</button>`
             : `
               <button class="btn btn-outline btn-sm" id="btnExportAbsenAll">${ICONS.download} CSV Rekap Semua</button>
               ${canEdit ? `<button class="btn btn-navy btn-sm" id="btnNewAbsen">${ICONS.plus} Buat Absen Baru</button>` : ""}
@@ -1075,30 +1075,6 @@ function renderNotulen() {
             `).join("")}
           </div>
         ` : `<div class="empty-state">Belum ada notulen rapat. Klik <strong>+ Tambah Notulen</strong> atau ketik <code>notulen ...</code> di Asisten Amra.</div>`}
-      ` : notulenTab === "agenda" ? `
-        ${agendaList.length ? `
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Tanggal</th><th>Kegiatan / Proker</th><th>PJ / Divisi</th><th>Status</th><th>Aksi</th></tr>
-              </thead>
-              <tbody>
-                ${agendaList.map(a => `
-                  <tr>
-                    <td>${formatDate(a.date)}</td>
-                    <td><strong>${esc(a.title)}</strong></td>
-                    <td>${esc(a.pic || "-")}</td>
-                    <td><span class="badge ${a.status === "Selesai" ? "badge-green" : a.status === "Berjalan" ? "badge-blue" : "badge-amber"}">${esc(a.status)}</span></td>
-                    <td style="display:flex;gap:6px;align-items:center">
-                      <button class="btn btn-outline btn-sm" data-cycle-agenda="${a.id}">Ubah Status</button>
-                      <button class="icon-btn" data-del-agenda="${a.id}" title="Hapus">${ICONS.trash}</button>
-                    </td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-        ` : `<div class="empty-state">Belum ada agenda/proker. Klik <strong>+ Tambah Agenda</strong> atau ketik <code>agenda ...</code> di Asisten Amra.</div>`}
       ` : absenViewMode === "list" ? `
         <div style="margin-bottom:22px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
@@ -1338,6 +1314,71 @@ function renderNotulen() {
           </div>
         ` : ""}
       `}
+    </section>
+  `;
+}
+
+function renderAgenda() {
+  const agendaList = state.agenda || [];
+  const rencanaCount = agendaList.filter(a => a.status === "Rencana").length;
+  const berjalanCount = agendaList.filter(a => a.status === "Berjalan").length;
+  const selesaiCount = agendaList.filter(a => a.status === "Selesai").length;
+  const canEditAgenda = canPerm("manageAgenda");
+
+  return `
+    <section class="stats-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+      <div class="stat-card">
+        <div class="stat-label">Total Agenda</div>
+        <div class="stat-value">${agendaList.length}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Rencana</div>
+        <div class="stat-value amber">${rencanaCount}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Berjalan</div>
+        <div class="stat-value" style="color:var(--blue)">${berjalanCount}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Selesai</div>
+        <div class="stat-value green">${selesaiCount}</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Daftar Agenda &amp; Program Kerja</div>
+          <div class="card-sub">Dapat diakses oleh Ketua, Wakil Ketua, Sekretaris, Humas, dan Acara.</div>
+        </div>
+        ${canEditAgenda ? `<button class="btn btn-navy btn-sm" id="btnAddAgenda">${ICONS.plus} Tambah Agenda</button>` : ""}
+      </div>
+
+      ${agendaList.length ? `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Tanggal</th><th>Kegiatan / Proker</th><th>PJ / Divisi</th><th>Status</th><th>Aksi</th></tr>
+            </thead>
+            <tbody>
+              ${agendaList.map(a => `
+                <tr>
+                  <td>${formatDate(a.date)}</td>
+                  <td><strong>${esc(a.title)}</strong></td>
+                  <td>${esc(a.pic || "-")}</td>
+                  <td><span class="badge ${a.status === "Selesai" ? "badge-green" : a.status === "Berjalan" ? "badge-blue" : "badge-amber"}">${esc(a.status)}</span></td>
+                  <td style="display:flex;gap:6px;align-items:center">
+                    ${canEditAgenda ? `
+                      <button class="btn btn-outline btn-sm" data-cycle-agenda="${a.id}">Ubah Status</button>
+                      <button class="icon-btn" data-del-agenda="${a.id}" title="Hapus">${ICONS.trash}</button>
+                    ` : `<span class="muted">Lihat</span>`}
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      ` : `<div class="empty-state">Belum ada agenda atau proker. Klik <strong>+ Tambah Agenda</strong> atau ketik <code>agenda ...</code> di Asisten Amra.</div>`}
     </section>
   `;
 }
@@ -1991,13 +2032,14 @@ function bindViewEvents() {
   });
   document.querySelectorAll("[data-del-agenda]").forEach(btn => {
     btn.addEventListener("click", () => {
-      if (!canPerm("manageNotulen")) { toast("Hanya Sekretaris / Ketua / Wakil yang bisa menghapus agenda."); return; }
+      if (!canPerm("manageAgenda")) { toast("Hanya Ketua / Wakil / Sekretaris / Humas / Acara yang bisa menghapus agenda."); return; }
       state.agenda = (state.agenda || []).filter(a => a.id !== btn.dataset.delAgenda);
       saveState(); render(); toast("Agenda dihapus.");
     });
   });
   document.querySelectorAll("[data-cycle-agenda]").forEach(btn => {
     btn.addEventListener("click", () => {
+      if (!canPerm("manageAgenda")) { toast("Hanya Ketua / Wakil / Sekretaris / Humas / Acara yang bisa mengubah status agenda."); return; }
       const a = (state.agenda || []).find(x => x.id === btn.dataset.cycleAgenda);
       if (!a) return;
       const order = ["Rencana", "Berjalan", "Selesai"];
@@ -2806,8 +2848,8 @@ function handleAmraMessage(raw) {
 
   // Agenda cepat
   if (lower.startsWith("agenda")) {
-    if (!canPerm("manageNotulen")) {
-      pushChat("bot", "Maaf, tambah *Agenda / Proker* khusus untuk **Sekretaris / Ketua / Wakil** 🔒");
+    if (!canPerm("manageAgenda")) {
+      pushChat("bot", "Maaf, tambah *Agenda / Proker* khusus untuk **Ketua / Wakil / Sekretaris / Humas / Acara** 🔒");
       return;
     }
     const content = raw.replace(/^agenda\s*/i, "").trim();
@@ -2824,7 +2866,7 @@ function handleAmraMessage(raw) {
       status: "Rencana",
     });
     saveState();
-    pushChat("bot", `Mantap! 📅 Agenda baru tercatat di **Notulen & Agenda → Agenda & Proker**:\n• *${content}* (Status: Rencana)`);
+    pushChat("bot", `Mantap! 📅 Agenda baru tercatat di menu **Agenda & Proker**:\n• *${content}* (Status: Rencana)`);
     return;
   }
 

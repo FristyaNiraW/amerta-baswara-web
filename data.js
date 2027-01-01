@@ -27,24 +27,24 @@ const DIVISIONS = [
 const ROLE_PROFILES = {
   "Ketua": {
     group: "BPH",
-    focus: "Pantau keseluruhan kas, iuran, perlengkapan, notulen, PDD, dan koordinasi seluruh divisi.",
+    focus: "Pantau keseluruhan kas, iuran, perlengkapan, notulen, agenda, PDD, dan koordinasi seluruh divisi.",
     defaultView: "dashboard",
-    allowedViews: ["dashboard", "kas", "iuran", "perlengkapan", "notulen", "pdd", "amra", "anggota", "settings"],
-    perms: { manageKas: true, manageIuran: true, managePerlengkapan: true, manageMembers: true, manageNotulen: true, managePdd: true },
+    allowedViews: ["dashboard", "kas", "iuran", "perlengkapan", "notulen", "agenda", "pdd", "amra", "anggota", "settings"],
+    perms: { manageKas: true, manageIuran: true, managePerlengkapan: true, manageMembers: true, manageNotulen: true, manageAgenda: true, managePdd: true },
   },
   "Wakil Ketua": {
     group: "BPH",
-    focus: "Koordinasi lintas divisi, monitoring progres proker, kas, notulen, PDD, & inventaris.",
+    focus: "Koordinasi lintas divisi, monitoring progres proker, kas, notulen, agenda, PDD, & inventaris.",
     defaultView: "dashboard",
-    allowedViews: ["dashboard", "kas", "iuran", "perlengkapan", "notulen", "pdd", "amra", "anggota", "settings"],
-    perms: { manageKas: true, manageIuran: true, managePerlengkapan: true, manageMembers: true, manageNotulen: true, managePdd: true },
+    allowedViews: ["dashboard", "kas", "iuran", "perlengkapan", "notulen", "agenda", "pdd", "amra", "anggota", "settings"],
+    perms: { manageKas: true, manageIuran: true, managePerlengkapan: true, manageMembers: true, manageNotulen: true, manageAgenda: true, managePdd: true },
   },
   "Sekretaris": {
     group: "BPH",
     focus: "Kelola notulen rapat, agenda proker, absensi harian, dan administrasi anggota.",
     defaultView: "notulen",
-    allowedViews: ["dashboard", "notulen", "perlengkapan", "amra", "anggota", "settings"],
-    perms: { manageKas: false, manageIuran: false, managePerlengkapan: false, manageMembers: true, manageNotulen: true, managePdd: false },
+    allowedViews: ["dashboard", "notulen", "agenda", "perlengkapan", "amra", "anggota", "settings"],
+    perms: { manageKas: false, manageIuran: false, managePerlengkapan: false, manageMembers: true, manageNotulen: true, manageAgenda: true, managePdd: false },
   },
   "Bendahara": {
     group: "BPH",
@@ -69,10 +69,10 @@ const ROLE_PROFILES = {
   },
   "Humas": {
     group: "Divisi",
-    focus: "Koordinasi pihak luar (Balai Desa/Pak RT) dan pantau barang pinjaman.",
+    focus: "Koordinasi pihak luar (Balai Desa/Pak RT), pantau agenda proker, dan barang pinjaman.",
     defaultView: "perlengkapan",
-    allowedViews: ["perlengkapan", "pdd", "amra", "anggota", "settings"],
-    perms: { manageKas: false, managePerlengkapan: false, manageMembers: false, managePdd: false },
+    allowedViews: ["agenda", "perlengkapan", "pdd", "amra", "anggota", "settings"],
+    perms: { manageKas: false, managePerlengkapan: false, manageMembers: false, manageAgenda: true, managePdd: false },
   },
   "PDD": {
     group: "Divisi",
@@ -83,10 +83,10 @@ const ROLE_PROFILES = {
   },
   "Acara": {
     group: "Divisi",
-    focus: "Pantau kebutuhan perlengkapan acara, request desain PDD, koordinasi tim, dan chat Amra.",
-    defaultView: "perlengkapan",
-    allowedViews: ["perlengkapan", "pdd", "amra", "anggota", "settings"],
-    perms: { manageKas: false, managePerlengkapan: false, manageMembers: false, managePdd: false },
+    focus: "Kelola agenda & proker, pantau perlengkapan acara, request desain PDD, dan koordinasi tim.",
+    defaultView: "agenda",
+    allowedViews: ["agenda", "perlengkapan", "pdd", "amra", "anggota", "settings"],
+    perms: { manageKas: false, managePerlengkapan: false, manageMembers: false, manageAgenda: true, managePdd: false },
   },
 };
 
