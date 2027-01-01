@@ -1917,7 +1917,8 @@ function bindViewEvents() {
       day.records[String(m.id)] = { status: "Hadir", note: prevNote };
     });
     day.updatedAt = new Date().toISOString();
-    saveState(); render(); toast(`Semua 14 anggota ditandai Hadir untuk "${day.title || formatDate(dDisplay)}"!`);
+    absenViewMode = "list";
+    saveState(); render(); toast(`Semua 14 anggota hadir — "${day.title || formatDate(dDisplay)}" tersimpan!`);
   });
   document.getElementById("btnAbsenResetDay")?.addEventListener("click", () => {
     if (!canPerm("manageNotulen")) { toast("Hanya Sekretaris / Ketua / Wakil yang bisa menghapus sesi absensi."); return; }
@@ -1933,9 +1934,18 @@ function bindViewEvents() {
       if (!canPerm("manageNotulen")) { toast("Hanya Sekretaris / Ketua / Wakil yang bisa mengisi absensi."); return; }
       const day = ensureAbsenDay(absenDate);
       const mid = String(btn.dataset.absenMember);
+      const wasComplete = state.members.length > 0 && state.members.every(m => Boolean(day.records[String(m.id)]?.status));
       const prevNote = day.records[mid]?.note || "";
       day.records[mid] = { status: btn.dataset.absenStatus, note: prevNote };
       day.updatedAt = new Date().toISOString();
+      const isNowComplete = state.members.length > 0 && state.members.every(m => Boolean(day.records[String(m.id)]?.status));
+      if (!wasComplete && isNowComplete) {
+        absenViewMode = "list";
+        saveState(); render();
+        const dDisplay = getAbsenDateOf(absenDate, day);
+        toast(`Absensi "${day.title || formatDate(dDisplay)}" selesai (14/14) & tersimpan!`);
+        return;
+      }
       saveState(); render();
     });
   });
