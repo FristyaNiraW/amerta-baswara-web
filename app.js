@@ -805,11 +805,21 @@ function downloadCSV(filename, headers, rows) {
 }
 
 function getAbsenCategoryOf(obj) {
-  return obj && obj.category === "sholat_mengaji" ? "sholat_mengaji" : "kegiatan";
+  if (obj && obj.category === "sholat_mengaji") return "sholat_mengaji";
+  if (obj && obj.category === "harian") return "harian";
+  return "kegiatan";
 }
 
 function getAbsenCategoryLabel(cat) {
-  return cat === "sholat_mengaji" ? "Sholat & Mengaji" : "Kegiatan";
+  if (cat === "sholat_mengaji") return "Sholat & Mengaji";
+  if (cat === "harian") return "Absen Harian";
+  return "Kegiatan";
+}
+
+function getAbsenCategoryBadgeClass(cat) {
+  if (cat === "sholat_mengaji") return "badge-green";
+  if (cat === "harian") return "badge-amber";
+  return "badge-blue";
 }
 
 function cloneAbsenDay(sessionKey) {
@@ -959,6 +969,7 @@ function renderNotulen() {
   const notulenList = state.notulen || [];
   const agendaList = state.agenda || [];
   const absenDates = getAbsenDates();
+  const harianCount = absenDates.filter(k => getAbsenCategoryOf(state.absensi[k]) === "harian").length;
   const sholatCount = absenDates.filter(k => getAbsenCategoryOf(state.absensi[k]) === "sholat_mengaji").length;
   const kegiatanCount = absenDates.filter(k => getAbsenCategoryOf(state.absensi[k]) === "kegiatan").length;
   const filteredAbsenDates = absenDates.filter(k => {
@@ -1064,6 +1075,7 @@ function renderNotulen() {
             </div>
             <div class="filter-group">
               <button type="button" class="chip ${absenFilterType === "all" ? "active" : ""}" data-absen-filter="all">Semua (${absenDates.length})</button>
+              <button type="button" class="chip ${absenFilterType === "harian" ? "active" : ""}" data-absen-filter="harian">Absen Harian (${harianCount})</button>
               <button type="button" class="chip ${absenFilterType === "sholat_mengaji" ? "active" : ""}" data-absen-filter="sholat_mengaji">Sholat &amp; Mengaji (${sholatCount})</button>
               <button type="button" class="chip ${absenFilterType === "kegiatan" ? "active" : ""}" data-absen-filter="kegiatan">Kegiatan (${kegiatanCount})</button>
             </div>
@@ -1088,7 +1100,7 @@ function renderNotulen() {
                   <div class="tx-row" data-open-absen="${esc(d)}" style="cursor:pointer;border:1px solid var(--border);border-radius:14px;padding:13px 16px;background:#fff;transition:border-color 0.15s,box-shadow 0.15s">
                     <div class="tx-info" style="flex:1">
                       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px">
-                        <span class="badge ${cat === "sholat_mengaji" ? "badge-green" : "badge-blue"}">${esc(catLabel)}</span>
+                        <span class="badge ${getAbsenCategoryBadgeClass(cat)}">${esc(catLabel)}</span>
                         <div class="tx-desc" style="font-size:14.5px;font-weight:700;color:var(--navy);white-space:normal">${esc(titleText)}</div>
                       </div>
                       <div class="tx-meta" style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
@@ -1160,6 +1172,7 @@ function renderNotulen() {
             <div style="display:flex;flex-direction:column;gap:4px">
               <label for="absenCategoryInput" style="font-size:11.5px;font-weight:700;color:var(--navy)">Jenis Absen</label>
               <select class="select" id="absenCategoryInput" ${!canEdit ? "disabled" : ""} style="width:auto;padding:7px 10px">
+                <option value="harian" ${dayCat === "harian" ? "selected" : ""}>Absen Harian</option>
                 <option value="sholat_mengaji" ${dayCat === "sholat_mengaji" ? "selected" : ""}>Sholat &amp; Mengaji</option>
                 <option value="kegiatan" ${dayCat === "kegiatan" ? "selected" : ""}>Kegiatan</option>
               </select>
@@ -1169,8 +1182,8 @@ function renderNotulen() {
               <input type="date" class="input" id="absenDateInput" value="${getAbsenDateOf(absenDate, day)}" ${!canEdit ? "disabled" : ""} style="width:auto;padding:7px 10px" />
             </div>
             <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:190px">
-              <label for="absenTitleInput" style="font-size:11.5px;font-weight:700;color:var(--navy)">${dayCat === "sholat_mengaji" ? "Keterangan Waktu / Jadwal" : "Nama Kegiatan"}</label>
-              <input type="text" class="input" id="absenTitleInput" value="${esc(day.title || "")}" placeholder="${dayCat === "sholat_mengaji" ? "Contoh: Sholat Subuh & Tadarus" : "Contoh: Rapat Proker / Sosialisasi"}" ${!canEdit ? "disabled" : ""} style="padding:7px 10px" />
+              <label for="absenTitleInput" style="font-size:11.5px;font-weight:700;color:var(--navy)">${dayCat === "sholat_mengaji" ? "Keterangan Waktu / Jadwal" : dayCat === "harian" ? "Keterangan Harian" : "Nama Kegiatan"}</label>
+              <input type="text" class="input" id="absenTitleInput" value="${esc(day.title || "")}" placeholder="${dayCat === "sholat_mengaji" ? "Contoh: Sholat Subuh & Tadarus" : dayCat === "harian" ? "Contoh: Absen Harian Posko" : "Contoh: Rapat Proker / Sosialisasi"}" ${!canEdit ? "disabled" : ""} style="padding:7px 10px" />
             </div>
           </div>
           ${canEdit ? `<button class="btn btn-navy btn-sm" id="btnAbsenAllHadir">✓ Tandai Semua Hadir</button>` : `<span class="badge badge-navy">Mode Lihat (Read-only)</span>`}
@@ -1965,6 +1978,7 @@ function bindViewEvents() {
         <div class="form-group">
           <label>Jenis Absen</label>
           <select class="select" name="category" id="newAbsenCategory">
+            <option value="harian">Absen Harian</option>
             <option value="sholat_mengaji">Sholat &amp; Mengaji</option>
             <option value="kegiatan">Kegiatan</option>
           </select>
@@ -1974,9 +1988,9 @@ function bindViewEvents() {
           <input class="input" type="date" name="date" value="${todayStr(0)}" required />
         </div>
         <div class="form-group">
-          <label id="newAbsenTitleLabel">Keterangan Waktu / Jadwal</label>
-          <input class="input" type="text" name="title" id="newAbsenTitleInput" placeholder="Contoh: Sholat Subuh & Tadarus" required autofocus />
-          <div id="newAbsenQuickWrap" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+          <label id="newAbsenTitleLabel">Keterangan Harian</label>
+          <input class="input" type="text" name="title" id="newAbsenTitleInput" placeholder="Contoh: Absen Harian Posko" value="Absen Harian Posko" required autofocus />
+          <div id="newAbsenQuickWrap" style="display:none;gap:6px;flex-wrap:wrap;margin-top:8px">
             <button type="button" class="chip" data-quick-title="Sholat Subuh & Tadarus">Subuh &amp; Tadarus</button>
             <button type="button" class="chip" data-quick-title="Sholat Maghrib & Mengaji">Maghrib &amp; Mengaji</button>
             <button type="button" class="chip" data-quick-title="Sholat Berjamaah & Mengaji">Sholat &amp; Mengaji</button>
@@ -1993,11 +2007,13 @@ function bindViewEvents() {
     const inpEl = document.getElementById("newAbsenTitleInput");
     const quickEl = document.getElementById("newAbsenQuickWrap");
     catEl?.addEventListener("change", () => {
-      const isSholat = catEl.value === "sholat_mengaji";
-      lblEl.textContent = isSholat ? "Keterangan Waktu / Jadwal" : "Nama Kegiatan";
-      inpEl.placeholder = isSholat ? "Contoh: Sholat Subuh & Tadarus" : "Contoh: Rapat Proker / Sosialisasi PHBS";
+      const val = catEl.value;
+      const isSholat = val === "sholat_mengaji";
+      const isHarian = val === "harian";
+      lblEl.textContent = isSholat ? "Keterangan Waktu / Jadwal" : isHarian ? "Keterangan Harian" : "Nama Kegiatan";
+      inpEl.placeholder = isSholat ? "Contoh: Sholat Subuh & Tadarus" : isHarian ? "Contoh: Absen Harian Posko" : "Contoh: Rapat Proker / Sosialisasi PHBS";
       quickEl.style.display = isSholat ? "flex" : "none";
-      inpEl.value = "";
+      inpEl.value = isHarian ? "Absen Harian Posko" : "";
       inpEl.focus();
     });
     document.querySelectorAll("[data-quick-title]").forEach(btn => {

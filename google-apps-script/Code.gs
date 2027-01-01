@@ -523,7 +523,8 @@ function buildAbsensiPerSessionSheet(ss, cfg) {
     const dayObj = cfg.absObj[sessionKey] || {};
     const dateDisplay = getAbsenDateOf(sessionKey, dayObj) || sessionKey;
     const isSholat = dayObj.category === "sholat_mengaji";
-    const jenisLabel = isSholat ? "Sholat & Mengaji" : "Kegiatan";
+    const isHarian = dayObj.category === "harian";
+    const jenisLabel = isSholat ? "Sholat & Mengaji" : isHarian ? "Absen Harian" : "Kegiatan";
     const title = (dayObj.title || "").trim() || jenisLabel;
     const rec = dayObj.records || {};
 
@@ -541,6 +542,10 @@ function buildAbsensiPerSessionSheet(ss, cfg) {
       if (isSholat) {
         bgs[1] = "#ECFDF5";
         fgs[1] = "#065F46";
+        wts[1] = "bold";
+      } else if (isHarian) {
+        bgs[1] = "#FEF3C7";
+        fgs[1] = "#92400E";
         wts[1] = "bold";
       } else {
         bgs[1] = "#EFF6FF";
