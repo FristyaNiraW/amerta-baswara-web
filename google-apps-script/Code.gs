@@ -263,12 +263,14 @@ function writeReadableSheets(data) {
   });
 
   // -------------------------------------------------------------------------
-  // 8. Hapus sheet "Rekap Absensi" sementara jika ada
+  // 8. Hapus sheet bawaan kosong ("Sheet1") & "Rekap Absensi" sementara jika ada
   // -------------------------------------------------------------------------
-  const oldRekap = ss.getSheetByName("Rekap Absensi");
-  if (oldRekap && ss.getSheets().length > 1) {
-    ss.deleteSheet(oldRekap);
-  }
+  ["Sheet1", "Sheet 1", "Lembar1", "Rekap Absensi"].forEach(name => {
+    const s = ss.getSheetByName(name);
+    if (s && ss.getSheets().length > 1) {
+      ss.deleteSheet(s);
+    }
+  });
 }
 
 function buildStyledSheet(ss, cfg) {
