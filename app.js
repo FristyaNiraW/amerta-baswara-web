@@ -331,16 +331,31 @@ async function pushToGoogleSheets() {
   localStorage.setItem(AMERTA_CONFIG.storageKey, JSON.stringify(state));
 }
 
-async function pullFromGoogleSheets() {
-  const url = state.settings.sheetsUrl.trim();
+let isPullingSheets = false;
+
+async function pullFromGoogleSheets(silent = false) {
+  const url = (state.settings.sheetsUrl || "").trim();
   if (!url) {
-    toast("Isi URL Web App Google Sheets dulu di Pengaturan.");
+    if (!silent) toast("Isi URL Web App Google Sheets dulu di Pengaturan.");
     return;
   }
+  if (isPullingSheets) return;
+  if (silent && absenDirty) return; // Jangan ganggu draft absen yang sedang diisi
+  isPullingSheets = true;
   try {
-    const res = await fetch(`${url}?action=get_all`);
+    const res = await fetch(`${url}?action=get_all&t=${Date.now()}`, { cache: "no-store" });
     const json = await res.json();
     if (json && json.data) {
+      const prevSnapshot = JSON.stringify({
+        t: state.transactions.length,
+        p: state.iuranPools,
+        i: state.inventory.length,
+        l: state.loans,
+        ta: state.talangan,
+        n: state.notulen,
+        ag: state.agenda,
+        ab: state.absensi,
+      });
       if (Array.isArray(json.data.transactions)) state.transactions = json.data.transactions;
       if (Array.isArray(json.data.iuranPools)) state.iuranPools = json.data.iuranPools;
       if (Array.isArray(json.data.inventory)) state.inventory = json.data.inventory;
@@ -349,16 +364,32 @@ async function pullFromGoogleSheets() {
       if (Array.isArray(json.data.notulen)) state.notulen = json.data.notulen;
       if (Array.isArray(json.data.agenda)) state.agenda = json.data.agenda;
       if (json.data.absensi && typeof json.data.absensi === "object") state.absensi = json.data.absensi;
-      if (Array.isArray(json.data.members)) state.members = json.data.members;
+      if (Array.isArray(json.data.members) && json.data.members.length > 0) {
+        state.members = json.data.members.map(m => ({ ...m, pin: m.pin || "1234" }));
+      }
+      const nextSnapshot = JSON.stringify({
+        t: state.transactions.length,
+        p: state.iuranPools,
+        i: state.inventory.length,
+        l: state.loans,
+        ta: state.talangan,
+        n: state.notulen,
+        ag: state.agenda,
+        ab: state.absensi,
+      });
       state.settings.lastSync = new Date().toISOString();
       saveState(false);
-      render();
-      toast("Data berhasil ditarik dari Google Sheets!");
-    } else {
+      if (!silent || prevSnapshot !== nextSnapshot) {
+        if (!absenDirty) render();
+      }
+      if (!silent) toast("Data berhasil ditarik dari Google Sheets!");
+    } else if (!silent) {
       toast("Sheet masih kosong. Kirim data lokal dulu (Push).");
     }
   } catch (e) {
-    toast("Gagal menarik data. Pastikan deployment Apps Script = Anyone.");
+    if (!silent) toast("Gagal menarik data. Pastikan deployment Apps Script = Anyone.");
+  } finally {
+    isPullingSheets = false;
   }
 }
 
@@ -2866,6 +2897,10 @@ function enterApp() {
   updateSyncIndicator();
   const prof = getRoleProfile(currentUser.divisi);
   setView(prof.defaultView || "dashboard");
+  // Otomatis tarik data terbaru dari Google Sheets saat masuk portal
+  if (state.settings.sheetsUrl) {
+    pullFromGoogleSheets(true);
+  }
 }
 
 /* =========================================================================
@@ -2903,6 +2938,18 @@ function init() {
     document.getElementById("loginScreen").classList.remove("hidden");
     document.getElementById("appShell").classList.add("hidden");
   }
+
+  // Auto-sync di background saat tab kembali aktif & tiap 25 detik
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && currentUser && state.settings.sheetsUrl) {
+      pullFromGoogleSheets(true);
+    }
+  });
+  setInterval(() => {
+    if (!document.hidden && currentUser && state.settings.sheetsUrl) {
+      pullFromGoogleSheets(true);
+    }
+  }, 25000);
 }
 
 document.addEventListener("DOMContentLoaded", init);
