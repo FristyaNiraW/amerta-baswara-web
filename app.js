@@ -650,7 +650,7 @@ function renderDashboard() {
       <div class="stat-card">
         <div class="stat-label">Publikasi &amp; PDD <span class="badge badge-green">${articleCount + docCount}</span></div>
         <div class="stat-value">${kontenTayang}/${kontenCount}</div>
-        <div class="stat-meta">Artikel ${articleCount} · Dok ${docCount} · Notulen ${notulenCount} · Req ${openReqCount}</div>
+        <div class="stat-meta">Artikel ${articleCount} · Dok ${docCount} · Notulen ${notulenCount}</div>
       </div>
     </section>
 
@@ -749,7 +749,7 @@ function renderDashboard() {
           </div>
           ${canAccessView("pdd") ? `<button class="btn btn-outline btn-sm" data-goto="pdd">Buka PDD</button>` : ""}
         </div>
-        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
           <div style="padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--border)">
             <div style="font-size:11.5px;color:var(--muted);font-weight:700">Notulen Rapat</div>
             <div style="font-size:20px;font-weight:800;color:var(--navy)">${notulenCount}</div>
@@ -761,10 +761,6 @@ function renderDashboard() {
           <div style="padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--border)">
             <div style="font-size:11.5px;color:var(--muted);font-weight:700">Dokumentasi Web</div>
             <div style="font-size:20px;font-weight:800;color:var(--green)">${docCount}</div>
-          </div>
-          <div style="padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--border)">
-            <div style="font-size:11.5px;color:var(--muted);font-weight:700">Request Desain Aktif</div>
-            <div style="font-size:20px;font-weight:800;color:var(--amber)">${openReqCount}</div>
           </div>
         </div>
       </div>
