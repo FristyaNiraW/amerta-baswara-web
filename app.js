@@ -53,6 +53,7 @@ let absenFilterType = "all"; // all | sholat_mengaji | kegiatan
 let absenDraft = null; // draft objek sesi saat sedang diisi/diedit
 let absenDirty = false; // penanda ada perubahan belum di-save
 let laporanFilterDiv = "ALL"; // filter divisi pada laporan harian
+let laporanRecapDate = todayStr(0); // tanggal rekap status upload harian
 let activePoolId = state.iuranPools[0]?.id || "";
 let pendingChatClarify = null;
 
@@ -1461,12 +1462,13 @@ function exportLaporanCSV() {
 function renderLaporan() {
   const allReports = state.laporanHarian || [];
   const todayIso = todayStr(0);
+  const recapDate = laporanRecapDate || todayIso;
+  const reportsOnRecapDate = allReports.filter(l => l.date === recapDate);
   const todayCount = allReports.filter(l => l.date === todayIso).length;
-  const activeDivs = new Set(allReports.map(l => l.divisi).filter(Boolean)).size;
+  const uploadedDivsOnDate = new Set(reportsOnRecapDate.map(l => l.divisi).filter(Boolean));
   const filtered = laporanFilterDiv === "ALL"
     ? allReports
     : allReports.filter(l => l.divisi === laporanFilterDiv);
-  const isBphAdmin = currentUser && ["Ketua", "Wakil Ketua", "Sekretaris"].includes(currentUser.divisi);
 
   return `
     <div class="stats-grid" style="margin-bottom:16px">
@@ -1481,11 +1483,42 @@ function renderLaporan() {
         <div class="stat-note">${formatDate(todayIso)}</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Divisi Melapor</div>
-        <div class="stat-value" style="color:var(--navy)">${activeDivs}/${DIVISIONS.length}</div>
-        <div class="stat-note">divisi aktif tercatat</div>
+        <div class="stat-label">Sudah Upload (${formatDate(recapDate)})</div>
+        <div class="stat-value" style="color:var(--navy)">${uploadedDivsOnDate.size}/${DIVISIONS.length}</div>
+        <div class="stat-note">${DIVISIONS.length - uploadedDivsOnDate.size} divisi belum upload</div>
       </div>
     </div>
+
+    <section class="card" style="margin-bottom:16px">
+      <div class="toolbar" style="margin-bottom:12px">
+        <div>
+          <h3 style="font-size:15px;font-weight:800;color:var(--navy)">Rekap Status Upload Harian</h3>
+          <p style="font-size:12px;color:var(--muted)">Cek divisi mana saja yang sudah atau belum upload laporan pada tanggal terpilih. Klik divisi untuk melihat laporannya.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <label for="laporanRecapDateInput" style="font-size:12px;font-weight:700;color:var(--navy)">Tanggal:</label>
+          <input type="date" class="input" id="laporanRecapDateInput" value="${esc(recapDate)}" style="width:auto;padding:6px 10px" />
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px">
+        ${DIVISIONS.map(d => {
+          const divReports = reportsOnRecapDate.filter(l => l.divisi === d);
+          const isDone = divReports.length > 0;
+          const authors = [...new Set(divReports.map(l => l.author).filter(Boolean))].join(", ");
+          return `
+            <button type="button" data-laporan-div="${esc(d)}" style="text-align:left;cursor:pointer;padding:11px 12px;border-radius:12px;border:1px solid ${isDone ? "#a7f3d0" : "#fecaca"};background:${isDone ? "#ecfdf5" : "#fef2f2"};display:flex;flex-direction:column;gap:5px;transition:transform 0.12s">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                <strong style="font-size:13px;color:var(--navy)">${esc(d)}</strong>
+                <span class="badge ${isDone ? "badge-green" : "badge-red"}" style="font-size:10.5px">${isDone ? "Sudah" : "Belum"}</span>
+              </div>
+              <div style="font-size:11.5px;color:${isDone ? "#065f46" : "#991b1b"}">
+                ${isDone ? `${divReports.length} laporan${authors ? ` · ${esc(authors)}` : ""}` : "Belum upload laporan"}
+              </div>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    </section>
 
     <section class="card">
       <div class="toolbar">
@@ -1498,14 +1531,14 @@ function renderLaporan() {
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="btn btn-outline btn-sm" id="btnExportLaporanCSV">${ICONS.download} CSV</button>
-          <button type="button" class="btn btn-navy btn-sm" id="btnAddLaporan">${ICONS.plus} Tulis Laporan</button>
+          <button type="button" class="btn btn-navy btn-sm" id="btnAddLaporan">${ICONS.plus} Tulis Laporan (${esc(currentUser?.divisi || "Divisi")})</button>
         </div>
       </div>
 
       ${filtered.length ? `
         <div class="tx-list">
           ${filtered.map(l => {
-            const canDel = isBphAdmin || (currentUser && (l.author === currentUser.name || l.divisi === currentUser.divisi));
+            const canDel = Boolean(currentUser && (l.author === currentUser.name || l.divisi === currentUser.divisi));
             return `
               <div class="tx-row" style="align-items:flex-start">
                 <div class="tx-info" style="flex:1">
@@ -1533,20 +1566,17 @@ function renderLaporan() {
 }
 
 function openAddLaporanModal() {
-  const isBphAdmin = currentUser && ["Ketua", "Wakil Ketua", "Sekretaris"].includes(currentUser.divisi);
   const myDiv = currentUser?.divisi || "Acara";
-  openModal("Tulis Laporan Harian Divisi", `
+  openModal(`Tulis Laporan Harian — ${myDiv}`, `
     <form id="laporanForm">
       <div class="form-grid">
         <div class="form-group">
-          <label>Divisi</label>
-          <select class="select" name="divisi" ${!isBphAdmin ? "disabled" : ""}>
-            ${DIVISIONS.map(d => `<option value="${esc(d)}" ${d === myDiv ? "selected" : ""}>${esc(d)}</option>`).join("")}
-          </select>
+          <label>Divisi (otomatis sesuai akun)</label>
+          <input class="input" type="text" value="${esc(myDiv)}" disabled style="background:#f1f5f9;font-weight:700;color:var(--navy)" />
         </div>
         <div class="form-group">
           <label>Tanggal</label>
-          <input class="input" type="date" name="date" value="${todayStr(0)}" required />
+          <input class="input" type="date" name="date" value="${esc(laporanRecapDate || todayStr(0))}" required />
         </div>
       </div>
       <div class="form-group">
@@ -1575,7 +1605,7 @@ function openAddLaporanModal() {
     e.preventDefault();
     const fd = new FormData(e.target);
     if (!Array.isArray(state.laporanHarian)) state.laporanHarian = [];
-    const divVal = isBphAdmin ? String(fd.get("divisi") || myDiv) : myDiv;
+    const divVal = myDiv;
     state.laporanHarian.unshift({
       id: "lap-" + Date.now(),
       date: String(fd.get("date") || todayStr(0)),
@@ -2476,6 +2506,11 @@ function bindViewEvents() {
   document.getElementById("btnAddAgenda")?.addEventListener("click", openAddAgendaModal);
   document.getElementById("btnAddLaporan")?.addEventListener("click", openAddLaporanModal);
   document.getElementById("btnExportLaporanCSV")?.addEventListener("click", exportLaporanCSV);
+  document.getElementById("laporanRecapDateInput")?.addEventListener("change", e => {
+    if (!e.target.value) return;
+    laporanRecapDate = e.target.value;
+    render();
+  });
   document.querySelectorAll("[data-laporan-div]").forEach(btn => {
     btn.addEventListener("click", () => {
       laporanFilterDiv = btn.dataset.laporanDiv;
@@ -2495,9 +2530,8 @@ function bindViewEvents() {
     btn.addEventListener("click", () => {
       const l = (state.laporanHarian || []).find(x => x.id === btn.dataset.delLaporan);
       if (!l) return;
-      const isBphAdmin = currentUser && ["Ketua", "Wakil Ketua", "Sekretaris"].includes(currentUser.divisi);
       const isOwner = currentUser && (l.author === currentUser.name || l.divisi === currentUser.divisi);
-      if (!isBphAdmin && !isOwner) { toast("Hanya pembuat, divisinya, atau BPH inti yang dapat menghapus laporan ini."); return; }
+      if (!isOwner) { toast("Kamu hanya dapat menghapus laporan harian divisimu sendiri."); return; }
       if (!confirm(`Hapus laporan "${l.title}"?`)) return;
       state.laporanHarian = (state.laporanHarian || []).filter(x => x.id !== btn.dataset.delLaporan);
       saveState(); render(); toast("Laporan harian dihapus.");
