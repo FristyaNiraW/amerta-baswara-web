@@ -2295,12 +2295,18 @@ function renderAnggota() {
       }).join("")}
 
       <article class="member-card special">
-        <div class="member-card-top">
-          <div class="member-avatar">✦</div>
-          <span class="member-num">#15 · AI</span>
+        <div class="member-card-top" style="align-items:center;gap:12px">
+          <div class="chibi-avatar-wrap" style="width:68px;height:68px;background:#fffdf5">
+            <div class="chibi-avatar-crop" style="background:#fffdf5">
+              <img class="chibi-avatar-img" src="assets/amra-mascot.jpg" alt="Maskot Amra" loading="lazy" />
+            </div>
+          </div>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+            <div style="font-size:16px;font-weight:800;color:#fff;line-height:1.2">${esc(state.settings.botName || "Amra")}</div>
+            <span class="member-num" style="align-self:flex-start">#15 · AI</span>
+          </div>
         </div>
         <div class="member-card-body">
-          <div class="member-name">${esc(state.settings.botName || "Amra")}</div>
           <div class="member-div" style="color:#8c7000">Asisten Kas &amp; Perlengkapan</div>
           <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Aktif 24/7 · Jatah makan Rp0</div>
           <button class="btn btn-gold btn-sm" style="margin-top:12px;width:100%" data-goto="amra">Ajak Chat</button>
