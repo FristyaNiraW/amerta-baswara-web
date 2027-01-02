@@ -807,8 +807,12 @@ function downloadCSV(filename, headers, rows) {
   a.click();
 }
 
+function isSholatMengajiTitle(title) {
+  return /(?:^|[^a-z])(sholat|salat|mengaji|ngaji|tadarus)(?:$|[^a-z])/i.test(String(title || ""));
+}
+
 function getAbsenCategoryOf(obj) {
-  if (obj && obj.category === "sholat_mengaji") return "sholat_mengaji";
+  if (obj && (obj.category === "sholat_mengaji" || isSholatMengajiTitle(obj.title))) return "sholat_mengaji";
   if (obj && obj.category === "harian") return "harian";
   return "kegiatan";
 }
@@ -2134,9 +2138,10 @@ function bindViewEvents() {
     document.getElementById("newAbsenForm")?.addEventListener("submit", e => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const category = String(fd.get("category") || "kegiatan");
+      const rawCategory = String(fd.get("category") || "kegiatan");
       const d = String(fd.get("date") || todayStr(0));
-      const title = String(fd.get("title") || "").trim() || getAbsenCategoryLabel(category);
+      const title = String(fd.get("title") || "").trim() || getAbsenCategoryLabel(rawCategory);
+      const category = isSholatMengajiTitle(title) ? "sholat_mengaji" : rawCategory;
       const sessionKey = `${d}_${Date.now()}`;
       absenDate = sessionKey;
       absenDraft = {
@@ -2192,6 +2197,11 @@ function bindViewEvents() {
     if (!canPerm("manageNotulen")) return;
     if (!absenDraft) absenDraft = cloneAbsenDay(absenDate);
     absenDraft.title = e.target.value;
+    if (isSholatMengajiTitle(absenDraft.title) && absenDraft.category !== "sholat_mengaji") {
+      absenDraft.category = "sholat_mengaji";
+      const sel = document.getElementById("absenCategoryInput");
+      if (sel) sel.value = "sholat_mengaji";
+    }
     absenDirty = true;
   });
   document.querySelectorAll("[data-del-absen-date]").forEach(btn => {

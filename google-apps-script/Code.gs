@@ -532,7 +532,7 @@ function buildAbsensiPerSessionSheet(ss, cfg) {
   cfg.dates.forEach((sessionKey, sIdx) => {
     const dayObj = cfg.absObj[sessionKey] || {};
     const dateDisplay = getAbsenDateOf(sessionKey, dayObj) || sessionKey;
-    const isSholat = dayObj.category === "sholat_mengaji";
+    const isSholat = dayObj.category === "sholat_mengaji" || isSholatMengajiTitle(dayObj.title);
     const isHarian = dayObj.category === "harian";
     const jenisLabel = isSholat ? "Sholat & Mengaji" : isHarian ? "Absen Harian" : "Kegiatan";
     const title = (dayObj.title || "").trim() || jenisLabel;
@@ -602,6 +602,10 @@ function buildAbsensiPerSessionSheet(ss, cfg) {
   }
 }
 
+function isSholatMengajiTitle(title) {
+  return /(?:^|[^a-z])(sholat|salat|mengaji|ngaji|tadarus)(?:$|[^a-z])/i.test(String(title || ""));
+}
+
 function buildRekapAbsensiSheet(ss, cfg) {
   const sheet = getOrCreateSheet(ss, cfg.name);
   const headers = [
@@ -658,7 +662,7 @@ function buildRekapAbsensiSheet(ss, cfg) {
     };
     cfg.sessionKeys.forEach(k => {
       const obj = cfg.absObj[k] || {};
-      const cat = obj.category === "sholat_mengaji" ? "sholat_mengaji" : (obj.category === "harian" ? "harian" : "kegiatan");
+      const cat = (obj.category === "sholat_mengaji" || isSholatMengajiTitle(obj.title)) ? "sholat_mengaji" : (obj.category === "harian" ? "harian" : "kegiatan");
       const st = obj.records && obj.records[String(m.id)] ? obj.records[String(m.id)].status : "";
       if (st === "Hadir") stat[cat].h++;
       else if (st === "Izin") stat[cat].i++;
