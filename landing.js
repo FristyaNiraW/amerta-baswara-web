@@ -413,9 +413,72 @@ Cek kartu ID Card lengkapnya di bagian <a href="#tim">Tim KKM →</a>`,
         if (json && json.data && Array.isArray(json.data.articles) && json.data.articles.length > 0) {
           renderPublicArticles(json.data.articles);
         }
+        if (json && json.data && Array.isArray(json.data.pddDocs) && json.data.pddDocs.length > 0) {
+          renderPublicDocs(json.data.pddDocs);
+        }
       } catch {}
     }
   }
 
+  // Public Documentation Gallery (uploaded from PDD & Media)
+  const docsGrid = document.getElementById("publicDocsGrid");
+  let publicDocs = [];
+
+  function openPublicDoc(idx) {
+    const doc = publicDocs[idx];
+    if (!doc || !articleModal || !articleModalBody) return;
+    articleModalBody.innerHTML = `
+      <img class="article-modal-cover" src="${escHtml(doc.image)}" alt="${escHtml(doc.caption || "Dokumentasi")}" style="max-height:70vh;object-fit:contain;background:#0f172a" />
+      <div class="article-modal-meta">
+        <span class="article-badge">Dokumentasi PDD</span>
+        <span class="article-date">${formatArticleDate(doc.date)}</span>
+        <span class="article-author">Oleh ${escHtml(doc.uploader || "PDD KKM-39")}</span>
+      </div>
+      <div class="article-modal-content" style="margin-top:10px">${escHtml(doc.caption || "")}</div>
+    `;
+    articleModal.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function renderPublicDocs(list) {
+    if (!docsGrid) return;
+    publicDocs = Array.isArray(list) ? list : [];
+    if (!publicDocs.length) {
+      docsGrid.innerHTML = `<div class="articles-empty">Belum ada foto dokumentasi yang di-upload oleh Divisi PDD.</div>`;
+      return;
+    }
+    docsGrid.innerHTML = publicDocs.map((doc, idx) => `
+      <figure class="doc-card" data-open-doc="${idx}">
+        <div class="doc-img-wrap">
+          <img src="${escHtml(doc.image)}" alt="${escHtml(doc.caption || "Dokumentasi KKM-39")}" loading="lazy" />
+        </div>
+        <figcaption class="doc-body">
+          <div class="doc-meta">
+            <span class="doc-date">📅 ${formatArticleDate(doc.date)}</span>
+            <span class="doc-uploader">${escHtml(doc.uploader || "PDD")}</span>
+          </div>
+          <p class="doc-caption">${escHtml(doc.caption || "")}</p>
+        </figcaption>
+      </figure>
+    `).join("");
+    docsGrid.querySelectorAll("[data-open-doc]").forEach(el => {
+      el.addEventListener("click", () => openPublicDoc(Number(el.dataset.openDoc)));
+    });
+  }
+
+  function loadLocalDocs() {
+    if (!docsGrid || typeof AMERTA_CONFIG === "undefined") return;
+    let localDocs = [];
+    try {
+      const raw = localStorage.getItem(AMERTA_CONFIG.storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.pddDocs)) localDocs = parsed.pddDocs;
+      }
+    } catch {}
+    renderPublicDocs(localDocs);
+  }
+
+  loadLocalDocs();
   loadPublicArticles();
 })();

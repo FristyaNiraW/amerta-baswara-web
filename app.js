@@ -75,6 +75,7 @@ function loadState() {
       if (!merged.absensi || typeof merged.absensi !== "object") merged.absensi = {};
       if (!Array.isArray(merged.pddContent)) merged.pddContent = [];
       if (!Array.isArray(merged.pddRequests)) merged.pddRequests = [];
+      if (!Array.isArray(merged.pddDocs)) merged.pddDocs = [];
       if (!Array.isArray(merged.pddAssets) || !merged.pddAssets.length) merged.pddAssets = getDefaultState().pddAssets;
       return merged;
     }
@@ -328,6 +329,7 @@ async function pushToGoogleSheets() {
       agenda: state.agenda || [],
       laporanHarian: state.laporanHarian || [],
       articles: state.articles || [],
+      pddDocs: state.pddDocs || [],
       absensi: state.absensi || {},
       members: state.members,
     },
@@ -367,6 +369,7 @@ async function pullFromGoogleSheets(silent = false) {
         ag: state.agenda,
         lh: state.laporanHarian,
         ar: state.articles,
+        pd: state.pddDocs,
         ab: state.absensi,
       });
       if (Array.isArray(json.data.transactions)) state.transactions = json.data.transactions;
@@ -378,6 +381,7 @@ async function pullFromGoogleSheets(silent = false) {
       if (Array.isArray(json.data.agenda)) state.agenda = json.data.agenda;
       if (Array.isArray(json.data.laporanHarian)) state.laporanHarian = json.data.laporanHarian;
       if (Array.isArray(json.data.articles)) state.articles = json.data.articles;
+      if (Array.isArray(json.data.pddDocs)) state.pddDocs = json.data.pddDocs;
       if (json.data.absensi && typeof json.data.absensi === "object") state.absensi = json.data.absensi;
       if (Array.isArray(json.data.members) && json.data.members.length > 0) {
         state.members = json.data.members.map(m => ({ ...m, pin: m.pin || "1234" }));
@@ -392,6 +396,7 @@ async function pullFromGoogleSheets(silent = false) {
         ag: state.agenda,
         lh: state.laporanHarian,
         ar: state.articles,
+        pd: state.pddDocs,
         ab: state.absensi,
       });
       state.settings.lastSync = new Date().toISOString();
@@ -1724,6 +1729,7 @@ function renderPdd() {
   const konten = state.pddContent || [];
   const aset = state.pddAssets || [];
   const reqs = state.pddRequests || [];
+  const docs = state.pddDocs || [];
   const published = konten.filter(k => k.status === "Tayang").length;
   const openReqs = reqs.filter(r => r.status !== "Selesai").length;
 
@@ -1767,6 +1773,7 @@ function renderPdd() {
 
     <div class="tabs" style="margin:18px 0 14px">
       <button class="tab-btn ${pddTab === "konten" ? "active" : ""}" data-pdd-tab="konten">📅 Kalender Konten (${konten.length})</button>
+      <button class="tab-btn ${pddTab === "dokumentasi" ? "active" : ""}" data-pdd-tab="dokumentasi">📸 Dokumentasi Web (${docs.length})</button>
       <button class="tab-btn ${pddTab === "aset" ? "active" : ""}" data-pdd-tab="aset">🗂️ Bank Aset &amp; Drive (${aset.length})</button>
       <button class="tab-btn ${pddTab === "request" ? "active" : ""}" data-pdd-tab="request">🎨 Request Desain (${openReqs})</button>
     </div>
@@ -1879,7 +1886,107 @@ function renderPdd() {
         ` : `<div class="empty-state">Belum ada request desain masuk. Klik <strong>Ajukan Request</strong> untuk minta poster, banner, atau liputan ke PDD!</div>`}
       </section>
     ` : ""}
+
+    ${pddTab === "dokumentasi" ? `
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3>Dokumentasi Publik Website</h3>
+            <p class="muted" style="font-size:12.5px">Upload foto dokumentasi beserta caption &amp; tanggal. Otomatis tampil di halaman utama profil (<code>index.html#dokumentasi</code>).</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a href="index.html#dokumentasi" target="_blank" rel="noopener" class="btn btn-outline btn-sm">${ICONS.external} Lihat di Profil</a>
+            ${canManage ? `<button class="btn btn-navy btn-sm" id="btnAddPddDoc">${ICONS.plus}<span>Upload Dokumentasi</span></button>` : ""}
+          </div>
+        </div>
+        ${docs.length ? `
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px">
+            ${docs.map(doc => `
+              <article style="border:1px solid var(--border);border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column">
+                <img src="${esc(doc.image)}" alt="${esc(doc.caption || "Dokumentasi")}" style="width:100%;height:175px;object-fit:cover;display:block" />
+                <div style="padding:12px;display:flex;flex-direction:column;gap:6px;flex:1">
+                  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                    <span class="badge badge-amber">${formatDate(doc.date)}</span>
+                    <span style="font-size:11.5px;color:var(--muted)">oleh <strong>${esc(doc.uploader || "PDD")}</strong></span>
+                  </div>
+                  <div style="font-size:13px;color:var(--text);line-height:1.5;flex:1">${esc(doc.caption)}</div>
+                  ${canManage ? `
+                    <div style="display:flex;justify-content:flex-end;padding-top:6px;border-top:1px solid var(--border)">
+                      <button type="button" class="icon-btn" data-del-doc="${esc(doc.id)}" title="Hapus dokumentasi">${ICONS.trash}</button>
+                    </div>
+                  ` : ""}
+                </div>
+              </article>
+            `).join("")}
+          </div>
+        ` : `<div class="empty-state">Belum ada dokumentasi yang di-upload. ${canManage ? "Klik <strong>+ Upload Dokumentasi</strong> untuk mulai menampilkan galeri kegiatan di halaman profil!" : "Tim PDD belum meng-upload dokumentasi."}</div>`}
+      </section>
+    ` : ""}
   `;
+}
+
+function openAddPddDocModal() {
+  if (!canPerm("managePdd")) {
+    toast("Hanya divisi PDD, Ketua, atau Wakil Ketua yang dapat meng-upload dokumentasi.");
+    return;
+  }
+  openModal("Upload Dokumentasi ke Profil Website", `
+    <form id="formAddPddDoc">
+      <div class="form-group">
+        <label>Foto Dokumentasi (Upload File atau URL)</label>
+        <input class="input" type="file" accept="image/*" id="pddDocFile" style="margin-bottom:6px" />
+        <input class="input" name="imageUrl" placeholder="Atau tempel URL gambar (https://...)" />
+        <div id="pddDocPreview" style="margin-top:8px"></div>
+      </div>
+      <div class="form-group">
+        <label>Tanggal Upload</label>
+        <input class="input" type="date" name="date" value="${todayStr(0)}" required />
+      </div>
+      <div class="form-group">
+        <label>Caption Dokumentasi</label>
+        <textarea class="textarea" name="caption" rows="3" placeholder="Tulis caption kegiatan, lokasi, atau momen yang diabadikan..." required></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+        <button type="submit" class="btn btn-navy">Upload &amp; Tampilkan di Profil</button>
+      </div>
+    </form>
+  `);
+
+  let imageData = "";
+  document.getElementById("pddDocFile")?.addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    compressImage(file, dataUrl => {
+      imageData = dataUrl;
+      const wrap = document.getElementById("pddDocPreview");
+      if (wrap) wrap.innerHTML = `<img src="${dataUrl}" style="max-height:160px;border-radius:10px;border:1px solid var(--border)" alt="Preview" />`;
+    });
+  });
+
+  document.getElementById("formAddPddDoc")?.addEventListener("submit", e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const urlVal = String(fd.get("imageUrl") || "").trim();
+    const finalImg = urlVal || imageData;
+    if (!finalImg) {
+      toast("Pilih file foto atau isi URL gambar terlebih dahulu!");
+      return;
+    }
+    if (!Array.isArray(state.pddDocs)) state.pddDocs = [];
+    state.pddDocs.unshift({
+      id: "doc-" + Date.now(),
+      image: finalImg,
+      caption: String(fd.get("caption") || "").trim(),
+      date: String(fd.get("date") || todayStr(0)),
+      uploader: currentUser ? `${currentUser.name} (${currentUser.divisi})` : "PDD",
+      createdAt: new Date().toISOString(),
+    });
+    saveState();
+    closeModal();
+    render();
+    toast("Dokumentasi berhasil di-upload ke halaman utama profil!");
+  });
 }
 
 function openAddKontenModal() {
@@ -2699,6 +2806,17 @@ function bindViewEvents() {
   document.getElementById("btnAddKonten")?.addEventListener("click", openAddKontenModal);
   document.getElementById("btnAddAset")?.addEventListener("click", openAddAsetModal);
   document.getElementById("btnAddPddReq")?.addEventListener("click", openAddPddReqModal);
+  document.getElementById("btnAddPddDoc")?.addEventListener("click", openAddPddDocModal);
+  document.querySelectorAll("[data-del-doc]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!canPerm("managePdd")) { toast("Hanya divisi PDD, Ketua, atau Wakil Ketua yang dapat menghapus dokumentasi."); return; }
+      if (!confirm("Hapus foto dokumentasi ini dari halaman profil?")) return;
+      state.pddDocs = (state.pddDocs || []).filter(d => d.id !== btn.dataset.delDoc);
+      saveState();
+      render();
+      toast("Dokumentasi dihapus.");
+    });
+  });
   document.querySelectorAll("[data-cycle-konten]").forEach(btn => {
     btn.addEventListener("click", () => {
       const order = ["Ide", "Take", "Editing", "Revisi", "Tayang"];

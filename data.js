@@ -133,6 +133,7 @@ function getDefaultState() {
     absensi: {},
     pddContent: [],
     pddRequests: [],
+    pddDocs: [],
     pddAssets: [
       {
         id: "aset-idcard",

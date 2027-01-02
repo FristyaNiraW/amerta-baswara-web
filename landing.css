@@ -1585,3 +1585,86 @@ button {
   color: #1e293b;
   white-space: pre-wrap;
 }
+
+/* =========================================================================
+   Public Documentation Gallery (index.html#dokumentasi)
+   ========================================================================= */
+.docs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.doc-card {
+  margin: 0;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.doc-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.1);
+  border-color: #cbd5e1;
+}
+
+.doc-img-wrap {
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+  background: #0e2a47;
+}
+
+.doc-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.doc-card:hover .doc-img-wrap img {
+  transform: scale(1.04);
+}
+
+.doc-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.doc-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.doc-date {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #92400e;
+  background: #fef3c7;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.doc-uploader {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.doc-caption {
+  margin: 0;
+  font-size: 13.5px;
+  color: #334155;
+  line-height: 1.5;
+}

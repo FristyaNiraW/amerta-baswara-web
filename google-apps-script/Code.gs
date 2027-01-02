@@ -104,6 +104,7 @@ function resetSemuaData() {
     agenda: [],
     laporanHarian: [],
     articles: [],
+    pddDocs: [],
     absensi: {},
     members: [],
   };
@@ -310,7 +311,24 @@ function writeReadableSheets(data) {
   });
 
   // -------------------------------------------------------------------------
-  // 11. Hapus sheet bawaan kosong ("Sheet1") jika ada
+  // 11. Sheet: Dokumentasi
+  // -------------------------------------------------------------------------
+  const docList = data.pddDocs || [];
+  const docRows = docList.map(d => [
+    d.date || "", d.uploader || "", d.caption || "", String(d.image || "").startsWith("data:") ? "(Upload File)" : (d.image || ""),
+  ]);
+  buildStyledSheet(ss, {
+    name: "Dokumentasi",
+    title: "GALERI DOKUMENTASI PDD — KKM-39 AMERTA BASWARA",
+    subtitle: `Terakhir disinkronkan: ${stamp}  ·  Total ${docList.length} foto dokumentasi`,
+    headers: ["Tanggal", "Uploader", "Caption", "Sumber Foto"],
+    rows: docRows,
+    colWidths: [105, 140, 340, 220],
+    aligns: ["center", "left", "left", "left"],
+  });
+
+  // -------------------------------------------------------------------------
+  // 12. Hapus sheet bawaan kosong ("Sheet1") jika ada
   // -------------------------------------------------------------------------
   ["Sheet1", "Sheet 1", "Lembar1"].forEach(name => {
     const s = ss.getSheetByName(name);
