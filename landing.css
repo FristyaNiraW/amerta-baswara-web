@@ -221,20 +221,120 @@ button {
 .hero {
   position: relative;
   background-color: var(--navy-deep);
-  background-image:
-    radial-gradient(circle at 18% 18%, rgba(232, 201, 58, 0.16), transparent 42%),
-    radial-gradient(circle at 86% 78%, rgba(49, 64, 95, 0.55), transparent 48%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M12 10 L36 32 L12 54 L12 42 L23 32 L12 22 Z' fill='none' stroke='%23ffffff' stroke-opacity='0.05' stroke-width='2'/%3E%3C/svg%3E");
   color: #fff;
   padding: 74px 0 92px;
   overflow: hidden;
   border-bottom: 4px solid var(--gold);
 }
+.hero-bg-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hero-bg-scene {
+  position: absolute;
+  inset: -4%;
+  background-image: url("assets/hero-desa-sunrise.jpg");
+  background-size: cover;
+  background-position: center 55%;
+  animation: heroPanZoom 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.hero-sun-glow {
+  position: absolute;
+  top: 6%;
+  right: 16%;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(246, 213, 92, 0.36) 0%, rgba(232, 201, 58, 0.12) 42%, transparent 72%);
+  filter: blur(8px);
+  animation: heroSunPulse 6s ease-in-out infinite;
+  pointer-events: none;
+}
+.hero-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(100deg, rgba(14, 24, 42, 0.90) 0%, rgba(18, 30, 52, 0.72) 48%, rgba(14, 24, 42, 0.32) 100%),
+    linear-gradient(180deg, rgba(14, 24, 42, 0.35) 0%, transparent 25%, rgba(14, 24, 42, 0.55) 100%);
+}
+.hero-particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.hero-particles span {
+  position: absolute;
+  bottom: -12px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6c2 0%, #e8c93a 60%, transparent 100%);
+  box-shadow: 0 0 10px rgba(246, 213, 92, 0.85);
+  opacity: 0;
+  animation: heroFloatParticle 12s linear infinite;
+}
+.hero-particles span:nth-child(1) { left: 10%; width: 4px; height: 4px; animation-duration: 11s; animation-delay: 0s; }
+.hero-particles span:nth-child(2) { left: 22%; width: 6px; height: 6px; animation-duration: 14s; animation-delay: 2s; }
+.hero-particles span:nth-child(3) { left: 34%; width: 3px; height: 3px; animation-duration: 10s; animation-delay: 4s; }
+.hero-particles span:nth-child(4) { left: 46%; width: 5px; height: 5px; animation-duration: 13s; animation-delay: 1s; }
+.hero-particles span:nth-child(5) { left: 58%; width: 7px; height: 7px; animation-duration: 16s; animation-delay: 3s; }
+.hero-particles span:nth-child(6) { left: 66%; width: 4px; height: 4px; animation-duration: 12s; animation-delay: 5s; }
+.hero-particles span:nth-child(7) { left: 74%; width: 6px; height: 6px; animation-duration: 15s; animation-delay: 2.5s; }
+.hero-particles span:nth-child(8) { left: 82%; width: 4px; height: 4px; animation-duration: 11.5s; animation-delay: 6s; }
+.hero-particles span:nth-child(9) { left: 90%; width: 5px; height: 5px; animation-duration: 13.5s; animation-delay: 0.8s; }
+.hero-particles span:nth-child(10) { left: 40%; width: 6px; height: 6px; animation-duration: 17s; animation-delay: 7s; }
+
+.hero-char-amra {
+  position: absolute;
+  bottom: -14px;
+  right: 36%;
+  width: clamp(135px, 14vw, 210px);
+  height: auto;
+  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.45));
+  opacity: 0.92;
+  animation: heroCharFloat 5.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes heroPanZoom {
+  0% { transform: scale(1.0) translate3d(0%, 0%, 0); }
+  50% { transform: scale(1.08) translate3d(-1.8%, -1.2%, 0); }
+  100% { transform: scale(1.05) translate3d(1.6%, -0.6%, 0); }
+}
+@keyframes heroSunPulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.72; }
+  50% { transform: scale(1.12); opacity: 1; }
+}
+@keyframes heroFloatParticle {
+  0% { transform: translateY(0) translateX(0) scale(0.6); opacity: 0; }
+  15% { opacity: 0.9; }
+  80% { opacity: 0.75; }
+  100% { transform: translateY(-480px) translateX(28px) scale(1.15); opacity: 0; }
+}
+@keyframes heroCharFloat {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-10px) rotate(1.5deg); }
+}
+
 .hero-grid {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1.25fr 0.75fr;
   gap: 44px;
   align-items: center;
+}
+
+@media (max-width: 900px) {
+  .hero-char-amra {
+    right: 6%;
+    width: 118px;
+    opacity: 0.78;
+  }
 }
 .hero-pill {
   display: inline-flex;
