@@ -1524,10 +1524,11 @@ function renderLaporan() {
       <div class="toolbar">
         <div class="filter-group" style="flex-wrap:wrap">
           <button type="button" class="chip ${laporanFilterDiv === "ALL" ? "active" : ""}" data-laporan-div="ALL">Semua (${allReports.length})</button>
-          ${DIVISIONS.map(d => {
+          ${currentUser?.divisi ? (() => {
+            const d = currentUser.divisi;
             const cnt = allReports.filter(l => l.divisi === d).length;
             return `<button type="button" class="chip ${laporanFilterDiv === d ? "active" : ""}" data-laporan-div="${esc(d)}">${esc(d)}${cnt ? ` (${cnt})` : ""}</button>`;
-          }).join("")}
+          })() : ""}
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="btn btn-outline btn-sm" id="btnExportLaporanCSV">${ICONS.download} CSV</button>
