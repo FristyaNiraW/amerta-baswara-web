@@ -1511,10 +1511,10 @@ tr:last-child td { border-bottom: none; }
 }
 
 .real-face-crop {
-  object-fit: cover;
-  object-position: 80% 50%;
-  transform: scale(2.15);
-  transform-origin: 82% 52%;
+  object-fit: contain;
+  object-position: center;
+  transform: none;
+  background: #fff;
 }
 
 .chibi-name-tag {
