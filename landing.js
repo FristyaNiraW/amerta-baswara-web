@@ -188,12 +188,12 @@
     {
       label: "Tentang KKM-39",
       keys: ["apa", "tentang", "amerta", "baswara", "kkm", "kelompok", "uin"],
-      answer: "KKM-39 Amerta Baswara adalah kelompok pengabdian mahasiswa LP2M UIN Maulana Malik Ibrahim Malang angkatan '24 yang bertugas di Dusun Barisan, Desa Arjowinangun, Kec. Kalipare, Kab. Malang.",
+      answer: "KKM-39 Amerta Baswara adalah kelompok pengabdian mahasiswa LP2M UIN Maulana Malik Ibrahim Malang angkatan '24 yang bertugas di Dusun Barisan, Desa Arjowilangun, Kec. Kalipare, Kab. Malang.",
     },
     {
       label: "Lokasi & Peta",
-      keys: ["lokasi", "alamat", "dimana", "di mana", "peta", "map", "posko", "kalipare", "barisan", "arjowinangun"],
-      answer: `Lokasi pengabdian kami ada di Dusun Barisan, Desa Arjowinangun, Kec. Kalipare, Kab. Malang, Jawa Timur.\nLihat titiknya di bagian <a href="#peta">Peta Lokasi →</a>`,
+      keys: ["lokasi", "alamat", "dimana", "di mana", "peta", "map", "posko", "kalipare", "barisan", "arjowilangun", "arjowinangun"],
+      answer: `Lokasi pengabdian kami ada di Dusun Barisan, Desa Arjowilangun, Kec. Kalipare, Kab. Malang, Jawa Timur.\nLihat titiknya di bagian <a href="#peta">Peta Lokasi →</a>`,
     },
     {
       label: "Program Kerja",

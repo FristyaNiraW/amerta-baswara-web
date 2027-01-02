@@ -1,7 +1,7 @@
 // Data awal KKM-39 Amerta Baswara (sesuai ID Card di Google Drive)
 const AMERTA_CONFIG = {
   groupName: "KKM-39 Amerta Baswara",
-  location: "Dusun Barisan, Desa Arjowinangun, Kec. Kalipare, Kab. Malang",
+  location: "Dusun Barisan, Desa Arjowilangun, Kec. Kalipare, Kab. Malang",
   university: "LP2M UIN Maulana Malik Ibrahim Malang",
   instagram: "kkm.amertabaswara39",
   tiktok: "kkm_amra39",
