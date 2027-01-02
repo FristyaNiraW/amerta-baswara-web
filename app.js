@@ -143,20 +143,20 @@ function applyRoleNavVisibility() {
   }
 }
 
-function getMemberChibi(name) {
-  const maleNames = new Set(["ilyin", "alfan", "hafid", "masykur", "irbadl"]);
-  return maleNames.has(String(name || "").trim().toLowerCase())
-    ? "assets/chibi-cowo.jpg"
-    : "assets/chibi-cewe.jpg";
+function getMemberPhoto(member) {
+  if (member && member.photo) return member.photo;
+  const match = (typeof DEFAULT_MEMBERS !== "undefined" ? DEFAULT_MEMBERS : []).find(d => d.id === member?.id);
+  if (match && match.photo) return match.photo;
+  return "";
 }
 
 function renderSidebarUser() {
   const card = document.getElementById("sidebarUserCard");
   if (!card || !currentUser) return;
   const prof = getRoleProfile(currentUser.divisi);
-  const chibiSrc = getMemberChibi(currentUser.name);
+  const photoSrc = getMemberPhoto(currentUser);
   card.innerHTML = `
-    <div class="user-avatar has-chibi"><img src="${chibiSrc}" alt="${esc(currentUser.name)}" /></div>
+    <div class="user-avatar ${photoSrc ? "has-chibi" : ""}">${photoSrc ? `<img class="real-face-crop" src="${esc(photoSrc)}" alt="${esc(currentUser.name)}" />` : initials(currentUser.name)}</div>
     <div style="min-width:0">
       <div class="user-name">${esc(currentUser.name)}</div>
       <div class="user-role">${esc(prof.group)} · ${esc(currentUser.divisi)}</div>
@@ -2269,14 +2269,18 @@ function renderAnggota() {
 
     <section class="roster-grid roster-scroll">
       ${state.members.map(m => {
-        const chibiSrc = getMemberChibi(m.name);
+        const photoSrc = getMemberPhoto(m);
         return `
         <article class="member-card">
           <div class="member-card-top">
-            <div class="chibi-avatar-wrap">
-              <img class="chibi-avatar-img" src="${chibiSrc}" alt="Chibi ${esc(m.name)}" loading="lazy" />
-              <span class="chibi-name-tag">${esc(m.name)}</span>
-            </div>
+            ${photoSrc ? `
+              <div class="chibi-avatar-wrap">
+                <div class="chibi-avatar-crop">
+                  <img class="chibi-avatar-img real-face-crop" src="${esc(photoSrc)}" alt="Foto ${esc(m.name)}" loading="lazy" />
+                </div>
+                <span class="chibi-name-tag">${esc(m.name)}</span>
+              </div>
+            ` : `<div class="member-avatar">${initials(m.name)}</div>`}
             <span class="member-num">#${String(m.id).padStart(2, "0")}</span>
           </div>
           <div class="member-card-body">
