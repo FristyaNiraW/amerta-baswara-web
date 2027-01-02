@@ -829,23 +829,30 @@ function downloadCSV(filename, headers, rows) {
   a.click();
 }
 
+function isHaidTitle(title) {
+  return /(?:^|[^a-z])(haid|menstruasi|datang bulan)(?:$|[^a-z])/i.test(String(title || ""));
+}
+
 function isSholatMengajiTitle(title) {
   return /(?:^|[^a-z])(sholat|salat|mengaji|ngaji|tadarus)(?:$|[^a-z])/i.test(String(title || ""));
 }
 
 function getAbsenCategoryOf(obj) {
+  if (obj && (obj.category === "haid" || isHaidTitle(obj.title))) return "haid";
   if (obj && (obj.category === "sholat_mengaji" || isSholatMengajiTitle(obj.title))) return "sholat_mengaji";
   if (obj && obj.category === "harian") return "harian";
   return "kegiatan";
 }
 
 function getAbsenCategoryLabel(cat) {
+  if (cat === "haid") return "Absen Haid";
   if (cat === "sholat_mengaji") return "Sholat & Mengaji";
   if (cat === "harian") return "Absen Harian";
   return "Kegiatan";
 }
 
 function getAbsenCategoryBadgeClass(cat) {
+  if (cat === "haid") return "badge-pink";
   if (cat === "sholat_mengaji") return "badge-green";
   if (cat === "harian") return "badge-amber";
   return "badge-blue";
@@ -918,6 +925,7 @@ function getAbsenRecap(filterType = "all") {
     const byType = {
       harian: { h: 0, i: 0, s: 0, hd: 0, a: 0 },
       sholat_mengaji: { h: 0, i: 0, s: 0, hd: 0, a: 0 },
+      haid: { h: 0, i: 0, s: 0, hd: 0, a: 0 },
       kegiatan: { h: 0, i: 0, s: 0, hd: 0, a: 0 },
     };
 
@@ -1036,6 +1044,7 @@ function renderNotulen() {
   if (notulenTab !== "notulen" && notulenTab !== "absensi") notulenTab = "notulen";
   const harianCount = absenDates.filter(k => getAbsenCategoryOf(state.absensi[k]) === "harian").length;
   const sholatCount = absenDates.filter(k => getAbsenCategoryOf(state.absensi[k]) === "sholat_mengaji").length;
+  const haidCount = absenDates.filter(k => getAbsenCategoryOf(state.absensi[k]) === "haid").length;
   const kegiatanCount = absenDates.filter(k => getAbsenCategoryOf(state.absensi[k]) === "kegiatan").length;
   const filteredAbsenDates = absenDates.filter(k => {
     if (absenFilterType === "all") return true;
@@ -1060,7 +1069,7 @@ function renderNotulen() {
 
   const recap = getAbsenRecap(absenFilterType);
   const recapTitle = absenFilterType === "all"
-    ? `Rekapitulasi Per Anggota — 3 Jenis Absen (${recap.dates.length} sesi)`
+    ? `Rekapitulasi Per Anggota — 4 Jenis Absen (${recap.dates.length} sesi)`
     : `Rekapitulasi ${getAbsenCategoryLabel(absenFilterType)} (${recap.dates.length} sesi)`;
   const statusStyles = {
     "Hadir": "badge-green",
@@ -1120,6 +1129,7 @@ function renderNotulen() {
               <button type="button" class="chip ${absenFilterType === "all" ? "active" : ""}" data-absen-filter="all">Semua (${absenDates.length})</button>
               <button type="button" class="chip ${absenFilterType === "harian" ? "active" : ""}" data-absen-filter="harian">Absen Harian (${harianCount})</button>
               <button type="button" class="chip ${absenFilterType === "sholat_mengaji" ? "active" : ""}" data-absen-filter="sholat_mengaji">Sholat &amp; Mengaji (${sholatCount})</button>
+              <button type="button" class="chip ${absenFilterType === "haid" ? "active" : ""}" data-absen-filter="haid">Absen Haid (${haidCount})</button>
               <button type="button" class="chip ${absenFilterType === "kegiatan" ? "active" : ""}" data-absen-filter="kegiatan">Kegiatan (${kegiatanCount})</button>
             </div>
           </div>
@@ -1173,7 +1183,7 @@ function renderNotulen() {
               <h3 style="font-size:14.5px;font-weight:800;color:var(--navy)">${esc(recapTitle)}</h3>
               <p style="font-size:12px;color:var(--muted)">
                 ${absenFilterType === "all"
-                  ? "Ringkasan jumlah Hadir (H), Izin (I), Sakit (S), dan Alpha (A) tiap anggota untuk ketiga jenis absen."
+                  ? "Ringkasan jumlah Hadir (H), Izin (I), Sakit (S), Haid (HD), dan Alpha (A) tiap anggota untuk keempat jenis absen."
                   : `Total kehadiran tiap anggota khusus kategori ${esc(getAbsenCategoryLabel(absenFilterType))}.`}
               </p>
             </div>
@@ -1188,6 +1198,7 @@ function renderNotulen() {
                     <th>Divisi</th>
                     <th style="text-align:center">Absen Harian</th>
                     <th style="text-align:center">Sholat &amp; Mengaji</th>
+                    <th style="text-align:center">Absen Haid</th>
                     <th style="text-align:center">Kegiatan</th>
                     <th style="text-align:center">Total H</th>
                     <th style="text-align:center">% Hadir</th>
@@ -1201,6 +1212,7 @@ function renderNotulen() {
                       <td>${esc(r.member.divisi)}</td>
                       <td style="text-align:center">${renderMiniStatusPills(r.byType.harian)}</td>
                       <td style="text-align:center">${renderMiniStatusPills(r.byType.sholat_mengaji)}</td>
+                      <td style="text-align:center">${renderMiniStatusPills(r.byType.haid)}</td>
                       <td style="text-align:center">${renderMiniStatusPills(r.byType.kegiatan)}</td>
                       <td style="text-align:center"><strong>${r.hadir}</strong></td>
                       <td style="text-align:center"><strong>${r.pct}%</strong></td>
@@ -1255,6 +1267,7 @@ function renderNotulen() {
               <select class="select" id="absenCategoryInput" ${!canEdit ? "disabled" : ""} style="width:auto;padding:7px 10px">
                 <option value="harian" ${dayCat === "harian" ? "selected" : ""}>Absen Harian</option>
                 <option value="sholat_mengaji" ${dayCat === "sholat_mengaji" ? "selected" : ""}>Sholat &amp; Mengaji</option>
+                <option value="haid" ${dayCat === "haid" ? "selected" : ""}>Absen Haid</option>
                 <option value="kegiatan" ${dayCat === "kegiatan" ? "selected" : ""}>Kegiatan</option>
               </select>
             </div>
@@ -1263,8 +1276,8 @@ function renderNotulen() {
               <input type="date" class="input" id="absenDateInput" value="${getAbsenDateOf(absenDate, day)}" ${!canEdit ? "disabled" : ""} style="width:auto;padding:7px 10px" />
             </div>
             <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:190px">
-              <label for="absenTitleInput" style="font-size:11.5px;font-weight:700;color:var(--navy)">${dayCat === "sholat_mengaji" ? "Keterangan Waktu / Jadwal" : dayCat === "harian" ? "Keterangan Harian" : "Nama Kegiatan"}</label>
-              <input type="text" class="input" id="absenTitleInput" value="${esc(day.title || "")}" placeholder="${dayCat === "sholat_mengaji" ? "Contoh: Sholat Subuh & Tadarus" : dayCat === "harian" ? "Contoh: Absen Harian Posko" : "Contoh: Rapat Proker / Sosialisasi"}" ${!canEdit ? "disabled" : ""} style="padding:7px 10px" />
+              <label for="absenTitleInput" style="font-size:11.5px;font-weight:700;color:var(--navy)">${dayCat === "sholat_mengaji" ? "Keterangan Waktu / Jadwal" : dayCat === "haid" ? "Keterangan Absen Haid" : dayCat === "harian" ? "Keterangan Harian" : "Nama Kegiatan"}</label>
+              <input type="text" class="input" id="absenTitleInput" value="${esc(day.title || "")}" placeholder="${dayCat === "sholat_mengaji" ? "Contoh: Sholat Subuh & Tadarus" : dayCat === "haid" ? "Contoh: Absen Haid Hari ke-1" : dayCat === "harian" ? "Contoh: Absen Harian Posko" : "Contoh: Rapat Proker / Sosialisasi"}" ${!canEdit ? "disabled" : ""} style="padding:7px 10px" />
             </div>
           </div>
           ${canEdit ? `<button class="btn btn-navy btn-sm" id="btnAbsenAllHadir">✓ Tandai Semua Hadir</button>` : `<span class="badge badge-navy">Mode Lihat (Read-only)</span>`}
@@ -2594,6 +2607,7 @@ function bindViewEvents() {
           <select class="select" name="category" id="newAbsenCategory">
             <option value="harian">Absen Harian</option>
             <option value="sholat_mengaji">Sholat &amp; Mengaji</option>
+            <option value="haid">Absen Haid</option>
             <option value="kegiatan">Kegiatan</option>
           </select>
         </div>
@@ -2623,11 +2637,12 @@ function bindViewEvents() {
     catEl?.addEventListener("change", () => {
       const val = catEl.value;
       const isSholat = val === "sholat_mengaji";
+      const isHaid = val === "haid";
       const isHarian = val === "harian";
-      lblEl.textContent = isSholat ? "Keterangan Waktu / Jadwal" : isHarian ? "Keterangan Harian" : "Nama Kegiatan";
-      inpEl.placeholder = isSholat ? "Contoh: Sholat Subuh & Tadarus" : isHarian ? "Contoh: Absen Harian Posko" : "Contoh: Rapat Proker / Sosialisasi PHBS";
+      lblEl.textContent = isSholat ? "Keterangan Waktu / Jadwal" : isHaid ? "Keterangan Absen Haid" : isHarian ? "Keterangan Harian" : "Nama Kegiatan";
+      inpEl.placeholder = isSholat ? "Contoh: Sholat Subuh & Tadarus" : isHaid ? "Contoh: Absen Haid" : isHarian ? "Contoh: Absen Harian Posko" : "Contoh: Rapat Proker / Sosialisasi PHBS";
       quickEl.style.display = isSholat ? "flex" : "none";
-      inpEl.value = isHarian ? "Absen Harian Posko" : "";
+      inpEl.value = isHarian ? "Absen Harian Posko" : isHaid ? "Absen Haid" : "";
       inpEl.focus();
     });
     document.querySelectorAll("[data-quick-title]").forEach(btn => {
@@ -2641,7 +2656,7 @@ function bindViewEvents() {
       const rawCategory = String(fd.get("category") || "kegiatan");
       const d = String(fd.get("date") || todayStr(0));
       const title = String(fd.get("title") || "").trim() || getAbsenCategoryLabel(rawCategory);
-      const category = isSholatMengajiTitle(title) ? "sholat_mengaji" : rawCategory;
+      const category = isHaidTitle(title) ? "haid" : (isSholatMengajiTitle(title) ? "sholat_mengaji" : rawCategory);
       const sessionKey = `${d}_${Date.now()}`;
       absenDate = sessionKey;
       absenDraft = {
@@ -2697,7 +2712,11 @@ function bindViewEvents() {
     if (!canPerm("manageNotulen")) return;
     if (!absenDraft) absenDraft = cloneAbsenDay(absenDate);
     absenDraft.title = e.target.value;
-    if (isSholatMengajiTitle(absenDraft.title) && absenDraft.category !== "sholat_mengaji") {
+    if (isHaidTitle(absenDraft.title) && absenDraft.category !== "haid") {
+      absenDraft.category = "haid";
+      const sel = document.getElementById("absenCategoryInput");
+      if (sel) sel.value = "haid";
+    } else if (!isHaidTitle(absenDraft.title) && isSholatMengajiTitle(absenDraft.title) && absenDraft.category !== "sholat_mengaji") {
       absenDraft.category = "sholat_mengaji";
       const sel = document.getElementById("absenCategoryInput");
       if (sel) sel.value = "sholat_mengaji";

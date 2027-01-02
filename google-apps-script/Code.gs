@@ -587,9 +587,10 @@ function buildAbsensiPerSessionSheet(ss, cfg) {
   cfg.dates.forEach((sessionKey, sIdx) => {
     const dayObj = cfg.absObj[sessionKey] || {};
     const dateDisplay = getAbsenDateOf(sessionKey, dayObj) || sessionKey;
-    const isSholat = dayObj.category === "sholat_mengaji" || isSholatMengajiTitle(dayObj.title);
-    const isHarian = dayObj.category === "harian";
-    const jenisLabel = isSholat ? "Sholat & Mengaji" : isHarian ? "Absen Harian" : "Kegiatan";
+    const isHaid = dayObj.category === "haid" || isHaidTitle(dayObj.title);
+    const isSholat = !isHaid && (dayObj.category === "sholat_mengaji" || isSholatMengajiTitle(dayObj.title));
+    const isHarian = !isHaid && !isSholat && dayObj.category === "harian";
+    const jenisLabel = isHaid ? "Absen Haid" : isSholat ? "Sholat & Mengaji" : isHarian ? "Absen Harian" : "Kegiatan";
     const title = (dayObj.title || "").trim() || jenisLabel;
     const rec = dayObj.records || {};
 
@@ -604,7 +605,11 @@ function buildAbsensiPerSessionSheet(ss, cfg) {
       const wts = new Array(numCols).fill("normal");
 
       // Badge warna ringan untuk kolom Jenis
-      if (isSholat) {
+      if (isHaid) {
+        bgs[1] = "#FCE7F3";
+        fgs[1] = "#9D174D";
+        wts[1] = "bold";
+      } else if (isSholat) {
         bgs[1] = "#ECFDF5";
         fgs[1] = "#065F46";
         wts[1] = "bold";
@@ -655,6 +660,10 @@ function buildAbsensiPerSessionSheet(ss, cfg) {
     sheet.getRange(2, 8, allRows.length, 1).setHorizontalAlignment("left");
     sheet.setRowHeights(2, allRows.length, 24);
   }
+}
+
+function isHaidTitle(title) {
+  return /(?:^|[^a-z])(haid|menstruasi|datang bulan)(?:$|[^a-z])/i.test(String(title || ""));
 }
 
 function isSholatMengajiTitle(title) {
@@ -713,11 +722,16 @@ function buildRekapAbsensiSheet(ss, cfg) {
     const stat = {
       harian: { h: 0, i: 0, s: 0, hd: 0, a: 0 },
       sholat_mengaji: { h: 0, i: 0, s: 0, hd: 0, a: 0 },
+      haid: { h: 0, i: 0, s: 0, hd: 0, a: 0 },
       kegiatan: { h: 0, i: 0, s: 0, hd: 0, a: 0 },
     };
     cfg.sessionKeys.forEach(k => {
       const obj = cfg.absObj[k] || {};
-      const cat = (obj.category === "sholat_mengaji" || isSholatMengajiTitle(obj.title)) ? "sholat_mengaji" : (obj.category === "harian" ? "harian" : "kegiatan");
+      const cat = (obj.category === "haid" || isHaidTitle(obj.title))
+        ? "haid"
+        : (obj.category === "sholat_mengaji" || isSholatMengajiTitle(obj.title))
+          ? "sholat_mengaji"
+          : (obj.category === "harian" ? "harian" : "kegiatan");
       const st = obj.records && obj.records[String(m.id)] ? obj.records[String(m.id)].status : "";
       if (st === "Hadir") stat[cat].h++;
       else if (st === "Izin") stat[cat].i++;
@@ -725,11 +739,11 @@ function buildRekapAbsensiSheet(ss, cfg) {
       else if (st === "Haid") stat[cat].hd++;
       else if (st === "Tidak Hadir") stat[cat].a++;
     });
-    const totH = stat.harian.h + stat.sholat_mengaji.h + stat.kegiatan.h;
-    const totI = stat.harian.i + stat.sholat_mengaji.i + stat.kegiatan.i;
-    const totS = stat.harian.s + stat.sholat_mengaji.s + stat.kegiatan.s;
-    const totHd = stat.harian.hd + stat.sholat_mengaji.hd + stat.kegiatan.hd;
-    const totA = stat.harian.a + stat.sholat_mengaji.a + stat.kegiatan.a;
+    const totH = stat.harian.h + stat.sholat_mengaji.h + stat.haid.h + stat.kegiatan.h;
+    const totI = stat.harian.i + stat.sholat_mengaji.i + stat.haid.i + stat.kegiatan.i;
+    const totS = stat.harian.s + stat.sholat_mengaji.s + stat.haid.s + stat.kegiatan.s;
+    const totHd = stat.harian.hd + stat.sholat_mengaji.hd + stat.haid.hd + stat.kegiatan.hd;
+    const totA = stat.harian.a + stat.sholat_mengaji.a + stat.haid.a + stat.kegiatan.a;
     const totAll = totH + totI + totS + totHd + totA;
     const pct = totAll ? totH / totAll : 0;
 
