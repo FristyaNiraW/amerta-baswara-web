@@ -143,12 +143,20 @@ function applyRoleNavVisibility() {
   }
 }
 
+function getMemberChibi(name) {
+  const maleNames = new Set(["ilyin", "alfan", "hafid", "masykur", "irbadl"]);
+  return maleNames.has(String(name || "").trim().toLowerCase())
+    ? "assets/chibi-cowo.jpg"
+    : "assets/chibi-cewe.jpg";
+}
+
 function renderSidebarUser() {
   const card = document.getElementById("sidebarUserCard");
   if (!card || !currentUser) return;
   const prof = getRoleProfile(currentUser.divisi);
+  const chibiSrc = getMemberChibi(currentUser.name);
   card.innerHTML = `
-    <div class="user-avatar">${initials(currentUser.name)}</div>
+    <div class="user-avatar has-chibi"><img src="${chibiSrc}" alt="${esc(currentUser.name)}" /></div>
     <div style="min-width:0">
       <div class="user-name">${esc(currentUser.name)}</div>
       <div class="user-role">${esc(prof.group)} · ${esc(currentUser.divisi)}</div>
@@ -2260,10 +2268,15 @@ function renderAnggota() {
     </section>
 
     <section class="roster-grid roster-scroll">
-      ${state.members.map(m => `
+      ${state.members.map(m => {
+        const chibiSrc = getMemberChibi(m.name);
+        return `
         <article class="member-card">
           <div class="member-card-top">
-            <div class="member-avatar">${initials(m.name)}</div>
+            <div class="chibi-avatar-wrap">
+              <img class="chibi-avatar-img" src="${chibiSrc}" alt="Chibi ${esc(m.name)}" loading="lazy" />
+              <span class="chibi-name-tag">${esc(m.name)}</span>
+            </div>
             <span class="member-num">#${String(m.id).padStart(2, "0")}</span>
           </div>
           <div class="member-card-body">
@@ -2273,7 +2286,8 @@ function renderAnggota() {
             <button class="btn btn-outline btn-sm" style="margin-top:12px;width:100%" data-edit-member="${m.id}">Edit Divisi</button>
           </div>
         </article>
-      `).join("")}
+      `;
+      }).join("")}
 
       <article class="member-card special">
         <div class="member-card-top">
