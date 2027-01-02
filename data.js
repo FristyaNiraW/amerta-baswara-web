@@ -78,7 +78,7 @@ const ROLE_PROFILES = {
     group: "Divisi",
     focus: "Kelola kalender konten IG/TikTok, bank aset Google Drive, antrean request desain, & dokumentasi.",
     defaultView: "pdd",
-    allowedViews: ["pdd", "laporan", "notulen", "anggota", "amra", "settings"],
+    allowedViews: ["pdd", "laporan", "anggota", "amra", "settings"],
     perms: { manageKas: false, managePerlengkapan: false, manageMembers: false, manageNotulen: false, managePdd: true, manageLaporan: true, manageArticles: false },
   },
   "Acara": {
