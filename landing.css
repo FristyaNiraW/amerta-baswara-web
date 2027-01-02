@@ -258,8 +258,8 @@ button {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(100deg, rgba(14, 24, 42, 0.90) 0%, rgba(18, 30, 52, 0.72) 48%, rgba(14, 24, 42, 0.32) 100%),
-    linear-gradient(180deg, rgba(14, 24, 42, 0.35) 0%, transparent 25%, rgba(14, 24, 42, 0.55) 100%);
+    linear-gradient(100deg, rgba(14, 24, 42, 0.84) 0%, rgba(18, 30, 52, 0.56) 46%, rgba(14, 24, 42, 0.16) 100%),
+    linear-gradient(180deg, rgba(14, 24, 42, 0.25) 0%, transparent 25%, rgba(14, 24, 42, 0.42) 100%);
 }
 .hero-particles {
   position: absolute;
