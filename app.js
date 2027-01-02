@@ -490,6 +490,33 @@ function renderDashboard() {
   const openTalangan = state.talangan.filter(t => t.status !== "Lunas");
   const prof = currentUser ? getRoleProfile(currentUser.divisi) : ROLE_PROFILES["PDD"];
 
+  // Additional recaps for all modules
+  const absenKeys = getAbsenDates();
+  const absenByCat = {
+    harian: absenKeys.filter(k => getAbsenCategoryOf(state.absensi[k]) === "harian").length,
+    sholat_mengaji: absenKeys.filter(k => getAbsenCategoryOf(state.absensi[k]) === "sholat_mengaji").length,
+    haid: absenKeys.filter(k => getAbsenCategoryOf(state.absensi[k]) === "haid").length,
+    kegiatan: absenKeys.filter(k => getAbsenCategoryOf(state.absensi[k]) === "kegiatan").length,
+  };
+  const recentAbsen = absenKeys.slice().reverse().slice(0, 3);
+
+  const todayIso = todayStr(0);
+  const reportsToday = (state.laporanHarian || []).filter(l => l.date === todayIso);
+  const uploadedDivsToday = new Set(reportsToday.map(l => l.divisi).filter(Boolean));
+
+  const agendaList = state.agenda || [];
+  const agRencana = agendaList.filter(a => a.status === "Rencana").length;
+  const agBerjalan = agendaList.filter(a => a.status === "Berjalan").length;
+  const agSelesai = agendaList.filter(a => a.status === "Selesai").length;
+  const recentAgenda = agendaList.slice(0, 4);
+
+  const notulenCount = (state.notulen || []).length;
+  const articleCount = (state.articles || []).length;
+  const kontenCount = (state.pddContent || []).length;
+  const kontenTayang = (state.pddContent || []).filter(k => k.status === "Tayang").length;
+  const docCount = (state.pddDocs || []).length;
+  const openReqCount = (state.pddRequests || []).filter(r => r.status !== "Selesai").length;
+
   return `
     ${currentUser ? `
       <div class="role-banner">
@@ -602,6 +629,145 @@ function renderDashboard() {
         </div>
       </div>
       ${recentTx.length ? `<div class="tx-list">${recentTx.map(renderTxRow).join("")}</div>` : `<div class="empty-state">Belum ada transaksi.</div>`}
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Absensi Total <span class="badge badge-navy">${absenKeys.length} sesi</span></div>
+        <div class="stat-value">${absenByCat.sholat_mengaji}</div>
+        <div class="stat-meta">Harian ${absenByCat.harian} · Sholat ${absenByCat.sholat_mengaji} · Haid ${absenByCat.haid} · Keg ${absenByCat.kegiatan}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Laporan Hari Ini <span class="badge ${uploadedDivsToday.size === DIVISIONS.length ? "badge-green" : "badge-amber"}">${uploadedDivsToday.size}/${DIVISIONS.length}</span></div>
+        <div class="stat-value">${reportsToday.length}</div>
+        <div class="stat-meta">${DIVISIONS.length - uploadedDivsToday.size} divisi belum upload</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Agenda &amp; Proker <span class="badge badge-blue">${agendaList.length}</span></div>
+        <div class="stat-value">${agSelesai}/${agendaList.length}</div>
+        <div class="stat-meta">Rencana ${agRencana} · Berjalan ${agBerjalan} · Selesai ${agSelesai}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Publikasi &amp; PDD <span class="badge badge-green">${articleCount + docCount}</span></div>
+        <div class="stat-value">${kontenTayang}/${kontenCount}</div>
+        <div class="stat-meta">Artikel ${articleCount} · Dok ${docCount} · Notulen ${notulenCount} · Req ${openReqCount}</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Rekap Absensi Terbaru</div>
+            <div class="card-sub">3 sesi terakhir dari 4 jenis absen (Harian, Sholat &amp; Mengaji, Haid, Kegiatan)</div>
+          </div>
+          ${canAccessView("notulen") ? `<button class="btn btn-outline btn-sm" data-goto="notulen">Buka Absen</button>` : ""}
+        </div>
+        ${recentAbsen.length ? `
+          <div class="tx-list">
+            ${recentAbsen.map(k => {
+              const obj = state.absensi[k] || {};
+              const cat = getAbsenCategoryOf(obj);
+              let h = 0, iz = 0, sk = 0, hd = 0, al = 0;
+              state.members.forEach(m => {
+                const st = obj.records?.[String(m.id)]?.status || "";
+                if (st === "Hadir") h++;
+                else if (st === "Izin") iz++;
+                else if (st === "Sakit") sk++;
+                else if (st === "Haid") hd++;
+                else if (st === "Tidak Hadir") al++;
+              });
+              return `
+                <div class="tx-row">
+                  <div class="tx-info">
+                    <div class="tx-desc" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                      <span class="badge ${getAbsenCategoryBadgeClass(cat)}">${esc(getAbsenCategoryLabel(cat))}</span>
+                      <span>${esc((obj.title || "").trim() || getAbsenCategoryLabel(cat))}</span>
+                    </div>
+                    <div class="tx-meta">
+                      <span>${formatDate(getAbsenDateOf(k, obj))}</span>
+                      <span class="badge badge-green">H: ${h}</span>
+                      ${iz ? `<span class="badge badge-blue">I: ${iz}</span>` : ""}
+                      ${sk ? `<span class="badge badge-amber">S: ${sk}</span>` : ""}
+                      ${hd ? `<span class="badge badge-pink">HD: ${hd}</span>` : ""}
+                      ${al ? `<span class="badge badge-red">A: ${al}</span>` : ""}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        ` : `<div class="empty-state">Belum ada sesi absensi tercatat.</div>`}
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Status Laporan Harian (${formatDate(todayIso)})</div>
+            <div class="card-sub">${uploadedDivsToday.size} dari ${DIVISIONS.length} divisi sudah upload hari ini</div>
+          </div>
+          ${canAccessView("laporan") ? `<button class="btn btn-outline btn-sm" data-goto="laporan">Buka Laporan</button>` : ""}
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          ${DIVISIONS.map(d => {
+            const done = uploadedDivsToday.has(d);
+            return `<span class="badge ${done ? "badge-green" : "badge-red"}" style="padding:5px 10px;font-size:12px">${done ? "✓" : "✕"} ${esc(d)}</span>`;
+          }).join("")}
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Rekap Agenda &amp; Proker</div>
+            <div class="card-sub">Rencana (${agRencana}) · Berjalan (${agBerjalan}) · Selesai (${agSelesai})</div>
+          </div>
+          ${canAccessView("agenda") ? `<button class="btn btn-outline btn-sm" data-goto="agenda">Buka Agenda</button>` : ""}
+        </div>
+        ${recentAgenda.length ? `
+          <div class="tx-list">
+            ${recentAgenda.map(a => `
+              <div class="tx-row">
+                <div class="tx-info">
+                  <div class="tx-desc">${esc(a.title)}</div>
+                  <div class="tx-meta">${formatDate(a.date)} · ${esc(a.pic || "-")}</div>
+                </div>
+                <span class="badge ${a.status === "Selesai" ? "badge-green" : a.status === "Berjalan" ? "badge-blue" : "badge-amber"}">${esc(a.status)}</span>
+              </div>
+            `).join("")}
+          </div>
+        ` : `<div class="empty-state">Belum ada agenda atau proker.</div>`}
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Rekap Notulen, Artikel &amp; PDD</div>
+            <div class="card-sub">Ringkasan seluruh arsip, konten, dan publikasi KKM-39</div>
+          </div>
+          ${canAccessView("pdd") ? `<button class="btn btn-outline btn-sm" data-goto="pdd">Buka PDD</button>` : ""}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+          <div style="padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--border)">
+            <div style="font-size:11.5px;color:var(--muted);font-weight:700">Notulen Rapat</div>
+            <div style="font-size:20px;font-weight:800;color:var(--navy)">${notulenCount}</div>
+          </div>
+          <div style="padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--border)">
+            <div style="font-size:11.5px;color:var(--muted);font-weight:700">Artikel Profil</div>
+            <div style="font-size:20px;font-weight:800;color:var(--navy)">${articleCount}</div>
+          </div>
+          <div style="padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--border)">
+            <div style="font-size:11.5px;color:var(--muted);font-weight:700">Dokumentasi Web</div>
+            <div style="font-size:20px;font-weight:800;color:var(--green)">${docCount}</div>
+          </div>
+          <div style="padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--border)">
+            <div style="font-size:11.5px;color:var(--muted);font-weight:700">Request Desain Aktif</div>
+            <div style="font-size:20px;font-weight:800;color:var(--amber)">${openReqCount}</div>
+          </div>
+        </div>
+      </div>
     </section>
   `;
 }
