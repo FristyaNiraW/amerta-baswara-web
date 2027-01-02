@@ -1010,7 +1010,8 @@ function exportAbsensiRekapCSV() {
 function generateAbsensiWA(sessionKey) {
   const day = (absenDraft && absenDate === sessionKey) ? absenDraft : getAbsenDay(sessionKey);
   const dStr = getAbsenDateOf(sessionKey, day);
-  const catLabel = getAbsenCategoryLabel(getAbsenCategoryOf(day));
+  const cat = getAbsenCategoryOf(day);
+  const catLabel = getAbsenCategoryLabel(cat);
   const hadir = [], izin = [], sakit = [], haid = [], alpha = [], belum = [];
   state.members.forEach(m => {
     const entry = day.records?.[String(m.id)];
@@ -1031,7 +1032,7 @@ function generateAbsensiWA(sessionKey) {
     `Hadir (${hadir.length}/${state.members.length}): ${hadir.length ? hadir.join(", ") : "-"}`,
     `Izin (${izin.length}): ${izin.length ? izin.join(", ") : "-"}`,
     `Sakit (${sakit.length}): ${sakit.length ? sakit.join(", ") : "-"}`,
-    `Haid (${haid.length}): ${haid.length ? haid.join(", ") : "-"}`,
+    ...(cat === "haid" || haid.length ? [`Haid (${haid.length}): ${haid.length ? haid.join(", ") : "-"}`] : []),
     `Tidak Hadir (${alpha.length}): ${alpha.length ? alpha.join(", ") : "-"}`,
   ];
   if (belum.length) lines.push(`Belum Diabsen (${belum.length}): ${belum.join(", ")}`);
@@ -1052,6 +1053,7 @@ function renderNotulen() {
   });
   const day = (absenViewMode === "detail" && absenDraft) ? absenDraft : getAbsenDay(absenDate);
   const dayCat = getAbsenCategoryOf(day);
+  const isHaidSession = dayCat === "haid";
   const canEdit = canPerm("manageNotulen");
 
   const statusCounts = { Hadir: 0, Izin: 0, Sakit: 0, Haid: 0, "Tidak Hadir": 0, Belum: 0 };
@@ -1225,7 +1227,7 @@ function renderNotulen() {
             <div class="table-wrap">
               <table>
                 <thead>
-                  <tr><th>#</th><th>Nama</th><th>Divisi</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Haid</th><th>Tidak Hadir</th><th>% Hadir</th></tr>
+                  <tr><th>#</th><th>Nama</th><th>Divisi</th><th>Hadir</th><th>Izin</th><th>Sakit</th>${absenFilterType === "haid" ? "<th>Haid</th>" : ""}<th>Tidak Hadir</th><th>% Hadir</th></tr>
                 </thead>
                 <tbody>
                   ${recap.rows.map((r, i) => `
@@ -1236,7 +1238,7 @@ function renderNotulen() {
                       <td><span class="badge badge-green">${r.hadir}</span></td>
                       <td><span class="badge badge-blue">${r.izin}</span></td>
                       <td><span class="badge badge-amber">${r.sakit}</span></td>
-                      <td><span class="badge badge-pink">${r.haid}</span></td>
+                      ${absenFilterType === "haid" ? `<td><span class="badge badge-pink">${r.haid}</span></td>` : ""}
                       <td><span class="badge badge-red">${r.alpha}</span></td>
                       <td><strong>${r.pct}%</strong></td>
                     </tr>
@@ -1299,11 +1301,13 @@ function renderNotulen() {
             <div class="stat-value" style="color:var(--amber)">${statusCounts.Sakit}</div>
             <div class="stat-note">sedang berhalangan</div>
           </div>
+          ${isHaidSession ? `
           <div class="stat-card">
             <div class="stat-label">Haid</div>
             <div class="stat-value" style="color:#be185d">${statusCounts.Haid}</div>
             <div class="stat-note">uzur syar'i</div>
           </div>
+          ` : ""}
           <div class="stat-card">
             <div class="stat-label">Tidak Hadir</div>
             <div class="stat-value" style="color:var(--red)">${statusCounts["Tidak Hadir"]}</div>
@@ -1337,7 +1341,7 @@ function renderNotulen() {
                     <td><span class="badge badge-navy">${esc(m.divisi)}</span></td>
                     <td>
                       <div style="display:flex;gap:4px;flex-wrap:wrap">
-                        ${["Hadir", "Izin", "Sakit", "Haid", "Tidak Hadir"].map(st => `
+                        ${(isHaidSession ? ["Haid", "Hadir", "Izin", "Sakit", "Tidak Hadir"] : ["Hadir", "Izin", "Sakit", "Tidak Hadir"]).map(st => `
                           <button type="button" class="chip ${entry.status === st ? "active" : ""}"
                             data-absen-member="${m.id}" data-absen-status="${st}"
                             ${!canEdit ? "disabled" : ""}
