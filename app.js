@@ -1796,34 +1796,34 @@ function renderPdd() {
   };
 
   return `
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Total Konten</div>
-        <div class="kpi-value">${konten.length}</div>
-        <div class="kpi-sub">${published} sudah tayang</div>
+    <section class="stats-grid" style="margin-bottom:16px">
+      <div class="stat-card">
+        <div class="stat-label">Total Konten</div>
+        <div class="stat-value">${konten.length}</div>
+        <div class="stat-note">${published} sudah tayang</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Bank Aset &amp; Drive</div>
-        <div class="kpi-value">${aset.length}</div>
-        <div class="kpi-sub">Link terpusat siap akses</div>
+      <div class="stat-card">
+        <div class="stat-label">Dokumentasi Web</div>
+        <div class="stat-value" style="color:var(--green)">${docs.length}</div>
+        <div class="stat-note">tampil di profil publik</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Request Desain Aktif</div>
-        <div class="kpi-value">${openReqs}</div>
-        <div class="kpi-sub">${reqs.length} total request masuk</div>
+      <div class="stat-card">
+        <div class="stat-label">Bank Aset &amp; Drive</div>
+        <div class="stat-value">${aset.length}</div>
+        <div class="stat-note">Link terpusat siap akses</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Akses Kelola</div>
-        <div class="kpi-value" style="font-size:18px">${canManage ? "Editor PDD" : "Viewer"}</div>
-        <div class="kpi-sub">${canManage ? "Bisa kelola konten & aset" : "Bisa kirim request desain"}</div>
+      <div class="stat-card">
+        <div class="stat-label">Request Desain Aktif</div>
+        <div class="stat-value" style="color:var(--amber)">${openReqs}</div>
+        <div class="stat-note">${reqs.length} total request · ${canManage ? "Editor PDD" : "Viewer"}</div>
       </div>
     </section>
 
-    <div class="tabs" style="margin:18px 0 14px">
-      <button class="tab-btn ${pddTab === "konten" ? "active" : ""}" data-pdd-tab="konten">📅 Kalender Konten (${konten.length})</button>
-      <button class="tab-btn ${pddTab === "dokumentasi" ? "active" : ""}" data-pdd-tab="dokumentasi">📸 Dokumentasi Web (${docs.length})</button>
-      <button class="tab-btn ${pddTab === "aset" ? "active" : ""}" data-pdd-tab="aset">🗂️ Bank Aset &amp; Drive (${aset.length})</button>
-      <button class="tab-btn ${pddTab === "request" ? "active" : ""}" data-pdd-tab="request">🎨 Request Desain (${openReqs})</button>
+    <div class="filter-group" style="margin:0 0 14px;flex-wrap:wrap">
+      <button type="button" class="chip ${pddTab === "konten" ? "active" : ""}" data-pdd-tab="konten">📅 Kalender Konten (${konten.length})</button>
+      <button type="button" class="chip ${pddTab === "dokumentasi" ? "active" : ""}" data-pdd-tab="dokumentasi">📸 Dokumentasi Web (${docs.length})</button>
+      <button type="button" class="chip ${pddTab === "aset" ? "active" : ""}" data-pdd-tab="aset">🗂️ Bank Aset &amp; Drive (${aset.length})</button>
+      <button type="button" class="chip ${pddTab === "request" ? "active" : ""}" data-pdd-tab="request">🎨 Request Desain (${openReqs})</button>
     </div>
 
     ${pddTab === "konten" ? `
