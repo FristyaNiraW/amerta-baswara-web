@@ -2272,19 +2272,20 @@ function renderAnggota() {
         const photoSrc = getMemberPhoto(m);
         return `
         <article class="member-card">
-          <div class="member-card-top">
+          <div class="member-card-top" style="align-items:center;gap:12px">
             ${photoSrc ? `
               <div class="chibi-avatar-wrap">
                 <div class="chibi-avatar-crop">
                   <img class="chibi-avatar-img real-face-crop" src="${esc(photoSrc)}" alt="Foto ${esc(m.name)}" loading="lazy" />
                 </div>
-                <span class="chibi-name-tag">${esc(m.name)}</span>
               </div>
             ` : `<div class="member-avatar">${initials(m.name)}</div>`}
-            <span class="member-num">#${String(m.id).padStart(2, "0")}</span>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+              <div style="font-size:16px;font-weight:800;color:#fff;line-height:1.2;word-break:break-word">${esc(m.name)}</div>
+              <span class="member-num" style="align-self:flex-start">#${String(m.id).padStart(2, "0")}</span>
+            </div>
           </div>
           <div class="member-card-body">
-            <div class="member-name">${esc(m.name)}</div>
             <div class="member-div">${esc(m.divisi)}</div>
             <div style="font-size:11px;color:var(--text-muted);margin-top:4px">${esc(m.prodi)}</div>
             <button class="btn btn-outline btn-sm" style="margin-top:12px;width:100%" data-edit-member="${m.id}">Edit Divisi</button>
