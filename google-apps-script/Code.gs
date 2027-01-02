@@ -35,6 +35,7 @@ const THEME = {
     "Berjalan":     { bg: "#DBEAFE", fg: "#1E40AF" },
     // Kuning / Amber
     "Sakit":        { bg: "#FEF3C7", fg: "#92400E" },
+    "Haid":         { bg: "#FCE7F3", fg: "#9D174D" },
     "Belum Diganti":{ bg: "#FEF3C7", fg: "#92400E" },
     "Dipinjam":     { bg: "#FEF3C7", fg: "#92400E" },
     "Rencana":      { bg: "#FEF3C7", fg: "#92400E" },
@@ -101,6 +102,8 @@ function resetSemuaData() {
     talangan: [],
     notulen: [],
     agenda: [],
+    laporanHarian: [],
+    articles: [],
     absensi: {},
     members: [],
   };
@@ -273,7 +276,41 @@ function writeReadableSheets(data) {
   });
 
   // -------------------------------------------------------------------------
-  // 9. Hapus sheet bawaan kosong ("Sheet1") jika ada
+  // 9. Sheet: Laporan Divisi
+  // -------------------------------------------------------------------------
+  const lapList = data.laporanHarian || [];
+  const lapRows = lapList.map(l => [
+    l.date || "", l.divisi || "", l.author || "", l.title || "", l.progress || "", l.issues || "", l.nextPlan || "",
+  ]);
+  buildStyledSheet(ss, {
+    name: "Laporan Divisi",
+    title: "LAPORAN HARIAN DIVISI — KKM-39 AMERTA BASWARA",
+    subtitle: `Terakhir disinkronkan: ${stamp}  ·  Total ${lapList.length} laporan harian`,
+    headers: ["Tanggal", "Divisi", "Penulis", "Judul", "Capaian / Progres", "Kendala", "Rencana Besok"],
+    rows: lapRows,
+    colWidths: [105, 115, 110, 200, 300, 180, 180],
+    aligns: ["center", "center", "left", "left", "left", "left", "left"],
+  });
+
+  // -------------------------------------------------------------------------
+  // 10. Sheet: Artikel
+  // -------------------------------------------------------------------------
+  const artList = data.articles || [];
+  const artRows = artList.map(a => [
+    a.date || "", a.category || "", a.title || "", a.author || "", a.excerpt || "", a.content || "",
+  ]);
+  buildStyledSheet(ss, {
+    name: "Artikel",
+    title: "ARTIKEL PROFIL PUBLIK — KKM-39 AMERTA BASWARA",
+    subtitle: `Terakhir disinkronkan: ${stamp}  ·  Total ${artList.length} artikel`,
+    headers: ["Tanggal", "Kategori", "Judul", "Penulis", "Ringkasan", "Isi Artikel"],
+    rows: artRows,
+    colWidths: [105, 115, 220, 140, 240, 360],
+    aligns: ["center", "center", "left", "left", "left", "left"],
+  });
+
+  // -------------------------------------------------------------------------
+  // 11. Hapus sheet bawaan kosong ("Sheet1") jika ada
   // -------------------------------------------------------------------------
   ["Sheet1", "Sheet 1", "Lembar1"].forEach(name => {
     const s = ss.getSheetByName(name);
@@ -613,7 +650,7 @@ function buildRekapAbsensiSheet(ss, cfg) {
     "Harian (H)", "Harian (I)", "Harian (S)", "Harian (A)",
     "Sholat (H)", "Sholat (I)", "Sholat (S)", "Sholat (A)",
     "Keg. (H)", "Keg. (I)", "Keg. (S)", "Keg. (A)",
-    "Total H", "Total I", "Total S", "Total A", "% Hadir",
+    "Total H", "Total I", "Total S", "Total Haid", "Total A", "% Hadir",
   ];
   const numCols = headers.length;
   const existingFilter = sheet.getFilter();
@@ -645,7 +682,7 @@ function buildRekapAbsensiSheet(ss, cfg) {
     72, 72, 72, 72,
     72, 72, 72, 72,
     70, 70, 70, 70,
-    72, 72, 72, 72, 82,
+    72, 72, 72, 76, 72, 82,
   ];
   widths.forEach((w, idx) => sheet.setColumnWidth(idx + 1, w));
 
@@ -656,9 +693,9 @@ function buildRekapAbsensiSheet(ss, cfg) {
 
   const rows = cfg.members.map((m, idx) => {
     const stat = {
-      harian: { h: 0, i: 0, s: 0, a: 0 },
-      sholat_mengaji: { h: 0, i: 0, s: 0, a: 0 },
-      kegiatan: { h: 0, i: 0, s: 0, a: 0 },
+      harian: { h: 0, i: 0, s: 0, hd: 0, a: 0 },
+      sholat_mengaji: { h: 0, i: 0, s: 0, hd: 0, a: 0 },
+      kegiatan: { h: 0, i: 0, s: 0, hd: 0, a: 0 },
     };
     cfg.sessionKeys.forEach(k => {
       const obj = cfg.absObj[k] || {};
@@ -667,13 +704,15 @@ function buildRekapAbsensiSheet(ss, cfg) {
       if (st === "Hadir") stat[cat].h++;
       else if (st === "Izin") stat[cat].i++;
       else if (st === "Sakit") stat[cat].s++;
+      else if (st === "Haid") stat[cat].hd++;
       else if (st === "Tidak Hadir") stat[cat].a++;
     });
     const totH = stat.harian.h + stat.sholat_mengaji.h + stat.kegiatan.h;
     const totI = stat.harian.i + stat.sholat_mengaji.i + stat.kegiatan.i;
     const totS = stat.harian.s + stat.sholat_mengaji.s + stat.kegiatan.s;
+    const totHd = stat.harian.hd + stat.sholat_mengaji.hd + stat.kegiatan.hd;
     const totA = stat.harian.a + stat.sholat_mengaji.a + stat.kegiatan.a;
-    const totAll = totH + totI + totS + totA;
+    const totAll = totH + totI + totS + totHd + totA;
     const pct = totAll ? totH / totAll : 0;
 
     return [
@@ -681,7 +720,7 @@ function buildRekapAbsensiSheet(ss, cfg) {
       stat.harian.h, stat.harian.i, stat.harian.s, stat.harian.a,
       stat.sholat_mengaji.h, stat.sholat_mengaji.i, stat.sholat_mengaji.s, stat.sholat_mengaji.a,
       stat.kegiatan.h, stat.kegiatan.i, stat.kegiatan.s, stat.kegiatan.a,
-      totH, totI, totS, totA, pct,
+      totH, totI, totS, totHd, totA, pct,
     ];
   });
 
@@ -701,13 +740,13 @@ function buildRekapAbsensiSheet(ss, cfg) {
     for (let c = 3; c <= 6; c++) arr[c] = "#FFFBEB";   // Absen Harian
     for (let c = 7; c <= 10; c++) arr[c] = "#ECFDF5";  // Sholat & Mengaji
     for (let c = 11; c <= 14; c++) arr[c] = "#EFF6FF"; // Kegiatan
-    for (let c = 15; c <= 19; c++) arr[c] = "#F1F5F9"; // Total
+    for (let c = 15; c <= 20; c++) arr[c] = "#F1F5F9"; // Total
     return arr;
   });
   dataRange.setBackgrounds(bgGrid);
   sheet.getRange(2, 2, rows.length, 1).setHorizontalAlignment("left").setFontWeight("bold");
-  sheet.getRange(2, 16, rows.length, 5).setFontWeight("bold");
-  sheet.getRange(2, 20, rows.length, 1).setNumberFormat("0%");
+  sheet.getRange(2, 16, rows.length, 6).setFontWeight("bold");
+  sheet.getRange(2, 21, rows.length, 1).setNumberFormat("0%");
   sheet.setRowHeights(2, rows.length, 24);
 }
 

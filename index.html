@@ -95,6 +95,7 @@
       <nav class="nav-links" aria-label="Navigasi utama">
         <a href="#profil">Profil Wilayah</a>
         <a href="#hub">Digital Hub</a>
+        <a href="#artikel">Artikel</a>
         <a href="#peta">Peta</a>
         <a href="#tim">Tim KKM</a>
       </nav>
@@ -113,6 +114,7 @@
     <div class="mobile-menu" id="mobileMenu">
       <a href="#profil">Profil Wilayah</a>
       <a href="#hub">Digital Hub (Proker &amp; Potensi)</a>
+      <a href="#artikel">Artikel &amp; Berita</a>
       <a href="#peta">Peta Lokasi</a>
       <a href="#tim">Tim KKM-39</a>
       <a href="portal.html" style="color:#e8c93a;">→ Masuk Portal Internal</a>
@@ -474,6 +476,20 @@
     </div>
   </section>
 
+  <!-- Artikel & Berita Pengabdian -->
+  <section class="section" id="artikel">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-kicker">Artikel &amp; Publikasi</span>
+        <h2>Catatan &amp; Artikel KKM-39</h2>
+        <p>Tulisan, dokumentasi kegiatan, dan kabar terbaru dari Dusun Barisan yang di-upload oleh Ketua, Wakil Ketua, &amp; Sekretaris.</p>
+      </div>
+      <div class="articles-grid" id="publicArticlesGrid">
+        <div class="articles-empty">Memuat artikel...</div>
+      </div>
+    </div>
+  </section>
+
   <!-- Peta Lokasi -->
   <section class="section" id="peta">
     <div class="container">
@@ -578,6 +594,7 @@
           <div class="footer-links">
             <a href="#profil">Profil Wilayah</a>
             <a href="#hub">Digital Hub</a>
+            <a href="#artikel">Artikel</a>
             <a href="#peta">Peta Lokasi</a>
             <a href="#tim">Tim KKM-39</a>
             <a href="logo-animation.html">Animasi Logo ✨</a>
@@ -611,6 +628,14 @@
         <strong id="lightboxName"></strong>
         <span id="lightboxRole"></span>
       </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal Artikel -->
+  <div class="lightbox" id="articleModal" role="dialog" aria-modal="true" aria-label="Baca Artikel">
+    <div class="article-modal-inner">
+      <button class="article-modal-close" id="articleModalClose" aria-label="Tutup">&times;</button>
+      <div id="articleModalBody"></div>
     </div>
   </div>
 

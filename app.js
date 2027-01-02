@@ -18,6 +18,8 @@ const ICONS = {
   external: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`,
   file: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
   calendar: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+  clipboard: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>`,
+  news: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>`,
   camera: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
   logout: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
 };
@@ -29,6 +31,8 @@ const PAGE_META = {
   perlengkapan: { title: "Perlengkapan", sub: "Inventaris posko, tracking barang pinjaman, dan talangan belanja." },
   notulen: { title: "Notulen & Absen", sub: "Catatan rapat dan absensi harian KKM-39 (Absen Harian, Sholat & Mengaji, Kegiatan)." },
   agenda: { title: "Agenda & Proker", sub: "Jadwal kegiatan, program kerja, dan tracking status untuk BPH, Humas & Acara." },
+  laporan: { title: "Laporan Harian Divisi", sub: "Catat progres, capaian, kendala, dan rencana harian setiap divisi KKM-39." },
+  artikel: { title: "Artikel Profil", sub: "Upload dan kelola artikel yang tampil di halaman utama profil publik KKM-39." },
   pdd: { title: "PDD & Media", sub: "Kalender konten IG/TikTok, bank aset Google Drive, dan antrean request desain." },
   amra: { title: "Asisten Amra (15)", sub: "Input cepat lewat chat santai sesuai hak akses divisimu." },
   anggota: { title: "Anggota (14 + 1)", sub: "Roster lengkap KKM-39 Amerta Baswara + AI Assistant Amra." },
@@ -48,6 +52,7 @@ let absenViewMode = "list"; // list | detail
 let absenFilterType = "all"; // all | sholat_mengaji | kegiatan
 let absenDraft = null; // draft objek sesi saat sedang diisi/diedit
 let absenDirty = false; // penanda ada perubahan belum di-save
+let laporanFilterDiv = "ALL"; // filter divisi pada laporan harian
 let activePoolId = state.iuranPools[0]?.id || "";
 let pendingChatClarify = null;
 
@@ -65,6 +70,8 @@ function loadState() {
       merged.members = (merged.members || DEFAULT_MEMBERS).map(m => ({ ...m, pin: m.pin || "1234" }));
       if (!Array.isArray(merged.notulen)) merged.notulen = [];
       if (!Array.isArray(merged.agenda)) merged.agenda = [];
+      if (!Array.isArray(merged.laporanHarian)) merged.laporanHarian = [];
+      if (!Array.isArray(merged.articles)) merged.articles = [];
       if (!merged.absensi || typeof merged.absensi !== "object") merged.absensi = {};
       if (!Array.isArray(merged.pddContent)) merged.pddContent = [];
       if (!Array.isArray(merged.pddRequests)) merged.pddRequests = [];
@@ -319,6 +326,8 @@ async function pushToGoogleSheets() {
       talangan: state.talangan,
       notulen: state.notulen || [],
       agenda: state.agenda || [],
+      laporanHarian: state.laporanHarian || [],
+      articles: state.articles || [],
       absensi: state.absensi || {},
       members: state.members,
     },
@@ -356,6 +365,8 @@ async function pullFromGoogleSheets(silent = false) {
         ta: state.talangan,
         n: state.notulen,
         ag: state.agenda,
+        lh: state.laporanHarian,
+        ar: state.articles,
         ab: state.absensi,
       });
       if (Array.isArray(json.data.transactions)) state.transactions = json.data.transactions;
@@ -365,6 +376,8 @@ async function pullFromGoogleSheets(silent = false) {
       if (Array.isArray(json.data.talangan)) state.talangan = json.data.talangan;
       if (Array.isArray(json.data.notulen)) state.notulen = json.data.notulen;
       if (Array.isArray(json.data.agenda)) state.agenda = json.data.agenda;
+      if (Array.isArray(json.data.laporanHarian)) state.laporanHarian = json.data.laporanHarian;
+      if (Array.isArray(json.data.articles)) state.articles = json.data.articles;
       if (json.data.absensi && typeof json.data.absensi === "object") state.absensi = json.data.absensi;
       if (Array.isArray(json.data.members) && json.data.members.length > 0) {
         state.members = json.data.members.map(m => ({ ...m, pin: m.pin || "1234" }));
@@ -377,6 +390,8 @@ async function pullFromGoogleSheets(silent = false) {
         ta: state.talangan,
         n: state.notulen,
         ag: state.agenda,
+        lh: state.laporanHarian,
+        ar: state.articles,
         ab: state.absensi,
       });
       state.settings.lastSync = new Date().toISOString();
@@ -425,6 +440,8 @@ function render() {
     case "perlengkapan": container.innerHTML = renderPerlengkapan(); break;
     case "notulen": container.innerHTML = renderNotulen(); break;
     case "agenda": container.innerHTML = renderAgenda(); break;
+    case "laporan": container.innerHTML = renderLaporan(); break;
+    case "artikel": container.innerHTML = renderArtikel(); break;
     case "pdd": container.innerHTML = renderPdd(); break;
     case "amra":
       container.innerHTML = renderAmra();
@@ -891,12 +908,12 @@ function getAbsenRecap(filterType = "all") {
     : allKeys.filter(k => getAbsenCategoryOf(state.absensi[k]) === filterType);
 
   const rows = state.members.map(m => {
-    let hadir = 0, izin = 0, sakit = 0, alpha = 0;
+    let hadir = 0, izin = 0, sakit = 0, haid = 0, alpha = 0;
     const perDate = {};
     const byType = {
-      harian: { h: 0, i: 0, s: 0, a: 0 },
-      sholat_mengaji: { h: 0, i: 0, s: 0, a: 0 },
-      kegiatan: { h: 0, i: 0, s: 0, a: 0 },
+      harian: { h: 0, i: 0, s: 0, hd: 0, a: 0 },
+      sholat_mengaji: { h: 0, i: 0, s: 0, hd: 0, a: 0 },
+      kegiatan: { h: 0, i: 0, s: 0, hd: 0, a: 0 },
     };
 
     allKeys.forEach(d => {
@@ -905,6 +922,7 @@ function getAbsenRecap(filterType = "all") {
       if (st === "Hadir") byType[cat].h++;
       else if (st === "Izin") byType[cat].i++;
       else if (st === "Sakit") byType[cat].s++;
+      else if (st === "Haid") byType[cat].hd++;
       else if (st === "Tidak Hadir") byType[cat].a++;
     });
 
@@ -914,11 +932,12 @@ function getAbsenRecap(filterType = "all") {
       if (st === "Hadir") hadir++;
       else if (st === "Izin") izin++;
       else if (st === "Sakit") sakit++;
+      else if (st === "Haid") haid++;
       else if (st === "Tidak Hadir") alpha++;
     });
-    const total = hadir + izin + sakit + alpha;
+    const total = hadir + izin + sakit + haid + alpha;
     const pct = total ? Math.round((hadir / total) * 100) : 0;
-    return { member: m, hadir, izin, sakit, alpha, total, pct, perDate, byType };
+    return { member: m, hadir, izin, sakit, haid, alpha, total, pct, perDate, byType };
   });
   return { dates, rows };
 }
@@ -929,6 +948,7 @@ function renderMiniStatusPills(stat) {
       <span class="badge badge-green" title="Hadir">H:${stat.h}</span>
       <span class="badge badge-blue" title="Izin">I:${stat.i}</span>
       <span class="badge badge-amber" title="Sakit">S:${stat.s}</span>
+      ${stat.hd ? `<span class="badge badge-pink" title="Haid">HD:${stat.hd}</span>` : ""}
       <span class="badge badge-red" title="Tidak Hadir">A:${stat.a}</span>
     </div>
   `;
@@ -956,7 +976,7 @@ function exportAbsensiRekapCSV() {
     const t = (state.absensi[k]?.title || "").trim();
     return t ? `${dStr} (${t})` : dStr;
   });
-  const headers = ["No", "Nama", "Divisi", "Prodi", ...dateHeaders, "Total Hadir", "Izin", "Sakit", "Tidak Hadir", "% Hadir"];
+  const headers = ["No", "Nama", "Divisi", "Prodi", ...dateHeaders, "Total Hadir", "Izin", "Sakit", "Haid", "Tidak Hadir", "% Hadir"];
   const dataRows = rows.map((r, idx) => [
     idx + 1,
     r.member.name,
@@ -966,6 +986,7 @@ function exportAbsensiRekapCSV() {
     r.hadir,
     r.izin,
     r.sakit,
+    r.haid,
     r.alpha,
     `${r.pct}%`,
   ]);
@@ -977,7 +998,7 @@ function generateAbsensiWA(sessionKey) {
   const day = (absenDraft && absenDate === sessionKey) ? absenDraft : getAbsenDay(sessionKey);
   const dStr = getAbsenDateOf(sessionKey, day);
   const catLabel = getAbsenCategoryLabel(getAbsenCategoryOf(day));
-  const hadir = [], izin = [], sakit = [], alpha = [], belum = [];
+  const hadir = [], izin = [], sakit = [], haid = [], alpha = [], belum = [];
   state.members.forEach(m => {
     const entry = day.records?.[String(m.id)];
     const st = entry?.status || "";
@@ -985,6 +1006,7 @@ function generateAbsensiWA(sessionKey) {
     if (st === "Hadir") hadir.push(m.name);
     else if (st === "Izin") izin.push(`${m.name}${note}`);
     else if (st === "Sakit") sakit.push(`${m.name}${note}`);
+    else if (st === "Haid") haid.push(`${m.name}${note}`);
     else if (st === "Tidak Hadir") alpha.push(`${m.name}${note}`);
     else belum.push(m.name);
   });
@@ -996,6 +1018,7 @@ function generateAbsensiWA(sessionKey) {
     `Hadir (${hadir.length}/${state.members.length}): ${hadir.length ? hadir.join(", ") : "-"}`,
     `Izin (${izin.length}): ${izin.length ? izin.join(", ") : "-"}`,
     `Sakit (${sakit.length}): ${sakit.length ? sakit.join(", ") : "-"}`,
+    `Haid (${haid.length}): ${haid.length ? haid.join(", ") : "-"}`,
     `Tidak Hadir (${alpha.length}): ${alpha.length ? alpha.join(", ") : "-"}`,
   ];
   if (belum.length) lines.push(`Belum Diabsen (${belum.length}): ${belum.join(", ")}`);
@@ -1017,7 +1040,7 @@ function renderNotulen() {
   const dayCat = getAbsenCategoryOf(day);
   const canEdit = canPerm("manageNotulen");
 
-  const statusCounts = { Hadir: 0, Izin: 0, Sakit: 0, "Tidak Hadir": 0, Belum: 0 };
+  const statusCounts = { Hadir: 0, Izin: 0, Sakit: 0, Haid: 0, "Tidak Hadir": 0, Belum: 0 };
   const hadirNames = [];
   const tidakHadirNames = [];
   state.members.forEach(m => {
@@ -1025,6 +1048,7 @@ function renderNotulen() {
     if (st === "Hadir") { statusCounts.Hadir++; hadirNames.push(m.name); }
     else if (st === "Izin") { statusCounts.Izin++; tidakHadirNames.push(`${m.name} (Izin)`); }
     else if (st === "Sakit") { statusCounts.Sakit++; tidakHadirNames.push(`${m.name} (Sakit)`); }
+    else if (st === "Haid") { statusCounts.Haid++; tidakHadirNames.push(`${m.name} (Haid)`); }
     else if (st === "Tidak Hadir") { statusCounts["Tidak Hadir"]++; tidakHadirNames.push(`${m.name} (Alpha)`); }
     else { statusCounts.Belum++; }
   });
@@ -1037,6 +1061,7 @@ function renderNotulen() {
     "Hadir": "badge-green",
     "Izin": "badge-blue",
     "Sakit": "badge-amber",
+    "Haid": "badge-pink",
     "Tidak Hadir": "badge-red",
   };
 
@@ -1100,12 +1125,13 @@ function renderNotulen() {
                 const dDisplay = getAbsenDateOf(d, entryDay);
                 const cat = getAbsenCategoryOf(entryDay);
                 const catLabel = getAbsenCategoryLabel(cat);
-                let h = 0, iz = 0, sk = 0, al = 0;
+                let h = 0, iz = 0, sk = 0, hd = 0, al = 0;
                 state.members.forEach(m => {
                   const st = entryDay.records?.[String(m.id)]?.status || "";
                   if (st === "Hadir") h++;
                   else if (st === "Izin") iz++;
                   else if (st === "Sakit") sk++;
+                  else if (st === "Haid") hd++;
                   else if (st === "Tidak Hadir") al++;
                 });
                 const titleText = (entryDay.title || "").trim() || catLabel;
@@ -1121,6 +1147,7 @@ function renderNotulen() {
                         <span class="badge badge-green">Hadir: ${h}</span>
                         ${iz ? `<span class="badge badge-blue">Izin: ${iz}</span>` : ""}
                         ${sk ? `<span class="badge badge-amber">Sakit: ${sk}</span>` : ""}
+                        ${hd ? `<span class="badge badge-pink">Haid: ${hd}</span>` : ""}
                         ${al ? `<span class="badge badge-red">Alpha: ${al}</span>` : ""}
                       </div>
                     </div>
@@ -1181,7 +1208,7 @@ function renderNotulen() {
             <div class="table-wrap">
               <table>
                 <thead>
-                  <tr><th>#</th><th>Nama</th><th>Divisi</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Tidak Hadir</th><th>% Hadir</th></tr>
+                  <tr><th>#</th><th>Nama</th><th>Divisi</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Haid</th><th>Tidak Hadir</th><th>% Hadir</th></tr>
                 </thead>
                 <tbody>
                   ${recap.rows.map((r, i) => `
@@ -1192,6 +1219,7 @@ function renderNotulen() {
                       <td><span class="badge badge-green">${r.hadir}</span></td>
                       <td><span class="badge badge-blue">${r.izin}</span></td>
                       <td><span class="badge badge-amber">${r.sakit}</span></td>
+                      <td><span class="badge badge-pink">${r.haid}</span></td>
                       <td><span class="badge badge-red">${r.alpha}</span></td>
                       <td><strong>${r.pct}%</strong></td>
                     </tr>
@@ -1254,6 +1282,11 @@ function renderNotulen() {
             <div class="stat-note">sedang berhalangan</div>
           </div>
           <div class="stat-card">
+            <div class="stat-label">Haid</div>
+            <div class="stat-value" style="color:#be185d">${statusCounts.Haid}</div>
+            <div class="stat-note">uzur syar'i</div>
+          </div>
+          <div class="stat-card">
             <div class="stat-label">Tidak Hadir</div>
             <div class="stat-value" style="color:var(--red)">${statusCounts["Tidak Hadir"]}</div>
             <div class="stat-note">${statusCounts.Belum ? `${statusCounts.Belum} belum diabsen` : "Semua sudah diabsen"}</div>
@@ -1286,11 +1319,11 @@ function renderNotulen() {
                     <td><span class="badge badge-navy">${esc(m.divisi)}</span></td>
                     <td>
                       <div style="display:flex;gap:4px;flex-wrap:wrap">
-                        ${["Hadir", "Izin", "Sakit", "Tidak Hadir"].map(st => `
+                        ${["Hadir", "Izin", "Sakit", "Haid", "Tidak Hadir"].map(st => `
                           <button type="button" class="chip ${entry.status === st ? "active" : ""}"
                             data-absen-member="${m.id}" data-absen-status="${st}"
                             ${!canEdit ? "disabled" : ""}
-                            style="padding:4px 9px;font-size:11.5px;${entry.status === st ? (st === "Hadir" ? "background:#16a34a;border-color:#16a34a;color:#fff" : st === "Izin" ? "background:#2563eb;border-color:#2563eb;color:#fff" : st === "Sakit" ? "background:#d97706;border-color:#d97706;color:#fff" : "background:#dc2626;border-color:#dc2626;color:#fff") : ""}">
+                            style="padding:4px 9px;font-size:11.5px;${entry.status === st ? (st === "Hadir" ? "background:#16a34a;border-color:#16a34a;color:#fff" : st === "Izin" ? "background:#2563eb;border-color:#2563eb;color:#fff" : st === "Sakit" ? "background:#d97706;border-color:#d97706;color:#fff" : st === "Haid" ? "background:#be185d;border-color:#be185d;color:#fff" : "background:#dc2626;border-color:#dc2626;color:#fff") : ""}">
                             ${st === "Tidak Hadir" ? "Alpha" : st}
                           </button>
                         `).join("")}
@@ -1385,6 +1418,305 @@ function renderAgenda() {
       ` : `<div class="empty-state">Belum ada agenda atau proker. Klik <strong>+ Tambah Agenda</strong> atau ketik <code>agenda ...</code> di Asisten Amra.</div>`}
     </section>
   `;
+}
+
+function exportLaporanCSV() {
+  const list = state.laporanHarian || [];
+  const headers = ["Tanggal", "Divisi", "Penulis", "Judul Kegiatan", "Capaian / Progres", "Kendala", "Rencana Besok"];
+  const rows = list.map(l => [
+    l.date || "",
+    l.divisi || "",
+    l.author || "",
+    l.title || "",
+    l.progress || "",
+    l.issues || "",
+    l.nextPlan || "",
+  ]);
+  downloadCSV(`laporan-harian-divisi-kkm39-${todayStr(0)}.csv`, headers, rows);
+  toast("Rekap laporan harian divisi berhasil diunduh (CSV)!");
+}
+
+function renderLaporan() {
+  const allReports = state.laporanHarian || [];
+  const todayIso = todayStr(0);
+  const todayCount = allReports.filter(l => l.date === todayIso).length;
+  const activeDivs = new Set(allReports.map(l => l.divisi).filter(Boolean)).size;
+  const filtered = laporanFilterDiv === "ALL"
+    ? allReports
+    : allReports.filter(l => l.divisi === laporanFilterDiv);
+  const isBphAdmin = currentUser && ["Ketua", "Wakil Ketua", "Sekretaris"].includes(currentUser.divisi);
+
+  return `
+    <div class="stats-grid" style="margin-bottom:16px">
+      <div class="stat-card">
+        <div class="stat-label">Total Laporan</div>
+        <div class="stat-value">${allReports.length}</div>
+        <div class="stat-note">seluruh divisi</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Laporan Hari Ini</div>
+        <div class="stat-value" style="color:var(--green)">${todayCount}</div>
+        <div class="stat-note">${formatDate(todayIso)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Divisi Melapor</div>
+        <div class="stat-value" style="color:var(--navy)">${activeDivs}/${DIVISIONS.length}</div>
+        <div class="stat-note">divisi aktif tercatat</div>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="toolbar">
+        <div class="filter-group" style="flex-wrap:wrap">
+          <button type="button" class="chip ${laporanFilterDiv === "ALL" ? "active" : ""}" data-laporan-div="ALL">Semua (${allReports.length})</button>
+          ${DIVISIONS.map(d => {
+            const cnt = allReports.filter(l => l.divisi === d).length;
+            return `<button type="button" class="chip ${laporanFilterDiv === d ? "active" : ""}" data-laporan-div="${esc(d)}">${esc(d)}${cnt ? ` (${cnt})` : ""}</button>`;
+          }).join("")}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-outline btn-sm" id="btnExportLaporanCSV">${ICONS.download} CSV</button>
+          <button type="button" class="btn btn-navy btn-sm" id="btnAddLaporan">${ICONS.plus} Tulis Laporan</button>
+        </div>
+      </div>
+
+      ${filtered.length ? `
+        <div class="tx-list">
+          ${filtered.map(l => {
+            const canDel = isBphAdmin || (currentUser && (l.author === currentUser.name || l.divisi === currentUser.divisi));
+            return `
+              <div class="tx-row" style="align-items:flex-start">
+                <div class="tx-info" style="flex:1">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+                    <span class="badge badge-navy">${esc(l.divisi)}</span>
+                    <span class="badge badge-amber">${formatDate(l.date)}</span>
+                    <span style="font-size:12px;color:var(--muted)">oleh <strong>${esc(l.author || "-")}</strong></span>
+                  </div>
+                  <div class="tx-desc" style="font-size:15px;font-weight:700;color:var(--navy);white-space:normal">${esc(l.title)}</div>
+                  <div style="font-size:13px;color:var(--text);margin-top:6px;white-space:pre-wrap;line-height:1.55">${esc(l.progress)}</div>
+                  ${l.issues ? `<div style="font-size:12.5px;color:#991b1b;background:#fef2f2;border:1px solid #fecaca;padding:6px 10px;border-radius:8px;margin-top:8px"><strong>Kendala:</strong> ${esc(l.issues)}</div>` : ""}
+                  ${l.nextPlan ? `<div style="font-size:12.5px;color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;padding:6px 10px;border-radius:8px;margin-top:6px"><strong>Rencana Besok:</strong> ${esc(l.nextPlan)}</div>` : ""}
+                </div>
+                <div class="tx-right" style="display:flex;gap:6px;align-items:center">
+                  <button type="button" class="btn btn-outline btn-sm" data-copy-laporan="${esc(l.id)}">${ICONS.copy} WA</button>
+                  ${canDel ? `<button type="button" class="icon-btn" data-del-laporan="${esc(l.id)}" title="Hapus laporan">${ICONS.trash}</button>` : ""}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      ` : `<div class="empty-state">Belum ada laporan harian${laporanFilterDiv === "ALL" ? "" : ` untuk divisi <strong>${esc(laporanFilterDiv)}</strong>`}. Klik <strong>+ Tulis Laporan</strong> untuk mencatat progres hari ini!</div>`}
+    </section>
+  `;
+}
+
+function openAddLaporanModal() {
+  const isBphAdmin = currentUser && ["Ketua", "Wakil Ketua", "Sekretaris"].includes(currentUser.divisi);
+  const myDiv = currentUser?.divisi || "Acara";
+  openModal("Tulis Laporan Harian Divisi", `
+    <form id="laporanForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Divisi</label>
+          <select class="select" name="divisi" ${!isBphAdmin ? "disabled" : ""}>
+            ${DIVISIONS.map(d => `<option value="${esc(d)}" ${d === myDiv ? "selected" : ""}>${esc(d)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tanggal</label>
+          <input class="input" type="date" name="date" value="${todayStr(0)}" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Judul / Fokus Hari Ini</label>
+        <input class="input" name="title" placeholder="Contoh: Survei lokasi proker / Belanja logistik / Upload Reels" required />
+      </div>
+      <div class="form-group">
+        <label>Detail Kegiatan &amp; Capaian</label>
+        <textarea class="textarea" name="progress" rows="4" placeholder="Ceritakan apa saja yang sudah dikerjakan divisi hari ini..." required></textarea>
+      </div>
+      <div class="form-group">
+        <label>Kendala (opsional)</label>
+        <input class="input" name="issues" placeholder="Contoh: Hujan sore, perlu tambahan kabel roll..." />
+      </div>
+      <div class="form-group">
+        <label>Rencana Besok (opsional)</label>
+        <input class="input" name="nextPlan" placeholder="Contoh: Finalisasi poster dan konfirmasi ke Pak RT" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+        <button type="submit" class="btn btn-navy">Simpan Laporan</button>
+      </div>
+    </form>
+  `);
+  document.getElementById("laporanForm")?.addEventListener("submit", e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    if (!Array.isArray(state.laporanHarian)) state.laporanHarian = [];
+    const divVal = isBphAdmin ? String(fd.get("divisi") || myDiv) : myDiv;
+    state.laporanHarian.unshift({
+      id: "lap-" + Date.now(),
+      date: String(fd.get("date") || todayStr(0)),
+      divisi: divVal,
+      author: currentUser?.name || divVal,
+      title: String(fd.get("title") || "").trim(),
+      progress: String(fd.get("progress") || "").trim(),
+      issues: String(fd.get("issues") || "").trim(),
+      nextPlan: String(fd.get("nextPlan") || "").trim(),
+      createdAt: new Date().toISOString(),
+    });
+    saveState();
+    closeModal();
+    render();
+    toast(`Laporan harian divisi ${divVal} berhasil disimpan!`);
+  });
+}
+
+function renderArtikel() {
+  const list = state.articles || [];
+  const canEdit = canPerm("manageArticles");
+  return `
+    <section class="hero-banner" style="padding:18px 22px;margin-bottom:16px">
+      <div>
+        <div class="hero-tag">📰 Publikasi Web · Halaman Utama</div>
+        <h2 class="hero-title" style="font-size:20px">Manajemen Artikel Profil KKM-39</h2>
+        <p class="hero-sub">Khusus <strong>Ketua, Wakil Ketua, &amp; Sekretaris</strong>. Artikel yang di-upload akan tampil di halaman utama profil publik (<code>index.html#artikel</code>).</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a href="index.html#artikel" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.28);color:#fff">${ICONS.external} Lihat di Profil</a>
+        ${canEdit ? `<button type="button" class="btn btn-gold btn-sm" id="btnAddArtikel">${ICONS.plus} Upload Artikel</button>` : ""}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <div>
+          <h3 style="font-size:15px;font-weight:800;color:var(--navy)">Daftar Artikel (${list.length})</h3>
+          <p style="font-size:12px;color:var(--muted)">Otomatis tersinkronisasi ke Google Sheets &amp; tampil di menu Artikel halaman utama.</p>
+        </div>
+      </div>
+
+      ${list.length ? `
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px">
+          ${list.map(ar => `
+            <article style="border:1px solid var(--border);border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column">
+              ${ar.cover
+                ? `<img src="${esc(ar.cover)}" alt="${esc(ar.title)}" style="width:100%;height:150px;object-fit:cover;display:block" />`
+                : `<div style="width:100%;height:110px;background:linear-gradient(135deg,#0e2a47,#1098b0);display:flex;align-items:center;justify-content:center;color:#f6d55c;font-weight:800;font-size:13px;letter-spacing:0.06em">AMERTA BASWARA</div>`}
+              <div style="padding:14px;display:flex;flex-direction:column;gap:8px;flex:1">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                  <span class="badge badge-navy">${esc(ar.category || "Kegiatan")}</span>
+                  <span class="badge badge-amber">${formatDate(ar.date)}</span>
+                </div>
+                <div style="font-size:15px;font-weight:800;color:var(--navy);line-height:1.35">${esc(ar.title)}</div>
+                <div style="font-size:12.5px;color:var(--muted);line-height:1.5;flex:1">${esc(ar.excerpt || String(ar.content || "").slice(0, 120) + (String(ar.content || "").length > 120 ? "..." : ""))}</div>
+                <div style="font-size:11.5px;color:var(--muted)">Oleh <strong>${esc(ar.author || "BPH")}</strong></div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--border)">
+                  <button type="button" class="btn btn-outline btn-sm" data-preview-artikel="${esc(ar.id)}">Baca</button>
+                  ${canEdit ? `
+                    <button type="button" class="btn btn-outline btn-sm" data-edit-artikel="${esc(ar.id)}">Edit</button>
+                    <button type="button" class="icon-btn" data-del-artikel="${esc(ar.id)}" title="Hapus artikel" style="margin-left:auto">${ICONS.trash}</button>
+                  ` : ""}
+                </div>
+              </div>
+            </article>
+          `).join("")}
+        </div>
+      ` : `<div class="empty-state">Belum ada artikel yang di-upload. Klik <strong>+ Upload Artikel</strong> untuk menerbitkan artikel pertama di halaman utama profil!</div>`}
+    </section>
+  `;
+}
+
+function openArtikelModal(existing) {
+  if (!canPerm("manageArticles")) {
+    toast("Hanya Ketua, Wakil Ketua, atau Sekretaris yang dapat mengelola artikel.");
+    return;
+  }
+  const isEdit = Boolean(existing);
+  const categories = ["Kegiatan", "Pengabdian", "Edukasi", "UMKM", "Opini", "Pengumuman"];
+  openModal(isEdit ? "Edit Artikel Profil" : "Upload Artikel Baru", `
+    <form id="artikelForm">
+      <div class="form-group">
+        <label>Judul Artikel</label>
+        <input class="input" name="title" value="${esc(existing?.title || "")}" placeholder="Contoh: Sosialisasi PHBS Bersama Warga Dusun Barisan" required />
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Kategori</label>
+          <select class="select" name="category">
+            ${categories.map(c => `<option value="${esc(c)}" ${(existing?.category || "Kegiatan") === c ? "selected" : ""}>${esc(c)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tanggal Publikasi</label>
+          <input class="input" type="date" name="date" value="${esc(existing?.date || todayStr(0))}" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Penulis</label>
+        <input class="input" name="author" value="${esc(existing?.author || (currentUser ? `${currentUser.name} (${currentUser.divisi})` : "BPH"))}" required />
+      </div>
+      <div class="form-group">
+        <label>Foto Sampul (URL atau Upload Gambar — opsional)</label>
+        <input class="input" name="coverUrl" id="artikelCoverUrl" value="${esc(existing?.cover && !String(existing.cover).startsWith("data:") ? existing.cover : "")}" placeholder="https://... (opsional)" style="margin-bottom:6px" />
+        <input class="input" type="file" accept="image/*" id="artikelCoverFile" />
+        <div id="artikelCoverPreview" style="margin-top:8px">
+          ${existing?.cover ? `<img src="${esc(existing.cover)}" style="max-height:140px;border-radius:10px;border:1px solid var(--border)" alt="Preview" />` : ""}
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Ringkasan Singkat (opsional)</label>
+        <input class="input" name="excerpt" value="${esc(existing?.excerpt || "")}" placeholder="1–2 kalimat pembuka yang tampil di kartu artikel..." />
+      </div>
+      <div class="form-group">
+        <label>Isi Artikel</label>
+        <textarea class="textarea" name="content" rows="7" placeholder="Tulis isi lengkap artikel di sini..." required>${esc(existing?.content || "")}</textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+        <button type="submit" class="btn btn-navy">${isEdit ? "Simpan Perubahan" : "Publikasikan Artikel"}</button>
+      </div>
+    </form>
+  `);
+
+  let coverData = existing?.cover || "";
+  document.getElementById("artikelCoverFile")?.addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    compressImage(file, dataUrl => {
+      coverData = dataUrl;
+      const wrap = document.getElementById("artikelCoverPreview");
+      if (wrap) wrap.innerHTML = `<img src="${dataUrl}" style="max-height:140px;border-radius:10px;border:1px solid var(--border)" alt="Preview" />`;
+    });
+  });
+
+  document.getElementById("artikelForm")?.addEventListener("submit", e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const coverUrl = String(fd.get("coverUrl") || "").trim();
+    const finalCover = coverUrl || coverData || "";
+    if (!Array.isArray(state.articles)) state.articles = [];
+    const payload = {
+      id: existing?.id || ("art-" + Date.now()),
+      title: String(fd.get("title") || "").trim(),
+      category: String(fd.get("category") || "Kegiatan"),
+      date: String(fd.get("date") || todayStr(0)),
+      author: String(fd.get("author") || "BPH").trim(),
+      cover: finalCover,
+      excerpt: String(fd.get("excerpt") || "").trim(),
+      content: String(fd.get("content") || "").trim(),
+      updatedAt: new Date().toISOString(),
+    };
+    if (isEdit) {
+      state.articles = state.articles.map(x => x.id === existing.id ? payload : x);
+    } else {
+      state.articles.unshift(payload);
+    }
+    saveState();
+    closeModal();
+    render();
+    toast(isEdit ? "Artikel berhasil diperbarui!" : "Artikel berhasil dipublikasikan ke halaman utama profil!");
+  });
 }
 
 function renderPdd() {
@@ -2018,6 +2350,67 @@ function bindViewEvents() {
   });
   document.getElementById("btnAddNotulen")?.addEventListener("click", openAddNotulenModal);
   document.getElementById("btnAddAgenda")?.addEventListener("click", openAddAgendaModal);
+  document.getElementById("btnAddLaporan")?.addEventListener("click", openAddLaporanModal);
+  document.getElementById("btnExportLaporanCSV")?.addEventListener("click", exportLaporanCSV);
+  document.querySelectorAll("[data-laporan-div]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      laporanFilterDiv = btn.dataset.laporanDiv;
+      render();
+    });
+  });
+  document.querySelectorAll("[data-copy-laporan]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const l = (state.laporanHarian || []).find(x => x.id === btn.dataset.copyLaporan);
+      if (!l) return;
+      const text = `*LAPORAN HARIAN DIVISI ${String(l.divisi || "").toUpperCase()}*\n📅 ${formatDate(l.date)} · PJ: ${l.author || "-"}\n\n*${l.title}*\n${l.progress}\n${l.issues ? `\n⚠️ Kendala: ${l.issues}` : ""}${l.nextPlan ? `\n➡️ Rencana Besok: ${l.nextPlan}` : ""}\n\n_KKM-39 Amerta Baswara_`;
+      try { await navigator.clipboard.writeText(text); toast("Laporan harian berhasil disalin untuk WA!"); }
+      catch { openModal("Laporan Harian WA", `<textarea class="textarea" rows="8" readonly>${esc(text)}</textarea>`); }
+    });
+  });
+  document.querySelectorAll("[data-del-laporan]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const l = (state.laporanHarian || []).find(x => x.id === btn.dataset.delLaporan);
+      if (!l) return;
+      const isBphAdmin = currentUser && ["Ketua", "Wakil Ketua", "Sekretaris"].includes(currentUser.divisi);
+      const isOwner = currentUser && (l.author === currentUser.name || l.divisi === currentUser.divisi);
+      if (!isBphAdmin && !isOwner) { toast("Hanya pembuat, divisinya, atau BPH inti yang dapat menghapus laporan ini."); return; }
+      if (!confirm(`Hapus laporan "${l.title}"?`)) return;
+      state.laporanHarian = (state.laporanHarian || []).filter(x => x.id !== btn.dataset.delLaporan);
+      saveState(); render(); toast("Laporan harian dihapus.");
+    });
+  });
+  document.getElementById("btnAddArtikel")?.addEventListener("click", () => openArtikelModal(null));
+  document.querySelectorAll("[data-edit-artikel]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const ar = (state.articles || []).find(x => x.id === btn.dataset.editArtikel);
+      if (ar) openArtikelModal(ar);
+    });
+  });
+  document.querySelectorAll("[data-preview-artikel]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const ar = (state.articles || []).find(x => x.id === btn.dataset.previewArtikel);
+      if (!ar) return;
+      openModal(ar.title, `
+        ${ar.cover ? `<img src="${esc(ar.cover)}" alt="${esc(ar.title)}" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin-bottom:12px" />` : ""}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <span class="badge badge-navy">${esc(ar.category || "Kegiatan")}</span>
+          <span class="badge badge-amber">${formatDate(ar.date)}</span>
+          <span class="badge badge-green">Oleh: ${esc(ar.author || "BPH")}</span>
+        </div>
+        ${ar.excerpt ? `<p style="font-size:13.5px;font-weight:600;color:var(--navy);margin-bottom:10px">${esc(ar.excerpt)}</p>` : ""}
+        <div style="font-size:13.5px;line-height:1.7;color:var(--text);white-space:pre-wrap">${esc(ar.content)}</div>
+      `);
+    });
+  });
+  document.querySelectorAll("[data-del-artikel]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!canPerm("manageArticles")) { toast("Hanya Ketua, Wakil Ketua, atau Sekretaris yang dapat menghapus artikel."); return; }
+      const ar = (state.articles || []).find(x => x.id === btn.dataset.delArtikel);
+      if (!ar || !confirm(`Hapus artikel "${ar.title}" dari halaman utama profil?`)) return;
+      state.articles = (state.articles || []).filter(x => x.id !== btn.dataset.delArtikel);
+      saveState(); render(); toast("Artikel dihapus.");
+    });
+  });
   document.querySelectorAll("[data-del-notulen]").forEach(btn => {
     btn.addEventListener("click", () => {
       if (!canPerm("manageNotulen")) { toast("Hanya Sekretaris / Ketua / Wakil yang bisa menghapus notulen."); return; }

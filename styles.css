@@ -728,6 +728,7 @@ button {
 
 .badge-green { background: var(--green-soft); color: var(--green); }
 .badge-red { background: var(--red-soft); color: var(--red); }
+.badge-pink { background: #fce7f3; color: #9d174d; }
 .badge-amber { background: var(--amber-soft); color: var(--amber); }
 .badge-blue { background: var(--blue-soft); color: var(--blue); }
 .badge-navy { background: rgba(27, 35, 54, 0.1); color: var(--navy); }

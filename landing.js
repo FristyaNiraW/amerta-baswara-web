@@ -306,4 +306,116 @@ Cek kartu ID Card lengkapnya di bagian <a href="#tim">Tim KKM →</a>`,
       }
     });
   }
+
+  // Public Articles Section (syncs from Google Sheets + localStorage fallback)
+  const articlesGrid = document.getElementById("publicArticlesGrid");
+  const articleModal = document.getElementById("articleModal");
+  const articleModalBody = document.getElementById("articleModalBody");
+  const articleModalClose = document.getElementById("articleModalClose");
+  let publicArticles = [];
+
+  function escHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatArticleDate(iso) {
+    if (!iso) return "-";
+    const parts = String(iso).split("-");
+    if (parts.length !== 3) return iso;
+    const bulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    return `${Number(parts[2])} ${bulan[Number(parts[1]) - 1] || parts[1]} ${parts[0]}`;
+  }
+
+  function openPublicArticle(idx) {
+    const ar = publicArticles[idx];
+    if (!ar || !articleModal || !articleModalBody) return;
+    articleModalBody.innerHTML = `
+      ${ar.cover ? `<img class="article-modal-cover" src="${escHtml(ar.cover)}" alt="${escHtml(ar.title)}" />` : ""}
+      <div class="article-modal-meta">
+        <span class="article-badge">${escHtml(ar.category || "Kegiatan")}</span>
+        <span class="article-date">${formatArticleDate(ar.date)}</span>
+        <span class="article-author">Oleh ${escHtml(ar.author || "BPH KKM-39")}</span>
+      </div>
+      <h3 class="article-modal-title">${escHtml(ar.title)}</h3>
+      ${ar.excerpt ? `<p class="article-modal-excerpt">${escHtml(ar.excerpt)}</p>` : ""}
+      <div class="article-modal-content">${escHtml(ar.content || "")}</div>
+    `;
+    articleModal.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closePublicArticle() {
+    if (!articleModal) return;
+    articleModal.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  if (articleModalClose) articleModalClose.addEventListener("click", closePublicArticle);
+  if (articleModal) {
+    articleModal.addEventListener("click", e => {
+      if (e.target === articleModal) closePublicArticle();
+    });
+  }
+
+  function renderPublicArticles(list) {
+    if (!articlesGrid) return;
+    publicArticles = Array.isArray(list) ? list : [];
+    if (!publicArticles.length) {
+      articlesGrid.innerHTML = `<div class="articles-empty">Belum ada artikel yang dipublikasikan. Artikel terbaru dari <strong>KKM-39 Amerta Baswara</strong> akan segera hadir di sini!</div>`;
+      return;
+    }
+    articlesGrid.innerHTML = publicArticles.map((ar, idx) => `
+      <article class="article-card" data-open-article="${idx}">
+        <div class="article-cover-wrap">
+          ${ar.cover
+            ? `<img src="${escHtml(ar.cover)}" alt="${escHtml(ar.title)}" loading="lazy" />`
+            : `<div class="article-cover-placeholder">AMERTA BASWARA</div>`}
+        </div>
+        <div class="article-body">
+          <div class="article-meta">
+            <span class="article-badge">${escHtml(ar.category || "Kegiatan")}</span>
+            <span class="article-date">${formatArticleDate(ar.date)}</span>
+          </div>
+          <h3 class="article-title">${escHtml(ar.title)}</h3>
+          <p class="article-excerpt">${escHtml(ar.excerpt || String(ar.content || "").slice(0, 120) + (String(ar.content || "").length > 120 ? "..." : ""))}</p>
+          <div class="article-footer">
+            <span class="article-author">Oleh ${escHtml(ar.author || "BPH")}</span>
+            <span class="article-read-more">Baca selengkapnya →</span>
+          </div>
+        </div>
+      </article>
+    `).join("");
+    articlesGrid.querySelectorAll("[data-open-article]").forEach(card => {
+      card.addEventListener("click", () => openPublicArticle(Number(card.dataset.openArticle)));
+    });
+  }
+
+  async function loadPublicArticles() {
+    if (!articlesGrid || typeof AMERTA_CONFIG === "undefined") return;
+    let localArticles = [];
+    try {
+      const raw = localStorage.getItem(AMERTA_CONFIG.storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.articles)) localArticles = parsed.articles;
+      }
+    } catch {}
+    renderPublicArticles(localArticles);
+
+    if (AMERTA_CONFIG.defaultSheetsUrl) {
+      try {
+        const res = await fetch(`${AMERTA_CONFIG.defaultSheetsUrl}?action=get_all&t=${Date.now()}`, { cache: "no-store" });
+        const json = await res.json();
+        if (json && json.data && Array.isArray(json.data.articles) && json.data.articles.length > 0) {
+          renderPublicArticles(json.data.articles);
+        }
+      } catch {}
+    }
+  }
+
+  loadPublicArticles();
 })();
